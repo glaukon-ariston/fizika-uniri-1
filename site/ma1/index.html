@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>MA1 UNIRI — Matematička analiza I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #edf3ef;
+    --border: #d5e2da;
+    --text: #16221c;
+    --muted: #52665c;
+    --primary: #059669;
+    --primary-dark: #047857;
+    --primary-soft: #ecfdf5;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --code-bg: #13201b;
+    --code-text: #e6f4ee;
+    --nav-h: 64px;
+  }
+  [data-theme="dark"] {
+    --bg: #0c1411;
+    --surface: #13201b;
+    --surface-2: #1b2d26;
+    --border: #284238;
+    --text: #eaf5ef;
+    --muted: #93b0a2;
+    --primary: #34d399;
+    --primary-dark: #10b981;
+    --primary-soft: #102a21;
+    --ok: #4ade80;
+    --ok-bg: #122c1f;
+    --ok-border: #22663c;
+    --warn-bg: #29210d;
+    --warn-border: #785915;
+    --code-bg: #08100d;
+    --code-text: #e6f4ee;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+  .tab-pane {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: none;
+    height: calc(100vh - var(--nav-h));
+  }
+  .tab-pane.active { display: block; }
+  .tab-pane.iframe-pane { overflow: hidden; padding: 0; }
+  .tab-pane iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  /* Header */
+  .tut-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tut-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tut-header strong { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-sm {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-sm.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  [data-theme="dark"] .btn-sm.primary { color: #052e1e; }
+
+  .tut-wrap { max-width: 840px; margin: 0 auto; padding: 14px 14px 40px; }
+
+  /* Progress banner */
+  .prog-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .prog-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 8px; }
+  .prog-bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+
+  .tut-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .tut-card:hover { border-color: var(--primary); }
+  .tut-card:active { transform: scale(0.99); }
+  .tut-tag {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    display: inline-block; margin-bottom: 4px;
+  }
+  .tut-title { font-weight: 700; font-size: 0.98rem; line-height: 1.35; }
+  .tut-done {
+    flex-shrink: 0; font-size: 0.78rem; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .tut-done.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+
+  /* Markdown Reader */
+  .md-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 26px;
+    line-height: 1.68;
+    font-size: 0.97rem;
+  }
+  .md-body h1 { font-size: 1.32rem; margin: 0 0 12px; line-height: 1.3; }
+  .md-body h2 { font-size: 1.12rem; margin: 24px 0 10px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .md-body h3 { font-size: 1rem; margin: 18px 0 6px; }
+  .md-body p { margin: 9px 0; }
+  .md-body ul, .md-body ol { padding-left: 22px; margin: 8px 0; }
+  .md-body li { margin: 5px 0; }
+  .md-body blockquote {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-left: 4px solid var(--primary);
+    background: var(--primary-soft);
+    border-radius: 0 8px 8px 0;
+  }
+  .md-body blockquote p { margin: 4px 0; }
+  .md-body blockquote.callout {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    padding: 11px 14px;
+    margin: 14px 0;
+  }
+  .md-body blockquote.callout-tip {
+    background: var(--primary-soft);
+    border-color: var(--ok-border);
+    border-left-color: #059669;
+  }
+  .md-body blockquote.callout-math {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.28);
+    border-left-color: #2563eb;
+  }
+  .md-body blockquote.callout-check {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    border-left-color: var(--ok);
+  }
+  .md-body blockquote.callout-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    border-left-color: #d97706;
+  }
+  .md-body blockquote.callout-lab {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    border-left-color: var(--primary);
+  }
+  .md-body a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .md-body figure.visual-fig {
+    margin: 16px auto;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    max-width: 620px;
+  }
+  .md-body figure.visual-fig svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+  }
+  .md-body figure.visual-fig figcaption {
+    margin-top: 9px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+  .md-body hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .md-body code {
+    background: var(--surface-2);
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.88em;
+  }
+  .md-body pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 12px 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .md-body pre code { background: transparent; padding: 0; color: inherit; }
+  .md-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .md-body th, .md-body td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+  }
+  .md-body th { background: var(--surface-2); font-weight: 700; }
+  .md-body details {
+    margin: 12px 0;
+    border: 1px solid var(--ok-border);
+    background: var(--ok-bg);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .md-body summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ok);
+    outline: none;
+  }
+  .md-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+  .reader-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .nav-btn .ico { font-size: 1.25rem; line-height: 1; }
+  .nav-btn.active { color: var(--primary); }
+</style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+
+<div id="pane-tut" class="tab-pane active">
+  <div class="tut-header">
+    <div class="tut-header-left">
+      <button id="btn-back" class="btn-sm" style="display:none;" onclick="closeReader()">← Natrag</button>
+      <strong id="header-title">MA1 · Tutorijali</strong>
+    </div>
+    <button id="btn-theme" class="btn-sm" onclick="toggleTheme()" title="Promijeni temu">🌓</button>
+  </div>
+  <div class="tut-wrap">
+    <div id="tut-list-view">
+      <div class="prog-card">
+        <div class="prog-row">
+          <span><strong>Napredak kroz lekcije</strong> (UNIRI Fizika · 8 ECTS)</span>
+          <span id="prog-text">0 / 0</span>
+        </div>
+        <div class="prog-bar"><div id="prog-fill" class="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div id="tut-list"></div>
+    </div>
+    <div id="tut-reader-view" style="display:none;">
+      <div id="md-content" class="md-body"></div>
+      <div class="reader-footer">
+        <button class="btn-sm" onclick="closeReader()">← Sve lekcije</button>
+        <button id="btn-mark-done" class="btn-sm primary" onclick="toggleCurrentDone()">✓ Označi pročitano</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pane-lab" class="tab-pane iframe-pane">
+  <iframe id="frame-lab" data-src="./interaktivno.html" title="Interaktivni laboratorij"></iframe>
+</div>
+
+<div id="pane-quiz" class="tab-pane iframe-pane">
+  <iframe id="frame-quiz" data-src="./kvizovi.html" title="Kvizovi i teorijski testovi"></iframe>
+</div>
+
+<div id="pane-exam" class="tab-pane iframe-pane">
+  <iframe id="frame-exam" data-src="./kolokvij_simulacija.html" title="Kolokvij i teorija"></iframe>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="pane-tut" onclick="switchTab('pane-tut', this)">
+    <span class="ico">📚</span><span>Tutorijali</span>
+  </button>
+  <button class="nav-btn" data-tab="pane-lab" onclick="switchTab('pane-lab', this)">
+    <span class="ico">🔬</span><span>Laboratorij</span>
+  </button>
+  <button class="nav-btn" data-tab="pane-quiz" onclick="switchTab('pane-quiz', this)">
+    <span class="ico">❓</span><span>Kvizovi</span>
+  </button>
+  <button class="nav-btn" data-tab="pane-exam" onclick="switchTab('pane-exam', this)">
+    <span class="ico">🎯</span><span>Kolokvij &amp; Teorija</span>
+  </button>
+</nav>
+
+<script src="./tutorials_data.js"></script>
+<script>
+const STORAGE_READ_KEY = 'ma1_read_tutorials_v1';
+const STORAGE_THEME_KEY = 'ma1_theme_v1';
+let currentTutId = null;
+
+function getReadSet() {
+  try { return new Set(JSON.parse(window.__safeStore.getItem(STORAGE_READ_KEY) || '[]')); }
+  catch (e) { return new Set(); }
+}
+function saveReadSet(set) {
+  window.__safeStore.setItem(STORAGE_READ_KEY, JSON.stringify(Array.from(set)));
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  window.__safeStore.setItem(STORAGE_THEME_KEY, theme);
+  ['frame-lab', 'frame-quiz', 'frame-exam'].forEach((id) => {
+    const f = document.getElementById(id);
+    if (f && f.contentWindow) {
+      f.contentWindow.postMessage({ type: 'ma1-theme', theme }, '*');
+    }
+  });
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+(function initTheme() {
+  const saved = window.__safeStore.getItem(STORAGE_THEME_KEY);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+})();
+
+function switchTab(paneId, btn) {
+  document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+  const pane = document.getElementById(paneId);
+  pane.classList.add('active');
+  if (btn) btn.classList.add('active');
+  const fr = pane.querySelector('iframe');
+  if (fr) {
+    if (!fr.getAttribute('src') && fr.getAttribute('data-src')) {
+      fr.setAttribute('src', fr.getAttribute('data-src'));
+    } else if (fr.contentWindow) {
+      try { fr.contentWindow.postMessage({ type: 'ma1-visible' }, '*'); } catch (e) {}
+    }
+  }
+}
+
+/* Lightweight Markdown -> HTML converter that preserves LaTeX math ($...$, $$...$$) and <details> */
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderInline(text) {
+  const mathSlots = [];
+  let safe = text.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m) => {
+    const idx = mathSlots.length;
+    mathSlots.push(m);
+    return `@@MATH${idx}@@`;
+  });
+  safe = escapeHtml(safe);
+  safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+  safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+    if (url.trim() === './interaktivno.html') {
+      return `<a href="./interaktivno.html" onclick="switchTab('pane-lab', document.querySelector('[data-tab=pane-lab]')); return false;">${label}</a>`;
+    }
+    return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  });
+  safe = safe.replace(/@@MATH(\d+)@@/g, (_, i) => mathSlots[Number(i)]);
+  return safe;
+}
+
+function markdownToHtml(md) {
+  // Protect <figure class="visual-fig">...</figure> blocks (inline SVG diagrams)
+  const figSlots = [];
+  let src = md.replace(/<figure\b[^>]*class="visual-fig"[^>]*>[\s\S]*?<\/figure>/gi, (m) => {
+    const idx = figSlots.length;
+    figSlots.push(m);
+    return `\n@@FIG${idx}@@\n`;
+  });
+
+  // Protect <details>...</details> blocks so their inner markdown renders cleanly
+  const detailsSlots = [];
+  src = src.replace(/<details>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, (_, sum, body) => {
+    const idx = detailsSlots.length;
+    detailsSlots.push({ sum: sum.trim(), body: body.trim() });
+    return `\n@@DETAILS${idx}@@\n`;
+  });
+
+  // Protect display math blocks $$...$$
+  const dispMathSlots = [];
+  src = src.replace(/\$\$([\s\S]*?)\$\$/g, (m) => {
+    const idx = dispMathSlots.length;
+    dispMathSlots.push(m);
+    return `\n@@DISPMATH${idx}@@\n`;
+  });
+
+  const lines = src.replace(/\r\n/g, '\n').split('\n');
+  let html = '';
+  let inUl = false, inOl = false, inCode = false, inTable = false, tableHeaderDone = false;
+
+  function closeLists() {
+    if (inUl) { html += '</ul>'; inUl = false; }
+    if (inOl) { html += '</ol>'; inOl = false; }
+  }
+  function closeTable() {
+    if (inTable) { html += '</tbody></table>'; inTable = false; tableHeaderDone = false; }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim().startsWith('```')) {
+      closeLists(); closeTable();
+      if (!inCode) { html += '<pre><code>'; inCode = true; }
+      else { html += '</code></pre>'; inCode = false; }
+      continue;
+    }
+    if (inCode) { html += escapeHtml(line) + '\n'; continue; }
+
+    const figMatch = line.trim().match(/^@@FIG(\d+)@@$/);
+    if (figMatch) {
+      closeLists(); closeTable();
+      html += figSlots[Number(figMatch[1])];
+      continue;
+    }
+
+    const detMatch = line.trim().match(/^@@DETAILS(\d+)@@$/);
+    if (detMatch) {
+      closeLists(); closeTable();
+      const d = detailsSlots[Number(detMatch[1])];
+      html += `<details><summary>${renderInline(d.sum)}</summary><div style="margin-top:8px;">${markdownToHtml(d.body)}</div></details>`;
+      continue;
+    }
+
+    const dmMatch = line.trim().match(/^@@DISPMATH(\d+)@@$/);
+    if (dmMatch) {
+      closeLists(); closeTable();
+      html += `<div>${dispMathSlots[Number(dmMatch[1])]}</div>`;
+      continue;
+    }
+
+    if (line.trim() === '') {
+      closeLists(); closeTable();
+      continue;
+    }
+
+    // Table
+    if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+      closeLists();
+      const cells = line.trim().slice(1, -1).split('|').map((c) => c.trim());
+      if (cells.every((c) => /^:?-+:?$/.test(c))) {
+        tableHeaderDone = true;
+        continue;
+      }
+      if (!inTable) {
+        inTable = true;
+        html += '<table><thead><tr>' + cells.map((c) => `<th>${renderInline(c)}</th>`).join('') + '</tr></thead><tbody>';
+      } else {
+        html += '<tr>' + cells.map((c) => `<td>${renderInline(c)}</td>`).join('') + '</tr>';
+      }
+      continue;
+    } else {
+      closeTable();
+    }
+
+    if (/^---+$/.test(line.trim())) { closeLists(); html += '<hr>'; continue; }
+    const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+    if (hMatch) {
+      closeLists();
+      const lvl = hMatch[1].length;
+      html += `<h${lvl}>${renderInline(hMatch[2])}</h${lvl}>`;
+      continue;
+    }
+    if (line.trim().startsWith('>')) {
+      closeLists();
+      const rawBq = line.trim().replace(/^>\s?/, '');
+      let bqCls = '';
+      if (/^(?:\*\*)?\s*💡/.test(rawBq)) bqCls = 'callout callout-tip';
+      else if (/^(?:\*\*)?\s*📐/.test(rawBq)) bqCls = 'callout callout-math';
+      else if (/^(?:\*\*)?\s*✋/.test(rawBq)) bqCls = 'callout callout-check';
+      else if (/^(?:\*\*)?\s*⚠️/.test(rawBq)) bqCls = 'callout callout-warn';
+      else if (/^(?:\*\*)?\s*🔬/.test(rawBq)) bqCls = 'callout callout-lab';
+      html += `<blockquote${bqCls ? ` class="${bqCls}"` : ''}><p>${renderInline(rawBq)}</p></blockquote>`;
+      continue;
+    }
+    const ulMatch = line.match(/^\s*[-*]\s+(.+)$/);
+    if (ulMatch) {
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (!inUl) { html += '<ul>'; inUl = true; }
+      html += `<li>${renderInline(ulMatch[1])}</li>`;
+      continue;
+    }
+    const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+    if (olMatch) {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (!inOl) { html += '<ol>'; inOl = true; }
+      html += `<li>${renderInline(olMatch[1])}</li>`;
+      continue;
+    }
+    closeLists();
+    html += `<p>${renderInline(line)}</p>`;
+  }
+  closeLists(); closeTable();
+  if (inCode) html += '</code></pre>';
+  return html;
+}
+
+function renderMathIn(el) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+      throwOnError: false
+    });
+  }
+}
+
+function renderTutorialList() {
+  const list = window.MA1_TUTORIALS || [];
+  const readSet = getReadSet();
+  const container = document.getElementById('tut-list');
+  container.innerHTML = '';
+
+  const doneCount = list.filter((t) => readSet.has(t.id)).length;
+  document.getElementById('prog-text').textContent = `${doneCount} / ${list.length}`;
+  document.getElementById('prog-fill').style.width = list.length ? `${Math.round((doneCount / list.length) * 100)}%` : '0%';
+
+  list.forEach((tut) => {
+    const isDone = readSet.has(tut.id);
+    const card = document.createElement('div');
+    card.className = 'tut-card';
+    card.onclick = () => openReader(tut.id);
+    card.innerHTML = `
+      <div>
+        <div class="tut-tag">${escapeHtml(tut.tag)}</div>
+        <div class="tut-title">${escapeHtml(tut.title)}</div>
+      </div>
+      <div class="tut-done ${isDone ? 'ok' : ''}">${isDone ? '✓ Pročitano' : 'Otvori'}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function openReader(id) {
+  const tut = (window.MA1_TUTORIALS || []).find((t) => t.id === id);
+  if (!tut) return;
+  currentTutId = id;
+  document.getElementById('tut-list-view').style.display = 'none';
+  document.getElementById('tut-reader-view').style.display = 'block';
+  document.getElementById('btn-back').style.display = 'inline-block';
+  document.getElementById('header-title').textContent = tut.tag;
+  const mdEl = document.getElementById('md-content');
+  mdEl.innerHTML = markdownToHtml(tut.content);
+  renderMathIn(mdEl);
+  updateDoneButton();
+  document.getElementById('pane-tut').scrollTop = 0;
+}
+
+function closeReader() {
+  currentTutId = null;
+  document.getElementById('tut-reader-view').style.display = 'none';
+  document.getElementById('tut-list-view').style.display = 'block';
+  document.getElementById('btn-back').style.display = 'none';
+  document.getElementById('header-title').textContent = 'MA1 · Tutorijali';
+  renderTutorialList();
+}
+
+function updateDoneButton() {
+  const btn = document.getElementById('btn-mark-done');
+  const isDone = getReadSet().has(currentTutId);
+  btn.textContent = isDone ? '✓ Pročitano (poništi)' : '✓ Označi pročitano';
+}
+
+function toggleCurrentDone() {
+  if (!currentTutId) return;
+  const set = getReadSet();
+  if (set.has(currentTutId)) set.delete(currentTutId);
+  else set.add(currentTutId);
+  saveReadSet(set);
+  updateDoneButton();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderTutorialList();
+  // Register Service Worker if served over http/https
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+});
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

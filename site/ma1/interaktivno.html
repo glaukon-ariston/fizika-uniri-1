@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MA1 · Interaktivni laboratorij</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #edf3ef;
+    --border: #d5e2da;
+    --text: #16221c;
+    --muted: #52665c;
+    --primary: #059669;
+    --primary-soft: #ecfdf5;
+    --danger: #dc2626;
+    --amber: #d97706;
+    --blue: #2563eb;
+  }
+  [data-theme="dark"] {
+    --bg: #0c1411;
+    --surface: #13201b;
+    --surface-2: #1b2d26;
+    --border: #284238;
+    --text: #eaf5ef;
+    --muted: #93b0a2;
+    --primary: #34d399;
+    --primary-soft: #102a21;
+    --danger: #f87171;
+    --amber: #fbbf24;
+    --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .seg-tabs {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  [data-theme="dark"] .seg-btn.active { color: #052e1e; }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 14px 14px 36px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--primary); }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  select, input[type="range"] { width: 100%; }
+  select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  canvas { display: block; width: 100%; height: 340px; touch-action: none; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .stat .k { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .stat .v { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+  .info-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border-left: 4px solid var(--primary);
+    background: var(--primary-soft);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 0.86rem; font-weight: 600; }
+  .toggle-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text); cursor: pointer; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+</style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <strong>🔬 Interaktivni laboratorij</strong>
+  <div class="seg-tabs">
+    <button class="seg-btn active" id="tab-seq" onclick="showLab('seq')">ε-N Nizovi</button>
+    <button class="seg-btn" id="tab-der" onclick="showLab('der')">f(x) &amp; Derivacija</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- MODULE A: EPSILON-N SEQUENCE EXPLORER -->
+  <div id="lab-seq">
+    <div class="card">
+      <h2>Istraživač ε-N definicije limesa niza</h2>
+      <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
+        Povlači klizač <strong>ε</strong> i gledaj kako se zeleni pojas $(L-\varepsilon, L+\varepsilon)$ sužava, a prag $N(\varepsilon)$ pomiče udesno. Svi članovi za $n \ge N$ (zeleni) moraju ostati unutar pojasa!
+      </p>
+      <div class="controls">
+        <div>
+          <label for="seq-select">Odaberi niz $a_n$</label>
+          <select id="seq-select" onchange="drawSeq()">
+            <option value="inv_n">a_n = 1 / n  (L = 0)</option>
+            <option value="rat">a_n = (2n + 1) / (n + 3)  (L = 2)</option>
+            <option value="alt_inv">a_n = (-1)^n / n  (L = 0)</option>
+            <option value="euler">a_n = (1 + 1/n)^n  (L = e ≈ 2.7183)</option>
+            <option value="div_alt">a_n = (-1)^n  (DIVERGIRA!)</option>
+          </select>
+        </div>
+        <div>
+          <label for="eps-slider">Tolerancija ε = <strong id="eps-val">0.20</strong></label>
+          <input type="range" id="eps-slider" min="0.03" max="0.80" step="0.01" value="0.20" oninput="drawSeq()">
+        </div>
+        <div>
+          <label for="nmax-slider">Prikazani članovi: n = 1 .. <strong id="nmax-val">40</strong></label>
+          <input type="range" id="nmax-slider" min="15" max="100" step="5" value="40" oninput="drawSeq()">
+        </div>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="canvas-seq"></canvas>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--primary)"></span>n ≥ N (unutar ε-pojasa)</span>
+        <span><span class="dot" style="background:var(--danger)"></span>n &lt; N ili izvan pojasa</span>
+        <span><span class="dot" style="background:var(--amber)"></span>Prag N(ε)</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="k">Limes L</div><div class="v" id="st-limit">0</div></div>
+        <div class="stat"><div class="k">ε-pojas</div><div class="v" id="st-band">(-0.20, 0.20)</div></div>
+        <div class="stat"><div class="k">Minimalni prag N(ε)</div><div class="v" id="st-N">6</div></div>
+        <div class="stat"><div class="k">Formula za N</div><div class="v" id="st-formula">n &gt; 1/ε</div></div>
+      </div>
+      <div class="info-box" id="seq-explain"></div>
+    </div>
+  </div>
+
+  <!-- MODULE B: FUNCTION, TANGENT & DERIVATIVE EXPLORER -->
+  <div id="lab-der" style="display:none;">
+    <div class="card">
+      <h2>Funkcija $f(x)$, tangenta i derivacija $f'(x)$</h2>
+      <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
+        Pomiči točku $x_0$ (klizačem ili prstom/mišem po grafu). Promatraj kako je nagib zelene tangente jednak visini plave krivulje $f'(x_0)$, i gdje su ekstremi ($f'=0$) i infleksije ($f''=0$)!
+      </p>
+      <div class="controls">
+        <div>
+          <label for="fn-select">Odaberi funkciju $f(x)$</label>
+          <select id="fn-select" onchange="onFnChange()">
+            <option value="cubic">f(x) = x³ - 3x  (ekstremi i infleksija)</option>
+            <option value="xe">f(x) = x · e^(-x)  (maksimum, infleksija, asimptota)</option>
+            <option value="sin">f(x) = sin(x)  (f'(x) = cos(x))</option>
+            <option value="rat2">f(x) = x² / (x - 1)  (okomita i kosa asimptota)</option>
+            <option value="abs">f(x) = |x|  (neprekidna, ali nederivabilna u 0!)</option>
+          </select>
+        </div>
+        <div>
+          <label for="x0-slider">Točka $x_0$ = <strong id="x0-val">0.50</strong></label>
+          <input type="range" id="x0-slider" min="-3" max="3" step="0.05" value="0.50" oninput="drawDer()">
+        </div>
+        <div>
+          <label for="h-slider">Korak sekante $h$ = <strong id="h-val">0.80</strong></label>
+          <input type="range" id="h-slider" min="0.05" max="1.50" step="0.05" value="0.80" oninput="drawDer()">
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="chk-fprime" checked onchange="drawDer()"> Prikaži $f'(x)$</label>
+        <label><input type="checkbox" id="chk-secant" onchange="drawDer()"> Prikaži sekantu ($h$)</label>
+        <label><input type="checkbox" id="chk-markers" checked onchange="drawDer()"> Ekstremi i infleksije</label>
+      </div>
+
+      <div class="canvas-box" style="margin-top:10px;">
+        <canvas id="canvas-der"></canvas>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--primary)"></span>f(x) i tangenta</span>
+        <span><span class="dot" style="background:var(--blue)"></span>f'(x)</span>
+        <span><span class="dot" style="background:var(--amber)"></span>Sekanta / Infleksija</span>
+        <span><span class="dot" style="background:var(--danger)"></span>Lokalni ekstrem</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="k">f(x₀)</div><div class="v" id="der-fx">0</div></div>
+        <div class="stat"><div class="k">Nagib f'(x₀)</div><div class="v" id="der-fpx">0</div></div>
+        <div class="stat"><div class="k">Zakrivljenost f''(x₀)</div><div class="v" id="der-fppx">0</div></div>
+        <div class="stat"><div class="k">Tangenta</div><div class="v" id="der-tan" style="font-size:0.86rem;">y = ...</div></div>
+      </div>
+      <div class="info-box" id="der-explain"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEME_KEY = 'ma1_theme_v1';
+function applyTheme(t, skipDraw) {
+  document.documentElement.setAttribute('data-theme', t);
+  if (!skipDraw) {
+    drawSeq();
+    drawDer();
+  }
+}
+applyTheme(window.__safeStore.getItem(THEME_KEY) || 'light', true);
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'ma1-theme') applyTheme(e.data.theme);
+});
+
+function showLab(mode) {
+  document.getElementById('lab-seq').style.display = mode === 'seq' ? 'block' : 'none';
+  document.getElementById('lab-der').style.display = mode === 'der' ? 'block' : 'none';
+  document.getElementById('tab-seq').classList.toggle('active', mode === 'seq');
+  document.getElementById('tab-der').classList.toggle('active', mode === 'der');
+  if (mode === 'seq') drawSeq(); else drawDer();
+}
+
+function getCssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/* ==================== MODULE A: EPSILON-N ==================== */
+const SEQS = {
+  inv_n: {
+    fn: (n) => 1 / n,
+    L: 0,
+    Lstr: '0',
+    ymin: -0.3, ymax: 1.25,
+    formula: 'N = ⌊1/ε⌋ + 1',
+    getN: (eps) => Math.floor(1 / eps) + 1,
+    desc: (eps, N) => `Za |1/n - 0| < ${eps.toFixed(2)} treba n > ${(1/eps).toFixed(2)}. Najmanji prirodan prag je N = ${N}. Svaki član od a_${N} nadalje leži unutar zelenog pojasa!`
+  },
+  rat: {
+    fn: (n) => (2 * n + 1) / (n + 3),
+    L: 2,
+    Lstr: '2',
+    ymin: 0.5, ymax: 2.6,
+    formula: 'N = ⌊5/ε - 3⌋ + 1',
+    getN: (eps) => Math.max(1, Math.floor(5 / eps - 3) + 1),
+    desc: (eps, N) => `|a_n - 2| = 5/(n+3) < ${eps.toFixed(2)} ⇔ n > ${(5/eps - 3).toFixed(2)}. Dakle N(ε) = ${N}. Primijeti kako se članovi penju odozdo prema L = 2.`
+  },
+  alt_inv: {
+    fn: (n) => Math.pow(-1, n) / n,
+    L: 0,
+    Lstr: '0',
+    ymin: -1.15, ymax: 1.15,
+    formula: 'N = ⌊1/ε⌋ + 1',
+    getN: (eps) => Math.floor(1 / eps) + 1,
+    desc: (eps, N) => `Niz oscilira iznad i ispod nule, ali amplituda 1/n → 0. Za n ≥ ${N} svi članovi ostaju u pojasu (-${eps.toFixed(2)}, +${eps.toFixed(2)}).`
+  },
+  euler: {
+    fn: (n) => Math.pow(1 + 1 / n, n),
+    L: Math.E,
+    Lstr: 'e ≈ 2.7183',
+    ymin: 1.85, ymax: 3.1,
+    formula: 'strogo rastući → e',
+    getN: (eps) => {
+      for (let n = 1; n <= 5000; n++) {
+        if (Math.abs(Math.pow(1 + 1 / n, n) - Math.E) < eps) return n;
+      }
+      return 5000;
+    },
+    desc: (eps, N) => `Eulerov niz (1 + 1/n)^n strogo raste i ograničen je odozgo brojem e ≈ 2.71828. Za ε = ${eps.toFixed(2)} prag je N = ${N}.`
+  },
+  div_alt: {
+    fn: (n) => Math.pow(-1, n),
+    L: 0,
+    Lstr: 'NE POSTOJI',
+    divergent: true,
+    ymin: -1.5, ymax: 1.5,
+    formula: 'NE POSTOJI N!',
+    getN: () => null,
+    desc: (eps) => `Niz (-1)^n skače između -1 i +1. Za ε = ${eps.toFixed(2)} (< 1) nijedan pojas širine 2ε oko bilo kojeg L ne može sadržavati i -1 i +1 — zato niz DIVERGIRA!`
+  }
+};
+
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(300, rect.width || 600);
+  const h = 340;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawSeq() {
+  const canvas = document.getElementById('canvas-seq');
+  if (!canvas || canvas.offsetParent === null) return;
+  const { ctx, w, h } = setupCanvas(canvas);
+
+  const key = document.getElementById('seq-select').value;
+  const eps = parseFloat(document.getElementById('eps-slider').value);
+  const nMax = parseInt(document.getElementById('nmax-slider').value, 10);
+  document.getElementById('eps-val').textContent = eps.toFixed(2);
+  document.getElementById('nmax-val').textContent = nMax;
+
+  const seq = SEQS[key];
+  const N = seq.getN(eps);
+  const pad = { l: 46, r: 18, t: 18, b: 34 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const ymin = Math.min(seq.ymin, seq.L - eps - 0.15);
+  const ymax = Math.max(seq.ymax, seq.L + eps + 0.15);
+  const xMap = (n) => pad.l + ((n - 0.5) / nMax) * pw;
+  const yMap = (y) => pad.t + ((ymax - y) / (ymax - ymin)) * ph;
+
+  const cPrimary = getCssVar('--primary');
+  const cDanger = getCssVar('--danger');
+  const cAmber = getCssVar('--amber');
+  const cBorder = getCssVar('--border');
+  const cMuted = getCssVar('--muted');
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Epsilon band
+  const yTop = yMap(seq.L + eps);
+  const yBot = yMap(seq.L - eps);
+  ctx.fillStyle = seq.divergent ? 'rgba(220,38,38,0.10)' : 'rgba(5,150,105,0.16)';
+  ctx.fillRect(pad.l, yTop, pw, yBot - yTop);
+
+  // Dashed band boundaries
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = seq.divergent ? cDanger : cPrimary;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yTop); ctx.lineTo(pad.l + pw, yTop);
+  ctx.moveTo(pad.l, yBot); ctx.lineTo(pad.l + pw, yBot);
+  ctx.stroke();
+
+  // Limit line L
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yMap(seq.L)); ctx.lineTo(pad.l + pw, yMap(seq.L));
+  ctx.stroke();
+  ctx.restore();
+
+  // Axes
+  ctx.strokeStyle = cBorder;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  // Y ticks
+  ctx.fillStyle = cMuted;
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  const ySteps = 5;
+  for (let i = 0; i <= ySteps; i++) {
+    const val = ymin + (i / ySteps) * (ymax - ymin);
+    const py = yMap(val);
+    ctx.fillText(val.toFixed(2), pad.l - 6, py + 4);
+  }
+  // X ticks
+  ctx.textAlign = 'center';
+  const xStep = nMax <= 25 ? 5 : 10;
+  for (let n = xStep; n <= nMax; n += xStep) {
+    ctx.fillText(String(n), xMap(n), pad.t + ph + 16);
+  }
+  ctx.fillText('n', pad.l + pw - 4, pad.t + ph + 28);
+
+  // Threshold vertical line N(eps)
+  if (N !== null && N <= nMax) {
+    const xN = xMap(N);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = cAmber;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xN, pad.t); ctx.lineTo(xN, pad.t + ph);
+    ctx.stroke();
+    ctx.fillStyle = cAmber;
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`N=${N}`, Math.min(xN + 4, pad.l + pw - 42), pad.t + 14);
+    ctx.restore();
+  }
+
+  // Plot sequence points
+  for (let n = 1; n <= nMax; n++) {
+    const val = seq.fn(n);
+    const px = xMap(n);
+    const py = yMap(val);
+    const inside = !seq.divergent && N !== null && n >= N && Math.abs(val - seq.L) < eps;
+    ctx.fillStyle = inside ? cPrimary : cDanger;
+    ctx.beginPath();
+    ctx.arc(px, py, nMax > 60 ? 3.2 : 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Stats
+  document.getElementById('st-limit').textContent = seq.Lstr;
+  document.getElementById('st-band').textContent = seq.divergent
+    ? `(${(0 - eps).toFixed(2)}, ${(0 + eps).toFixed(2)})`
+    : `(${(seq.L - eps).toFixed(2)}, ${(seq.L + eps).toFixed(2)})`;
+  document.getElementById('st-N').textContent = N === null ? 'Ne postoji' : (N > nMax ? `${N} (povećaj n!)` : String(N));
+  document.getElementById('st-formula').textContent = seq.formula;
+  document.getElementById('seq-explain').textContent = seq.desc(eps, N);
+}
+
+/* ==================== MODULE B: DERIVATIVE & TANGENT ==================== */
+const FNS = {
+  cubic: {
+    f: (x) => x * x * x - 3 * x,
+    fp: (x) => 3 * x * x - 3,
+    fpp: (x) => 6 * x,
+    xmin: -3, xmax: 3, ymin: -4.5, ymax: 4.5,
+    extrema: [{ x: -1, lbl: 'Max (-1, 2)' }, { x: 1, lbl: 'Min (1, -2)' }],
+    inflections: [{ x: 0, lbl: 'Infl (0, 0)' }],
+    note: 'Polinom f(x) = x³ - 3x: f\'(x) = 3(x²-1) = 0 u x = ±1 (ekstremi), a f\'\'(x) = 6x = 0 u x = 0 (točka infleksije!).'
+  },
+  xe: {
+    f: (x) => x * Math.exp(-x),
+    fp: (x) => (1 - x) * Math.exp(-x),
+    fpp: (x) => (x - 2) * Math.exp(-x),
+    xmin: -1.5, xmax: 5.5, ymin: -2.2, ymax: 1.4,
+    extrema: [{ x: 1, lbl: 'Max (1, 1/e)' }],
+    inflections: [{ x: 2, lbl: 'Infl (2, 2/e²)' }],
+    note: 'f(x) = x·e^(-x): lokalni maksimum u x = 1, točka infleksije u x = 2, vodoravna asimptota y = 0 za x → +∞.'
+  },
+  sin: {
+    f: (x) => Math.sin(x),
+    fp: (x) => Math.cos(x),
+    fpp: (x) => -Math.sin(x),
+    xmin: -4, xmax: 4, ymin: -1.8, ymax: 1.8,
+    extrema: [{ x: -Math.PI/2, lbl: 'Min' }, { x: Math.PI/2, lbl: 'Max' }],
+    inflections: [{ x: 0, lbl: 'Infl (0,0)' }],
+    note: 'f(x) = sin(x) ima derivaciju f\'(x) = cos(x). Kad sin(x) dosegne vrh (π/2), cos(x) prolazi kroz nulu!'
+  },
+  rat2: {
+    f: (x) => Math.abs(x - 1) < 0.04 ? NaN : (x * x) / (x - 1),
+    fp: (x) => Math.abs(x - 1) < 0.04 ? NaN : (x * (x - 2)) / Math.pow(x - 1, 2),
+    fpp: (x) => Math.abs(x - 1) < 0.04 ? NaN : 2 / Math.pow(x - 1, 3),
+    xmin: -3.5, xmax: 5.5, ymin: -6, ymax: 10,
+    asymX: 1,
+    extrema: [{ x: 0, lbl: 'Max (0, 0)' }, { x: 2, lbl: 'Min (2, 4)' }],
+    inflections: [],
+    note: 'Klasik 3. kolokvija! f(x) = x²/(x-1): okomita asimptota x = 1, kosa asimptota y = x + 1, Max(0,0), Min(2,4), nema infleksije.'
+  },
+  abs: {
+    f: (x) => Math.abs(x),
+    fp: (x) => Math.abs(x) < 0.03 ? NaN : (x > 0 ? 1 : -1),
+    fpp: (x) => Math.abs(x) < 0.03 ? NaN : 0,
+    xmin: -3, xmax: 3, ymin: -2, ymax: 3.5,
+    extrema: [{ x: 0, lbl: 'Min (šiljak!)' }],
+    inflections: [],
+    note: 'f(x) = |x| je neprekidna u x = 0, ali NIJE derivabilna u x = 0 jer f\'_-(0) = -1 ≠ +1 = f\'_+(0)! Postavi x₀ = 0 da vidiš skok u f\'(x).'
+  }
+};
+
+function onFnChange() {
+  const fn = FNS[document.getElementById('fn-select').value];
+  const sl = document.getElementById('x0-slider');
+  sl.min = fn.xmin + 0.2;
+  sl.max = fn.xmax - 0.2;
+  sl.value = Math.max(parseFloat(sl.min), Math.min(parseFloat(sl.max), 0.5));
+  drawDer();
+}
+
+function drawCurve(ctx, fnEval, xmin, xmax, xMap, yMap, color, width, dash) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  let penDown = false;
+  const steps = 420;
+  for (let i = 0; i <= steps; i++) {
+    const x = xmin + (i / steps) * (xmax - xmin);
+    const y = fnEval(x);
+    if (!Number.isFinite(y) || Math.abs(y) > 40) { penDown = false; continue; }
+    const px = xMap(x), py = yMap(y);
+    if (!penDown) { ctx.moveTo(px, py); penDown = true; }
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDer() {
+  const canvas = document.getElementById('canvas-der');
+  if (!canvas || canvas.offsetParent === null) return;
+  const { ctx, w, h } = setupCanvas(canvas);
+
+  const key = document.getElementById('fn-select').value;
+  const obj = FNS[key];
+  const x0 = parseFloat(document.getElementById('x0-slider').value);
+  const hStep = parseFloat(document.getElementById('h-slider').value);
+  document.getElementById('x0-val').textContent = x0.toFixed(2);
+  document.getElementById('h-val').textContent = hStep.toFixed(2);
+
+  const showFp = document.getElementById('chk-fprime').checked;
+  const showSec = document.getElementById('chk-secant').checked;
+  const showMk = document.getElementById('chk-markers').checked;
+
+  const pad = { l: 42, r: 16, t: 16, b: 28 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  const xMap = (x) => pad.l + ((x - obj.xmin) / (obj.xmax - obj.xmin)) * pw;
+  const yMap = (y) => pad.t + ((obj.ymax - y) / (obj.ymax - obj.ymin)) * ph;
+
+  const cPrimary = getCssVar('--primary');
+  const cBlue = getCssVar('--blue');
+  const cAmber = getCssVar('--amber');
+  const cDanger = getCssVar('--danger');
+  const cBorder = getCssVar('--border');
+  const cMuted = getCssVar('--muted');
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, pw, ph);
+  ctx.clip();
+
+  // Coordinate axes
+  ctx.strokeStyle = cBorder;
+  ctx.lineWidth = 1.3;
+  if (obj.ymin <= 0 && obj.ymax >= 0) {
+    ctx.beginPath(); ctx.moveTo(pad.l, yMap(0)); ctx.lineTo(pad.l + pw, yMap(0)); ctx.stroke();
+  }
+  if (obj.xmin <= 0 && obj.xmax >= 0) {
+    ctx.beginPath(); ctx.moveTo(xMap(0), pad.t); ctx.lineTo(xMap(0), pad.t + ph); ctx.stroke();
+  }
+
+  // Vertical asymptote if any
+  if (typeof obj.asymX === 'number') {
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = cDanger;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(xMap(obj.asymX), pad.t);
+    ctx.lineTo(xMap(obj.asymX), pad.t + ph);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // f'(x)
+  if (showFp) {
+    drawCurve(ctx, obj.fp, obj.xmin, obj.xmax, xMap, yMap, cBlue, 1.8, [6, 4]);
+  }
+  // f(x)
+  drawCurve(ctx, obj.f, obj.xmin, obj.xmax, xMap, yMap, cPrimary, 2.6, null);
+
+  // Secant line
+  const y0 = obj.f(x0);
+  const slope = obj.fp(x0);
+  const fppVal = obj.fpp(x0);
+
+  if (showSec && Number.isFinite(y0)) {
+    const x1 = x0 + hStep;
+    const y1 = obj.f(x1);
+    if (Number.isFinite(y1)) {
+      const mSec = (y1 - y0) / hStep;
+      drawCurve(ctx, (x) => y0 + mSec * (x - x0), obj.xmin, obj.xmax, xMap, yMap, cAmber, 1.7, [4, 3]);
+      ctx.fillStyle = cAmber;
+      ctx.beginPath(); ctx.arc(xMap(x1), yMap(y1), 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Tangent line
+  if (Number.isFinite(y0) && Number.isFinite(slope)) {
+    drawCurve(ctx, (x) => y0 + slope * (x - x0), obj.xmin, obj.xmax, xMap, yMap, cPrimary, 1.6, [3, 3]);
+  }
+
+  // Extrema & Inflections
+  if (showMk) {
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    obj.extrema.forEach((pt) => {
+      const py = obj.f(pt.x);
+      ctx.fillStyle = cDanger;
+      ctx.beginPath(); ctx.arc(xMap(pt.x), yMap(py), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(pt.lbl, xMap(pt.x) + 7, yMap(py) - 6);
+    });
+    obj.inflections.forEach((pt) => {
+      const py = obj.f(pt.x);
+      ctx.fillStyle = cAmber;
+      ctx.beginPath(); ctx.arc(xMap(pt.x), yMap(py), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(pt.lbl, xMap(pt.x) + 7, yMap(py) + 14);
+    });
+  }
+
+  // Point x0
+  if (Number.isFinite(y0)) {
+    ctx.fillStyle = cPrimary;
+    ctx.beginPath(); ctx.arc(xMap(x0), yMap(y0), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.restore();
+
+  // Axis labels
+  ctx.fillStyle = cMuted;
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  for (let xv = Math.ceil(obj.xmin); xv <= Math.floor(obj.xmax); xv++) {
+    ctx.fillText(String(xv), xMap(xv), pad.t + ph + 16);
+  }
+
+  // Stats
+  document.getElementById('der-fx').textContent = Number.isFinite(y0) ? y0.toFixed(3) : 'nije def.';
+  document.getElementById('der-fpx').textContent = Number.isFinite(slope) ? slope.toFixed(3) : 'ne postoji!';
+  document.getElementById('der-fppx').textContent = Number.isFinite(fppVal)
+    ? `${fppVal.toFixed(2)} (${fppVal > 0.05 ? '∪ konveksna' : fppVal < -0.05 ? '∩ konkavna' : '≈ 0'})`
+    : 'ne postoji';
+  if (Number.isFinite(y0) && Number.isFinite(slope)) {
+    const b = y0 - slope * x0;
+    const sign = b >= 0 ? '+' : '-';
+    document.getElementById('der-tan').textContent = `y = ${slope.toFixed(2)}x ${sign} ${Math.abs(b).toFixed(2)}`;
+  } else {
+    document.getElementById('der-tan').textContent = 'Nema jedinstvene tangente';
+  }
+  document.getElementById('der-explain').textContent = obj.note;
+}
+
+// Allow pointer drag on derivative canvas to move x0
+(function attachDrag() {
+  const canvas = document.getElementById('canvas-der');
+  let dragging = false;
+  function updateFromClientX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const key = document.getElementById('fn-select').value;
+    const obj = FNS[key];
+    const padL = 42, padR = 16;
+    const rel = (clientX - rect.left - padL) / (rect.width - padL - padR);
+    const x = obj.xmin + Math.max(0.03, Math.min(0.97, rel)) * (obj.xmax - obj.xmin);
+    document.getElementById('x0-slider').value = x.toFixed(2);
+    drawDer();
+  }
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); updateFromClientX(e.clientX); });
+  canvas.addEventListener('pointermove', (e) => { if (dragging) updateFromClientX(e.clientX); });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+})();
+
+window.addEventListener('resize', () => { drawSeq(); drawDer(); });
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'ma1-visible') {
+    requestAnimationFrame(() => { drawSeq(); drawDer(); });
+  }
+});
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(() => { drawSeq(); drawDer(); });
+  ro.observe(document.body);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  drawSeq();
+  drawDer();
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+      throwOnError: false
+    });
+  }
+});
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

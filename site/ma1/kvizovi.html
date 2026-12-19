@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MA1 · Kvizovi i Nenajavljeni teorijski testovi</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #edf3ef;
+    --border: #d5e2da;
+    --text: #16221c;
+    --muted: #52665c;
+    --primary: #059669;
+    --primary-soft: #ecfdf5;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --bad-border: #fca5a5;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+  }
+  [data-theme="dark"] {
+    --bg: #0c1411;
+    --surface: #13201b;
+    --surface-2: #1b2d26;
+    --border: #284238;
+    --text: #eaf5ef;
+    --muted: #93b0a2;
+    --primary: #34d399;
+    --primary-soft: #102a21;
+    --ok: #4ade80;
+    --ok-bg: #122c1f;
+    --ok-border: #22663c;
+    --bad: #f87171;
+    --bad-bg: #311417;
+    --bad-border: #7f1d1d;
+    --amber: #fbbf24;
+    --amber-bg: #2b210b;
+    --amber-border: #785915;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 14px 14px 40px; }
+  .sec-title { font-size: 0.84rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 16px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.15s ease;
+  }
+  .q-card:hover { border-color: var(--primary); }
+  .q-card.theory { border-left: 4px solid var(--amber); }
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tag.theory { background: var(--amber-bg); color: var(--amber); }
+  .q-name { font-weight: 700; font-size: 0.96rem; }
+  .q-meta { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); font-size: 0.76rem; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+
+  /* Runner */
+  .runner-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .q-progress { font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .q-prompt { font-size: 1.02rem; font-weight: 700; line-height: 1.55; margin-bottom: 14px; }
+  .q-visual {
+    margin: 0 auto 14px;
+    padding: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-width: 520px;
+  }
+  .q-visual svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    font-size: 0.94rem;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+  .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); font-weight: 700; }
+  .opt-btn.wrong { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+  .hint-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .exp-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: var(--primary-soft);
+    border-left: 4px solid var(--primary);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .btn-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  [data-theme="dark"] .btn.primary { color: #052e1e; }
+</style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button id="btn-back" class="btn" style="display:none;padding:5px 10px;" onclick="showMenu()">← Natrag</button>
+    <strong id="top-title">❓ Kvizovi &amp; Nenajavljeni teorijski testovi</strong>
+  </div>
+  <span id="total-badge" class="badge"></span>
+</div>
+
+<div class="wrap">
+  <div id="menu-view">
+    <div class="sec-title">⚡ 4 Nenajavljena teorijska testa (UNIRI format · 4 boda svaki · 3 najbolja = 12 bodova)</div>
+    <div id="theory-grid" class="grid"></div>
+
+    <div class="sec-title">📘 Kvizovi po lekcijama (7 cjelina · 3 razine hintova)</div>
+    <div id="topic-grid" class="grid"></div>
+  </div>
+
+  <div id="runner-view" style="display:none;">
+    <div class="runner-card">
+      <div class="q-progress">
+        <span id="r-step">Pitanje 1 / 4</span>
+        <span id="r-score">Bodovi: 0</span>
+      </div>
+      <div id="r-prompt" class="q-prompt"></div>
+      <div id="r-visual" class="q-visual" style="display:none;"></div>
+      <div id="r-opts"></div>
+      <div id="r-hints"></div>
+      <div id="r-exp" class="exp-box" style="display:none;"></div>
+      <div class="btn-row">
+        <button id="btn-hint" class="btn" onclick="revealNextHint()">💡 Hint (0/3)</button>
+        <button id="btn-next" class="btn primary" style="display:none;" onclick="nextQuestion()">Sljedeće →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEME_KEY = 'ma1_theme_v1';
+const SCORE_KEY = 'ma1_quiz_scores_v1';
+document.documentElement.setAttribute('data-theme', window.__safeStore.getItem(THEME_KEY) || 'light');
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'ma1-theme') document.documentElement.setAttribute('data-theme', e.data.theme);
+});
+
+const QUIZZES = [
+  /* ==================== 4 NENAJAVLJENA TEORIJSKA TESTA ==================== */
+  {
+    id: 'tt1', kind: 'theory', tag: 'Teorijski test 1 · 4 boda',
+    title: 'Realni brojevi, supremum i kompleksni',
+    questions: [
+      {
+        q: 'Koji aksiom razlikuje polje realnih brojeva $\\mathbb{R}$ od polja racionalnih brojeva $\\mathbb{Q}$?',
+        opts: [
+          'Aksiom potpunosti (svaki neprazan odozgo ograničen podskup ima supremum)',
+          'Komutativnost množenja',
+          'Postojanje neutralnog elementa za zbrajanje',
+          'Aksiom uređaja ($a \\le b$ ili $b \\le a$)'
+        ],
+        ans: 0,
+        hints: ['Razmisli što nedostaje skupu $\\mathbb{Q}$ da bi sadržavao $\\sqrt{2}$.', 'Skup $S=\\{q\\in\\mathbb{Q}: q^2<2\\}$ je ograničen odozgo u $\\mathbb{Q}$, ali nema...', 'Ključna riječ je potpunost (supremum).'],
+        exp: 'I $\\mathbb{Q}$ i $\\mathbb{R}$ su uređena polja, ali samo $\\mathbb{R}$ zadovoljava aksiom potpunosti (aksiom supremuma).'
+      },
+      {
+        q: 'Koja je točna negacija tvrdnje $\\forall \\varepsilon > 0\\; \\exists n \\in \\mathbb{N}$ takav da $\\frac{1}{n} < \\varepsilon$?',
+        opts: [
+          '$\\exists \\varepsilon > 0\\; \\forall n \\in \\mathbb{N},\\; \\frac{1}{n} \\ge \\varepsilon$',
+          '$\\forall \\varepsilon > 0\\; \\forall n \\in \\mathbb{N},\\; \\frac{1}{n} \\ge \\varepsilon$',
+          '$\\exists \\varepsilon \\le 0\\; \\forall n \\in \\mathbb{N},\\; \\frac{1}{n} > \\varepsilon$',
+          '$\\exists \\varepsilon > 0\\; \\exists n \\in \\mathbb{N},\\; \\frac{1}{n} \\ge \\varepsilon$'
+        ],
+        ans: 0,
+        hints: ['Svaki $\\forall$ prelazi u $\\exists$ i obratno.', 'Domena kvantifikatora ($\\varepsilon > 0$, $n \\in \\mathbb{N}$) se NE mijenja!', 'Negacija od $<$ je $\\ge$.'],
+        exp: 'Negiramo kvantifikatore redom ($\\forall \\to \\exists$, $\\exists \\to \\forall$) i strogu nejednakost $<$ mijenjamo u $\\ge$.'
+      },
+      {
+        q: 'Za skup $S = (0, 1] \\subset \\mathbb{R}$, koja je tvrdnja TOČNA?',
+        svg: `<svg viewBox="0 0 460 110" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="110" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><line x1="34" y1="62" x2="426" y2="62" stroke="#475569" stroke-width="2"/><line x1="150" y1="62" x2="310" y2="62" stroke="#059669" stroke-width="6"/><circle cx="150" cy="62" r="6" fill="#f8fafc" stroke="#dc2626" stroke-width="2.5"/><circle cx="310" cy="62" r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/><text x="150" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#dc2626">0 (∉ S)</text><text x="310" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#059669">1 (∈ S)</text><text x="230" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#059669">S = (0, 1]</text></svg>`,
+        opts: [
+          '$\\inf S = 0$, $\\min S$ ne postoji, $\\sup S = \\max S = 1$',
+          '$\\inf S = \\min S = 0$, $\\sup S = \\max S = 1$',
+          '$\\inf S$ ne postoji, $\\sup S = 1$',
+          '$\\inf S = 0$, $\\max S$ ne postoji'
+        ],
+        ans: 0,
+        hints: ['Pripada li $0$ skupu $(0, 1]$?', 'Pripada li $1$ skupu $(0, 1]$?', 'Minimum postoji ako i samo ako $\\inf S \\in S$.'],
+        exp: 'Kako $0 \\notin (0,1]$, $\\inf S = 0$ ali $\\min S$ ne postoji. Kako $1 \\in (0,1]$, vrijedi $\\sup S = \\max S = 1$.'
+      },
+      {
+        q: 'Je li polje kompleksnih brojeva $\\mathbb{C}$ uređeno polje?',
+        opts: [
+          'Ne, jer bi u uređenom polju moralo vrijediti $i^2 = -1 > 0$, što je kontradikcija',
+          'Da, uređeno je po modulu $|z_1| \\le |z_2|$',
+          'Da, uređeno je leksikografski po $\\operatorname{Re} z$',
+          'Da, ali samo za brojeve s $\\operatorname{Im} z \\ge 0$'
+        ],
+        ans: 0,
+        hints: ['U svakom uređenom polju kvadrat nenul-elementa je strogo pozitivan: $a^2 > 0$.', 'Što je $i^2$?', '$-1$ ne može biti veće od $0$ jer je $1^2 = 1 > 0$.'],
+        exp: 'U uređenom polju uvijek je $x^2 > 0$ za $x \\ne 0$. Budući da je $i^2 = -1$ i $1^2 = 1$, ne može istovremeno biti $1 > 0$ i $-1 > 0$.'
+      }
+    ]
+  },
+  {
+    id: 'tt2', kind: 'theory', tag: 'Teorijski test 2 · 4 boda',
+    title: 'Nizovi, Bolzano-Weierstrass i Cauchy',
+    questions: [
+      {
+        q: 'Koja je točna $\\varepsilon$-$N$ definicija da je $\\lim_{n\\to\\infty} a_n = L$?',
+        svg: `<svg viewBox="0 0 460 145" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="145" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><rect x="52" y="46" width="386" height="44" fill="#d1fae5" opacity="0.7"/><line x1="52" y1="124" x2="440" y2="124" stroke="#475569" stroke-width="1.6"/><line x1="52" y1="128" x2="52" y2="18" stroke="#475569" stroke-width="1.6"/><line x1="52" y1="68" x2="436" y2="68" stroke="#2563eb" stroke-width="1.8"/><line x1="52" y1="46" x2="436" y2="46" stroke="#059669" stroke-width="1.2" stroke-dasharray="4,3"/><line x1="52" y1="90" x2="436" y2="90" stroke="#059669" stroke-width="1.2" stroke-dasharray="4,3"/><line x1="226" y1="22" x2="226" y2="124" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4,3"/><text x="46" y="50" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#059669">L+ε</text><text x="46" y="72" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2563eb">L</text><text x="46" y="94" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#059669">L−ε</text><text x="226" y="138" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#d97706">N(ε)</text><circle cx="88" cy="28" r="4" fill="#dc2626"/><circle cx="132" cy="108" r="4" fill="#dc2626"/><circle cx="176" cy="36" r="4" fill="#dc2626"/><circle cx="246" cy="56" r="4" fill="#059669"/><circle cx="284" cy="78" r="4" fill="#059669"/><circle cx="322" cy="61" r="4" fill="#059669"/><circle cx="360" cy="73" r="4" fill="#059669"/><circle cx="398" cy="65" r="4" fill="#059669"/><text x="330" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#059669">∀ n ≥ N: |aₙ − L| &lt; ε</text></svg>`,
+        opts: [
+          '$\\forall \\varepsilon > 0\\; \\exists N \\in \\mathbb{N}\\; \\forall n \\ge N,\\; |a_n - L| < \\varepsilon$',
+          '$\\exists N \\in \\mathbb{N}\\; \\forall \\varepsilon > 0\\; \\forall n \\ge N,\\; |a_n - L| < \\varepsilon$',
+          '$\\forall \\varepsilon > 0\\; \\forall N \\in \\mathbb{N}\\; \\exists n \\ge N,\\; |a_n - L| < \\varepsilon$',
+          '$\\exists \\varepsilon > 0\\; \\exists N \\in \\mathbb{N}\\; \\forall n \\ge N,\\; |a_n - L| < \\varepsilon$'
+        ],
+        ans: 0,
+        hints: ['Protivnik PRVO bira $\\varepsilon > 0$.', 'Tvoj prag $N$ smije ovisiti o $\\varepsilon$, pa dolazi NAKON $\\forall \\varepsilon$.', 'Nakon praga $N$ vrijedi za SVE $n \\ge N$.'],
+        exp: 'Pravilan redoslijed je $\\forall \\varepsilon > 0\\; \\exists N \\in \\mathbb{N}\\; \\forall n \\ge N: |a_n - L| < \\varepsilon$. Zamjena $\\forall \\varepsilon$ i $\\exists N$ potpuno mijenja smisao!'
+      },
+      {
+        q: 'Koja od sljedećih implikacija za niz realnih brojeva $(a_n)$ je LAŽNA?',
+        opts: [
+          'Ako je $(a_n)$ ograničen, onda $(a_n)$ konvergira.',
+          'Ako $(a_n)$ konvergira, onda je $(a_n)$ ograničen.',
+          'Ako je $(a_n)$ rastući i odozgo ograničen, onda konvergira.',
+          'Ako je $(a_n)$ ograničen, onda ima konvergentan podniz.'
+        ],
+        ans: 0,
+        hints: ['Sjeti se niza $a_n = (-1)^n$.', 'Je li $(-1)^n$ ograničen? Konvergira li?', 'Bolzano-Weierstrass garantira samo konvergentan PODNIZ, ne konvergenciju cijelog niza.'],
+        exp: 'Protuprimjer je $a_n = (-1)^n$: ograničen je ($|a_n| \\le 1$), ali divergira.'
+      },
+      {
+        q: 'Vrijedi li: ako $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$, onda je $(a_n)$ Cauchyjev niz?',
+        opts: [
+          'Ne — protuprimjer je harmonijski niz $H_n = \\sum_{k=1}^n \\frac{1}{k}$ (ili $\\ln n$)',
+          'Da, to je definicija Cauchyjevog niza',
+          'Da, ali samo za pozitivne nizove',
+          'Ne, jer Cauchyjev niz mora biti monoton'
+        ],
+        ans: 0,
+        hints: ['Cauchyjev uvjet traži $|a_m - a_n| < \\varepsilon$ za SVE $m, n \\ge N$, ne samo susjedne!', 'Provjeri $a_n = \\sqrt{n}$ ili $H_n = 1 + \\frac{1}{2} + \\dots + \\frac{1}{n}$.', '$H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, ali $H_n \\to +\\infty$.'],
+        exp: 'Susjedni članovi mogu biti sve bliže dok niz ipak bježi u $+\\infty$, npr. $H_n$ ili $a_n = \\sqrt{n}$ (gdje je $\\sqrt{n+1}-\\sqrt{n} \\to 0$).'
+      },
+      {
+        q: 'Što tvrdi Bolzano-Weierstrassov teorem?',
+        opts: [
+          'Svaki ograničen niz realnih brojeva ima barem jedan konvergentan podniz.',
+          'Svaki monoton niz realnih brojeva konvergira.',
+          'Svaki niz koji ima konvergentan podniz je ograničen.',
+          'Svaki ograničen niz ima jedinstvenu točku gomilanja.'
+        ],
+        ans: 0,
+        hints: ['Pretpostavka je samo OGRANIČENOST niza.', 'Zaključak nije konvergencija cijelog niza, nego postojanje...', 'Konvergentnog podniza!'],
+        exp: 'Bolzano-Weierstrassov teorem kaže da svaki ograničen niz u $\\mathbb{R}$ ima konvergentan podniz.'
+      }
+    ]
+  },
+  {
+    id: 'tt3', kind: 'theory', tag: 'Teorijski test 3 · 4 boda',
+    title: 'Limes funkcije, neprekidnost i jednolika neprekidnost',
+    questions: [
+      {
+        q: 'U Cauchyjevoj definiciji $\\lim_{x \\to x_0} f(x) = L$, zašto stoji $0 < |x - x_0| < \\delta$ umjesto $|x - x_0| < \\delta$?',
+        opts: [
+          'Jer limes ovisi samo o vrijednostima u probušenoj okolini $x_0$, a ne o $f(x_0)$',
+          'Jer $x_0$ mora biti pozitivan broj',
+          'Jer funkcija ne smije biti definirana u $x_0$',
+          'Samo zbog tradicije, nema razlike'
+        ],
+        ans: 0,
+        hints: ['Što bi se dogodilo za $x = x_0$ kad ne bi bilo $0 <$?', 'Tada bi $|f(x_0) - L| < \\varepsilon$ za svaki $\\varepsilon > 0$, tj. $f(x_0) = L$.', 'Limes smije postojati i kad $f(x_0)$ ne postoji (npr. $\\frac{\\sin x}{x}$ u $0$).'],
+        exp: 'Uvjet $0 < |x - x_0|$ isključuje samu točku $x_0$. Kad bismo ga izostavili, dobili bismo definiciju neprekidnosti u $x_0$!'
+      },
+      {
+        q: 'Koji je par pretpostavki nužan za Weierstrassov teorem o postizanju apsolutnog minimuma i maksimuma?',
+        opts: [
+          'Funkcija $f$ je neprekidna na zatvorenom i ograničenom segmentu $[a, b]$.',
+          'Funkcija $f$ je neprekidna na otvorenom intervalu $(a, b)$.',
+          'Funkcija $f$ je derivabilna na $(a, b)$.',
+          'Funkcija $f$ je ograničena na $[a, b]$.'
+        ],
+        ans: 0,
+        hints: ['Sjeti se protuprimjera $f(x) = x$ na $(0, 1)$.', 'Je li potrebna derivabilnost? Ne! $|x|$ na $[-1, 1]$ ima i min i max.', 'Ključni su: neprekidnost i ZATVOREN segment $[a, b]$.'],
+        exp: 'Weierstrassov teorem zahtijeva neprekidnost na zatvorenom i ograničenom segmentu $[a, b]$.'
+      },
+      {
+        q: 'Koja funkcija NIJE jednoliko (uniformno) neprekidna na zadanom intervalu?',
+        opts: [
+          '$f(x) = x^2$ na $\\mathbb{R}$',
+          '$f(x) = x^2$ na $[0, 10]$',
+          '$f(x) = \\sin x$ na $\\mathbb{R}$',
+          '$f(x) = \\frac{1}{x}$ na $[1, +\\infty)$'
+        ],
+        ans: 0,
+        hints: ['Na zatvorenom segmentu $[0, 10]$ vrijedi Cantorov teorem.', 'Funkcija $\\sin x$ ima $|\\sin x - \\sin y| \\le |x - y|$ (Lipschitzova).', 'Kod $x^2$ na $\\mathbb{R}$ nagib raste u beskonačnost, pa jedan $\\delta$ ne može vrijediti za sve $x$.'],
+        exp: 'Za $f(x)=x^2$ na $\\mathbb{R}$, ako uzmemo $x_n = n$ i $y_n = n + \\frac{1}{n}$, onda $|x_n - y_n| \\to 0$, ali $|x_n^2 - y_n^2| > 2$.'
+      },
+      {
+        q: 'Kakvu vrstu prekida ima $f(x) = \\frac{|x|}{x}$ u točki $x_0 = 0$?',
+        svg: `<svg viewBox="0 0 460 145" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="145" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><line x1="40" y1="74" x2="420" y2="74" stroke="#475569" stroke-width="1.5"/><line x1="230" y1="132" x2="230" y2="16" stroke="#475569" stroke-width="1.5"/><line x1="70" y1="108" x2="225" y2="108" stroke="#dc2626" stroke-width="3"/><line x1="235" y1="40" x2="390" y2="40" stroke="#2563eb" stroke-width="3"/><circle cx="230" cy="108" r="5" fill="#f8fafc" stroke="#dc2626" stroke-width="2.4"/><circle cx="230" cy="40" r="5" fill="#f8fafc" stroke="#2563eb" stroke-width="2.4"/><text x="244" y="44" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">+1</text><text x="200" y="112" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">−1</text><text x="348" y="30" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2563eb">L⁺ = 1</text><text x="112" y="126" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#dc2626">L⁻ = −1</text></svg>`,
+        opts: [
+          'Prekid prve vrste (skok)',
+          'Uklonjivi prekid',
+          'Prekid druge vrste (beskonačni)',
+          'Funkcija je neprekidna u $0$'
+        ],
+        ans: 0,
+        hints: ['Izračunaj lijevi limes ($x < 0$) i desni limes ($x > 0$).', '$L^- = -1$, $L^+ = +1$.', 'Oba jednostrana limesa su konačna, ali različita.'],
+        exp: 'Kako je $\\lim_{x\\to 0^-} f(x) = -1$ i $\\lim_{x\\to 0^+} f(x) = 1$, oba su konačna i različita → prekid prve vrste (skok).'
+      }
+    ]
+  },
+  {
+    id: 'tt4', kind: 'theory', tag: 'Teorijski test 4 · 4 boda',
+    title: 'Derivabilnost, teoremi srednje vrijednosti i L\'Hôpital',
+    questions: [
+      {
+        q: 'Koja tvrdnja točno opisuje vezu između neprekidnosti i derivabilnosti u točki $x_0$?',
+        svg: `<svg viewBox="0 0 460 145" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="145" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><line x1="40" y1="116" x2="420" y2="116" stroke="#475569" stroke-width="1.5"/><line x1="230" y1="132" x2="230" y2="16" stroke="#475569" stroke-width="1.5"/><polyline points="118,28 230,116 342,28" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="230" cy="116" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/><text x="140" y="64" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#dc2626">nagib = −1</text><text x="306" y="64" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">nagib = +1</text><text x="230" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#dc2626">f(x) = |x|: šiljak u x = 0</text></svg>`,
+        opts: [
+          'Derivabilnost povlači neprekidnost, ali neprekidnost ne povlači derivabilnost (npr. $|x|$ u $0$).',
+          'Neprekidnost povlači derivabilnost.',
+          'Neprekidnost i derivabilnost su ekvivalentni pojmovi.',
+          'Derivabilnost ne povlači neprekidnost.'
+        ],
+        ans: 0,
+        hints: ['Sjeti se grafa funkcije $f(x) = |x|$ u $x = 0$.', 'Ima li šiljak? Možeš li nacrtati graf bez dizanja olovke?', 'Da, neprekidna je, ali nema jedinstvenu tangentu u $0$.'],
+        exp: 'Svaka derivabilna funkcija u $x_0$ je neprekidna u $x_0$. Obrat ne vrijedi — klasičan protuprimjer je $f(x) = |x|$ u $x_0 = 0$.'
+      },
+      {
+        q: 'Koje su točne pretpostavke Lagrangeovog teorema srednje vrijednosti?',
+        opts: [
+          '$f$ je neprekidna na $[a, b]$ i derivabilna na $(a, b)$.',
+          '$f$ je neprekidna na $(a, b)$ i derivabilna na $[a, b]$.',
+          '$f$ je samo neprekidna na $[a, b]$.',
+          '$f$ je derivabilna na $(a, b)$ i $f(a) = f(b)$.'
+        ],
+        ans: 0,
+        hints: ['U rubovima $a$ i $b$ ne tražimo derivabilnost, samo neprekidnost.', 'Uvjet $f(a) = f(b)$ je dodatni uvjet za Rolleov teorem.', 'Točno: neprekidna na $[a, b]$, derivabilna na $(a, b)$.'],
+        exp: 'Lagrangeov teorem traži neprekidnost na zatvorenom $[a, b]$ i derivabilnost na otvorenom $(a, b)$, te garantira $c \\in (a,b)$ s $f\'(c) = \\frac{f(b)-f(a)}{b-a}$.'
+      },
+      {
+        q: 'Ako je $f\'(x_0) = 0$, slijedi li nužno da $f$ ima lokalni ekstrem u $x_0$?',
+        opts: [
+          'Ne — protuprimjer je $f(x) = x^3$ u $x_0 = 0$.',
+          'Da, po Fermatovom teoremu.',
+          'Da, ako je $f$ polinom.',
+          'Ne, jer za ekstrem mora biti $f\'\'(x_0) = 0$.'
+        ],
+        ans: 0,
+        hints: ['Fermatov teorem daje samo NUŽAN, ne i dovoljan uvjet!', 'Provjeri $f(x) = x^3$: koliko je $f\'(0)$?', '$f\'(x) = 3x^2 \\ge 0$ svugdje, pa $x^3$ strogo raste i nema ekstrem u $0$.'],
+        exp: 'Fermatov teorem ide u smjeru: ekstrem + derivabilnost $\\implies f\'(x_0) = 0$. Obrat ne vrijedi ($f(x) = x^3$ u $0$).'
+      },
+      {
+        q: 'Zašto je $\\lim_{x\\to 1} \\frac{x^2 + 1}{x + 1} \\stackrel{\\text{L\'H}}{=} \\lim_{x\\to 1} \\frac{2x}{1} = 2$ POGREŠNO?',
+        opts: [
+          'Jer u $x = 1$ razlomak daje $\\frac{2}{2} = 1$, a NE neodređeni oblik $\\frac{0}{0}$ ili $\\frac{\\infty}{\\infty}$!',
+          'Jer nismo koristili pravilo kvocijenta.',
+          'Jer je nazivnik linearan.',
+          'Nije pogrešno, limes je stvarno $2$.'
+        ],
+        ans: 0,
+        hints: ['Prvo uvrsti $x = 1$ u brojnik i nazivnik!', 'Dobiješ $\\frac{1+1}{1+1} = \\frac{2}{2}$.', 'L\'Hôpital vrijedi ISKLJUČIVO za oblike $\\frac{0}{0}$ i $\\frac{\\infty}{\\infty}$!'],
+        exp: 'L\'Hôpitalovo pravilo smije se primijeniti samo kad imamo neodređeni oblik $\\frac{0}{0}$ ili $\\frac{\\infty}{\\infty}$. Ovdje je funkcija neprekidna u $1$, pa je limes jednostavno $\\frac{2}{2} = 1$.'
+      }
+    ]
+  },
+
+  /* ==================== 7 TOPIC QUIZZES ==================== */
+  {
+    id: 'q1', kind: 'topic', tag: 'Lekcija 01',
+    title: 'Realni brojevi, indukcija i kompleksni',
+    questions: [
+      {
+        q: 'Rješenje nejednadžbe $|3x - 6| < 9$ je interval:',
+        opts: ['$(-1, 5)$', '$(1, 5)$', '$(-3, 3)$', '$(-5, 1)$'],
+        ans: 0,
+        hints: ['Prepiši $|u| < 9$ kao $-9 < u < 9$.', 'Dodaj $6$ svim stranama: $-3 < 3x < 15$.', 'Podijeli s $3$.'],
+        exp: '$-9 < 3x - 6 < 9 \\iff -3 < 3x < 15 \\iff -1 < x < 5$.'
+      },
+      {
+        q: 'Koliki su modul $r$ i argument $\\varphi$ kompleksnog broja $z = -1 + i\\sqrt{3}$?',
+        opts: ['$r = 2,\\; \\varphi = \\frac{2\\pi}{3}$', '$r = 2,\\; \\varphi = \\frac{\\pi}{3}$', '$r = 2,\\; \\varphi = \\frac{5\\pi}{6}$', '$r = 4,\\; \\varphi = \\frac{2\\pi}{3}$'],
+        ans: 0,
+        hints: ['$r = \\sqrt{(-1)^2 + (\\sqrt{3})^2}$.', 'U kojem je kvadrantu točka $(-1, \\sqrt{3})$? U 2. kvadrantu!', '$\\cos\\varphi = -\\frac{1}{2}$, $\\sin\\varphi = \\frac{\\sqrt{3}}{2} \\implies \\varphi = \\frac{2\\pi}{3}$.'],
+        exp: '$r = \\sqrt{1+3} = 2$. Točka je u 2. kvadrantu, pa je $\\varphi = \\pi - \\frac{\\pi}{3} = \\frac{2\\pi}{3}$.'
+      },
+      {
+        q: 'Što je $\\sup S$ za skup $S = \\left\\{ 3 - \\frac{2}{n} : n \\in \\mathbb{N} \\right\\}$?',
+        opts: ['$3$ (ali $\\max S$ ne postoji)', '$3$ i $\\max S = 3$', '$1$', '$2$'],
+        ans: 0,
+        hints: ['Ispiši prve članove: $1, 2, \\frac{7}{3}, \\frac{5}{2}, \\dots$', 'Za sve $n$, $3 - \\frac{2}{n} < 3$.', 'Može li $\\frac{2}{n}$ biti manje od bilo kojeg $\\varepsilon > 0$? Da, po Arhimedovom svojstvu!'],
+        exp: 'Članovi strogo rastu prema $3$ i nikad ne dosežu $3$, pa je $\\sup S = 3$, dok $\\max S$ ne postoji.'
+      }
+    ]
+  },
+  {
+    id: 'q2', kind: 'topic', tag: 'Lekcija 02',
+    title: 'Nizovi realnih brojeva i limes niza',
+    questions: [
+      {
+        q: 'Izračunaj $\\lim_{n\\to\\infty} \\frac{3n^3 - n + 5}{6n^3 + 2n^2}$.',
+        opts: ['$\\frac{1}{2}$', '$3$', '$0$', '$+\\infty$'],
+        ans: 0,
+        hints: ['Podijeli brojnik i nazivnik najvećom potencijom $n^3$.', 'Članovi s $\\frac{1}{n}, \\frac{1}{n^2}, \\frac{1}{n^3}$ teže u $0$.', 'Ostaje omjer vodećih koeficijenata: $\\frac{3}{6}$.'],
+        exp: 'Omjer vodećih koeficijenata polinoma istog stupnja je $\\frac{3}{6} = \\frac{1}{2}$.'
+      },
+      {
+        q: 'Izračunaj $\\lim_{n\\to\\infty} \\left(1 + \\frac{3}{n}\\right)^{2n}$.',
+        opts: ['$e^6$', '$e^3$', '$e^2$', '$1$'],
+        ans: 0,
+        hints: ['Ovo je neodređeni oblik $1^\\infty$.', 'Koristi formulu $\\lim (1 + \\frac{a}{n})^{bn} = e^{ab}$.', 'Ovdje je $a = 3, b = 2$.'],
+        exp: '$\\left(1 + \\frac{3}{n}\\right)^{2n} = \\left[\\left(1 + \\frac{1}{n/3}\\right)^{n/3}\\right]^6 \\to e^6$.'
+      },
+      {
+        q: 'Izračunaj $\\lim_{n\\to\\infty} (\\sqrt{n^2 + 4n} - n)$.',
+        opts: ['$2$', '$4$', '$0$', '$+\\infty$'],
+        ans: 0,
+        hints: ['Oblik $\\infty - \\infty$: racionaliziraj množenjem s $\\frac{\\sqrt{n^2+4n}+n}{\\sqrt{n^2+4n}+n}$.', 'U brojniku dobiješ $(n^2+4n) - n^2 = 4n$.', 'Podijeli s $n$: $\\frac{4}{\\sqrt{1 + 4/n} + 1} \\to \\frac{4}{2}$.'],
+        exp: 'Nakon racionalizacije: $\\frac{4n}{\\sqrt{n^2+4n}+n} = \\frac{4}{\\sqrt{1+4/n}+1} \\to 2$.'
+      }
+    ]
+  },
+  {
+    id: 'q3', kind: 'topic', tag: 'Lekcija 03',
+    title: 'Elementarne funkcije i limes funkcije',
+    questions: [
+      {
+        q: 'Prirodna domena funkcije $f(x) = \\sqrt{x - 2} + \\ln(5 - x)$ je:',
+        opts: ['$[2, 5)$', '$(2, 5)$', '$[2, 5]$', '$(-\\infty, 5)$'],
+        ans: 0,
+        hints: ['Za kvadratni korijen u brojniku vrijedi $x - 2 \\ge 0$.', 'Za logaritam vrijedi strogo $5 - x > 0$.', 'Uzmi presjek $[2, +\\infty) \\cap (-\\infty, 5)$.'],
+        exp: 'Uvjeti $x \\ge 2$ i $x < 5$ daju poluotvoreni interval $[2, 5)$.'
+      },
+      {
+        q: 'Izračunaj $\\lim_{x\\to 0} \\frac{\\sin(4x)}{\\sin(2x)}$.',
+        opts: ['$2$', '$1$', '$4$', '$\\frac{1}{2}$'],
+        ans: 0,
+        hints: ['Prvi značajni limes: $\\lim_{u\\to 0}\\frac{\\sin u}{u} = 1$.', 'Piši $\\frac{\\sin(4x)}{4x} \\cdot \\frac{2x}{\\sin(2x)} \\cdot \\frac{4x}{2x}$.', 'Skraćivanjem $x$ ostaje $1 \\cdot 1 \\cdot 2$.'],
+        exp: '$\\frac{\\sin(4x)}{\\sin(2x)} = \\frac{\\sin(4x)}{4x} \\cdot \\frac{2x}{\\sin(2x)} \\cdot 2 \\to 1 \\cdot 1 \\cdot 2 = 2$.'
+      },
+      {
+        q: 'Izračunaj $\\lim_{x\\to +\\infty} \\frac{\\sin x}{x}$.',
+        opts: ['$0$', '$1$', 'Ne postoji', '$+\\infty$'],
+        ans: 0,
+        hints: ['PAZI! $x$ teži u $+\\infty$, a NE u $0$!', 'Primijeni teorem o sendviču: $-1 \\le \\sin x \\le 1$.', 'Podijeli s $x > 0$: $-\\frac{1}{x} \\le \\frac{\\sin x}{x} \\le \\frac{1}{x}$.'],
+        exp: 'Po teoremu o sendviču, jer $-\\frac{1}{x} \\to 0$ i $\\frac{1}{x} \\to 0$, vrijedi $\\lim_{x\\to+\\infty}\\frac{\\sin x}{x} = 0$.'
+      }
+    ]
+  },
+  {
+    id: 'q4', kind: 'topic', tag: 'Lekcija 04',
+    title: 'Neprekidnost i svojstva neprekidnih funkcija',
+    questions: [
+      {
+        q: 'Za koju vrijednost $a \\in \\mathbb{R}$ je funkcija $f(x) = \\begin{cases} \\frac{\\sin(3x)}{x}, & x \\ne 0 \\\\ a, & x = 0 \\end{cases}$ neprekidna u $x = 0$?',
+        opts: ['$a = 3$', '$a = 1$', '$a = 0$', 'Ni za jedan $a$'],
+        ans: 0,
+        hints: ['Za neprekidnost u $0$ mora biti $f(0) = \\lim_{x\\to 0} f(x)$.', 'Izračunaj $\\lim_{x\\to 0} \\frac{\\sin(3x)}{3x} \\cdot 3$.', 'Limes je $3$.'],
+        exp: '$\\lim_{x\\to 0}\\frac{\\sin(3x)}{x} = 3$, pa za neprekidnost mora biti $a = f(0) = 3$.'
+      },
+      {
+        q: 'Koji teorem garantira da jednadžba $e^x - 3x = 0$ ima nultočku u $(0, 1)$?',
+        opts: ['Bolzanov teorem', 'Rolleov teorem', 'Fermatov teorem', 'Cauchyjev kriterij'],
+        ans: 0,
+        hints: ['Izračunaj $f(0) = 1 > 0$ i $f(1) = e - 3 < 0$.', 'Neprekidna funkcija na $[0,1]$ mijenja predznak.', 'To je točno iskaz Bolzanovog teorema.'],
+        exp: 'Kako je $f(0) = 1 > 0$ i $f(1) = e - 3 \\approx -0.28 < 0$, po Bolzanovom teoremu postoji $c \\in (0, 1)$ s $f(c) = 0$.'
+      },
+      {
+        q: 'Kakav prekid ima $f(x) = \\frac{x^2 - 9}{x - 3}$ u točki $x_0 = 3$?',
+        opts: ['Uklonjivi prekid', 'Prekid prve vrste (skok)', 'Prekid druge vrste', 'Nema prekida'],
+        ans: 0,
+        hints: ['Faktoriziraj brojnik: $x^2 - 9 = (x-3)(x+3)$.', 'Skraćivanjem za $x \\ne 3$ dobiješ $x + 3$.', 'Konačan limes postoji ($6$), ali $f(3)$ nije definirano.'],
+        exp: 'Postoji konačan limes $\\lim_{x\\to 3} f(x) = 6$, ali $3 \\notin D_f$, pa je prekid uklonjiv.'
+      }
+    ]
+  },
+  {
+    id: 'q5', kind: 'topic', tag: 'Lekcija 05',
+    title: 'Derivacija i pravila deriviranja',
+    questions: [
+      {
+        q: 'Kolika je derivacija funkcije $f(x) = \\ln(x^2 + 1)$?',
+        opts: ['$\\frac{2x}{x^2 + 1}$', '$\\frac{1}{x^2 + 1}$', '$\\frac{2}{x^2 + 1}$', '$\\frac{1}{2x}$'],
+        ans: 0,
+        hints: ['Primijeni lančano pravilo za $\\ln(g(x))$.', '$(\\ln u)\' = \\frac{1}{u} \\cdot u\'$.', 'Unutarnja derivacija od $x^2+1$ je $2x$.'],
+        exp: 'Po lančanom pravilu: $f\'(x) = \\frac{1}{x^2+1} \\cdot (x^2+1)\' = \\frac{2x}{x^2+1}$.'
+      },
+      {
+        q: 'Kolika je derivacija funkcije $y = x^x$ ($x > 0$)?',
+        opts: ['$x^x (\\ln x + 1)$', '$x \\cdot x^{x-1}$', '$x^x \\ln x$', '$x^x$'],
+        ans: 0,
+        hints: ['Koristi logaritamsko deriviranje: $\\ln y = x \\ln x$.', 'Deriviraj obje strane: $\\frac{y\'}{y} = 1 \\cdot \\ln x + x \\cdot \\frac{1}{x}$.', 'Pomnoži s $y = x^x$.'],
+        exp: '$\\ln y = x \\ln x \\implies \\frac{y\'}{y} = \\ln x + 1 \\implies y\' = x^x(\\ln x + 1)$.'
+      },
+      {
+        q: 'Za parametarsku krivulju $x(t) = t^2$, $y(t) = t^3$, koliko je $y\'_x$ za $t = 2$?',
+        opts: ['$3$', '$6$', '$\\frac{3}{2}$', '$2$'],
+        ans: 0,
+        hints: ['Formula je $y\'_x = \\frac{y\'(t)}{x\'(t)}$.', '$y\'(t) = 3t^2$, $x\'(t) = 2t$.', 'Uvrsti $t = 2$: $\\frac{12}{4}$.'],
+        exp: '$y\'_x = \\frac{3t^2}{2t} = \\frac{3}{2}t$. Za $t = 2$ dobijemo $y\'_x = 3$.'
+      }
+    ]
+  },
+  {
+    id: 'q6', kind: 'topic', tag: 'Lekcija 06',
+    title: 'Teoremi srednje vrijednosti, L\'Hôpital i Taylor',
+    questions: [
+      {
+        q: 'Izračunaj $\\lim_{x\\to 0} \\frac{1 - \\cos x}{x^2}$.',
+        opts: ['$\\frac{1}{2}$', '$1$', '$0$', '$2$'],
+        ans: 0,
+        hints: ['Oblik $\\frac{0}{0}$ — može L\'Hôpital!', 'Nakon prve derivacije: $\\lim_{x\\to 0} \\frac{\\sin x}{2x}$.', 'Još jednom (ili značajni limes): $\\frac{1}{2}$.'],
+        exp: '$\\lim_{x\\to 0}\\frac{1-\\cos x}{x^2} \\stackrel{\\text{L\'H}}{=} \\lim_{x\\to 0}\\frac{\\sin x}{2x} = \\frac{1}{2}$.'
+      },
+      {
+        q: 'Za $f(x) = x^2$ na segmentu $[1, 3]$, koja točka $c \\in (1, 3)$ zadovoljava Lagrangeov teorem?',
+        svg: `<svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="155" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><line x1="48" y1="132" x2="424" y2="132" stroke="#475569" stroke-width="1.5"/><line x1="74" y1="140" x2="74" y2="18" stroke="#475569" stroke-width="1.5"/><path d="M 110 124 Q 230 112 360 28" fill="none" stroke="#1e293b" stroke-width="2.6"/><line x1="138" y1="118" x2="346" y2="38" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/><line x1="170" y1="122" x2="322" y2="63" stroke="#059669" stroke-width="2.4"/><circle cx="138" cy="118" r="4.5" fill="#2563eb"/><circle cx="346" cy="38" r="4.5" fill="#2563eb"/><circle cx="242" cy="94" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><line x1="242" y1="94" x2="242" y2="132" stroke="#059669" stroke-width="1.2" stroke-dasharray="3,3"/><text x="138" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1e293b">1</text><text x="242" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">c = ?</text><text x="346" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1e293b">3</text><text x="225" y="54" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2563eb">sekanta AB (k = 4)</text><text x="326" y="80" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">tangenta ∥ AB</text></svg>`,
+        opts: ['$c = 2$', '$c = 1.5$', '$c = \\sqrt{3}$', '$c = 2.5$'],
+        ans: 0,
+        hints: ['Izračunaj nagib sekante: $\\frac{f(3)-f(1)}{3-1} = \\frac{9-1}{2} = 4$.', 'Riješi $f\'(c) = 4$.', '$2c = 4 \\implies c = 2$.'],
+        exp: '$f\'(c) = 2c = \\frac{9-1}{3-1} = 4 \\implies c = 2$.'
+      },
+      {
+        q: 'Koji je Maclaurinov polinom 2. stupnja za $f(x) = e^x$?',
+        opts: ['$1 + x + \\frac{x^2}{2}$', '$1 + x + x^2$', '$1 - x + \\frac{x^2}{2}$', '$x + \\frac{x^2}{2}$'],
+        ans: 0,
+        hints: ['$T_2(x) = f(0) + f\'(0)x + \\frac{f\'\'(0)}{2!}x^2$.', 'Sve derivacije od $e^x$ u $0$ su jednake $1$.', 'Ne zaboravi $2! = 2$ u nazivniku!'],
+        exp: '$T_2(x) = 1 + x + \\frac{x^2}{2!}$.'
+      }
+    ]
+  },
+  {
+    id: 'q7', kind: 'topic', tag: 'Lekcija 07',
+    title: 'Ispitivanje toka funkcije i asimptote',
+    questions: [
+      {
+        q: 'Ako je $f\'(x_0) = 0$ i $f\'\'(x_0) > 0$, što ima funkcija $f$ u točki $x_0$?',
+        svg: `<svg viewBox="0 0 460 145" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="145" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><line x1="40" y1="118" x2="420" y2="118" stroke="#475569" stroke-width="1.5"/><path d="M 105 32 Q 230 162 355 32" fill="none" stroke="#2563eb" stroke-width="3"/><line x1="158" y1="97" x2="302" y2="97" stroke="#059669" stroke-width="2.2"/><circle cx="230" cy="97" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/><line x1="230" y1="97" x2="230" y2="118" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/><text x="230" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">x₀</text><text x="230" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#2563eb">f″(x₀) &gt; 0 (konveksna ∪)</text><text x="348" y="92" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">f′(x₀) = 0</text></svg>`,
+        opts: ['Lokalni minimum', 'Lokalni maksimum', 'Točku infleksije', 'Okomitu asimptotu'],
+        ans: 0,
+        hints: ['$f\'\'(x_0) > 0$ znači da je graf konveksan (oblik zdjelice $\\cup$).', 'Gdje je tangenta vodoravna na zdjelici $\\cup$?', 'Na samom dnu — lokalni minimum!'],
+        exp: 'Vodoravna tangenta ($f\'=0$) + konveksnost ($f\'\'>0$, $\\cup$) daje strogi lokalni minimum.'
+      },
+      {
+        q: 'Koja je kosa asimptota funkcije $f(x) = \\frac{2x^2 + 3x - 1}{x + 1}$?',
+        opts: ['$y = 2x + 1$', '$y = 2x + 3$', '$y = 2x - 1$', 'Nema kosu asimptotu'],
+        ans: 0,
+        hints: ['$k = \\lim_{x\\to\\infty} \\frac{f(x)}{x} = 2$.', '$l = \\lim_{x\\to\\infty} (f(x) - 2x) = \\lim \\frac{2x^2+3x-1 - 2x(x+1)}{x+1}$.', 'Brojnik postaje $x - 1$, pa je $l = 1$.'],
+        exp: '$k = 2$, a $l = \\lim_{x\\to\\pm\\infty} \\frac{x - 1}{x + 1} = 1$, dakle kosa asimptota je $y = 2x + 1$.'
+      },
+      {
+        q: 'Ima li funkcija $f(x) = x^4$ točku infleksije u $x = 0$?',
+        opts: [
+          'Ne, jer $f\'\'(x) = 12x^2 \\ge 0$ ne mijenja predznak u $0$',
+          'Da, jer je $f\'\'(0) = 0$',
+          'Da, jer je $f\'(0) = 0$',
+          'Ne, jer nije definirana u $0$'
+        ],
+        ans: 0,
+        hints: ['Izračunaj $f\'\'(x) = 12x^2$.', 'Mijenja li $12x^2$ predznak kad $x$ prelazi iz negativnog u pozitivno?', 'Ne! Uvijek je $\\ge 0$, pa je $(0,0)$ minimum, a ne infleksija.'],
+        exp: 'Uvjet $f\'\'(x_0) = 0$ nije dovoljan za infleksiju — druga derivacija mora PROMIJENITI predznak!'
+      }
+    ]
+  },
+  {
+    id: 'merlin_k3', kind: 'topic', tag: '🔥 UNIRI K3 (21.1.)',
+    title: 'Priprema za 3. kolokvij & Skripta 2026/27',
+    questions: [
+      {
+        q: '(UNIRI 2. kolokvij 2026/27) Za koje realne brojeve $x$ je definirana funkcija $g(x) = \\operatorname{Arth}\\!\\left(\\sin\\frac{x\\pi}{2}\\right)$?',
+        opts: [
+          '$x \\in \\mathbb{R} \\setminus \\{2k+1 : k\\in\\mathbb{Z}\\}$ (svi osim neparnih cijelih brojeva)',
+          '$x \\in \\mathbb{R}$',
+          '$x \\in [-1, 1]$',
+          '$x \\in \\mathbb{R} \\setminus \\mathbb{Z}$'
+        ],
+        ans: 0,
+        hints: [
+          'Domena funkcije $\\operatorname{Arth}(t)$ je strogo otvoreni interval $\\langle -1, 1\\rangle$.',
+          'Kada je $|\\sin(\\frac{x\\pi}{2})| = 1$?',
+          'Za $\\frac{x\\pi}{2} = \\frac{\\pi}{2} + k\\pi$, tj. $x = 2k + 1$ (neparni cijeli brojevi)!'
+        ],
+        exp: 'Budući da je $\\operatorname{Arth}(t)$ definiran samo za $|t| < 1$, moramo izbaciti sve $x$ gdje je $\\sin\\frac{x\\pi}{2} = \\pm 1$, tj. sve neparne cijele brojeve.'
+      },
+      {
+        q: '(UNIRI 3. kolokvij 2025/26) Koliki je limes $\\lim_{x\\to\\infty} \\left(\\frac{x^3 - 5x^2 + 6x}{x^3 - 6x^2 + 11x - 6}\\right)^{\\sin(x)}$?',
+        opts: ['$1$', '$e$', '$0$', 'Limes ne postoji jer $\\sin(x)$ oscilira'],
+        ans: 0,
+        hints: [
+          'Faktoriziraj brojnik i nazivnik: oba imaju zajedničke faktore $(x-2)(x-3)$!',
+          'Baza se skraćuje na $\\frac{x}{x-1} \\to 1$, dok je eksponent ograničen: $-1 \\le \\sin(x) \\le 1$.',
+          'Po sendvič teoremu $\\left(\\frac{x}{x-1}\\right)^{-1} \\le \\left(\\frac{x}{x-1}\\right)^{\\sin x} \\le \\left(\\frac{x}{x-1}\\right)^1 \\to 1$.'
+        ],
+        exp: 'Baza teži k $1$, a eksponent je ograničen u $[-1,1]$ (nije oblik $1^\\infty$!), pa po sendvič teoremu limes iznosi $1$.'
+      },
+      {
+        q: '(UNIRI 3. kolokvij 2025/26) U kojim točkama kružnice $x^2 + y^2 - 2 = 0$ je tangenta paralelna s pravcem $y = x$?',
+        opts: [
+          '$(1, -1)$ i $(-1, 1)$',
+          '$(1, 1)$ i $(-1, -1)$',
+          '$(\\sqrt{2}, 0)$ i $(-\\sqrt{2}, 0)$',
+          'Samo $(1, -1)$'
+        ],
+        ans: 0,
+        hints: [
+          'Implicitnim deriviranjem: $2x + 2yy\' = 0 \\implies y\' = -x/y$.',
+          'Paralelnost s $y = x$ znači $y\' = 1 \\implies y = -x$.',
+          'Uvrsti $y = -x$ u $x^2 + y^2 = 2 \\implies 2x^2 = 2 \\implies x = \\pm 1$.'
+        ],
+        exp: 'Iz $y\' = -x/y = 1$ slijedi $y = -x$, što presijeca kružnicu $x^2+y^2=2$ u točkama $(1,-1)$ i $(-1,1)$.'
+      },
+      {
+        q: '(UNIRI 3. kolokvij 2025/26) Za $f(x) = (\\sin x)^{\\cos x}$ ($\\sin x > 0$), čemu je jednako $\\frac{f\'(x)}{f(x)}$?',
+        opts: [
+          '$-\\sin x\\cdot\\ln(\\sin x) + \\frac{\\cos^2 x}{\\sin x}$',
+          '$\\cos x \\cdot (\\sin x)^{\\cos x - 1}$',
+          '$\\cos x\\cdot\\ln(\\sin x) - \\sin x$',
+          '$-\\sin x \\cdot \\frac{\\cos x}{\\sin x}$'
+        ],
+        ans: 0,
+        hints: [
+          'Uzmi $\\ln f(x) = \\cos x \\cdot \\ln(\\sin x)$.',
+          'Primijeni pravilo derivacije produkta na $\\cos x$ i $\\ln(\\sin x)$.',
+          '$(\\cos x)\'\\ln(\\sin x) + \\cos x\\cdot\\frac{\\cos x}{\\sin x} = -\\sin x\\ln(\\sin x) + \\frac{\\cos^2 x}{\\sin x}$.'
+        ],
+        exp: 'Logaritamskim deriviranjem $\\frac{f\'(x)}{f(x)} = (\\cos x\\ln(\\sin x))\' = -\\sin x\\ln(\\sin x) + \\frac{\\cos^2 x}{\\sin x}$.'
+      },
+      {
+        q: '(Skripta 2026/27 · §3.4) Ako za ograničen niz $(a_n)$ vrijedi $\\liminf_{n\\to\\infty} a_n = -1$ i $\\limsup_{n\\to\\infty} a_n = 1$, onda niz $(a_n)$:',
+        opts: [
+          'Divergira (nema limes, ali ima podnizove koji teže k $-1$ i $+1$)',
+          'Konvergira k $0$',
+          'Konvergira k $1$',
+          'Nije ograničen'
+        ],
+        ans: 0,
+        hints: [
+          'Sjeti se veze između konvergencije i $\\liminf / \\limsup$.',
+          'Niz konvergira ako i samo ako su $\\liminf$ i $\\limsup$ jednaki!',
+          'Ovdje je $-1 \\neq 1$, npr. $a_n = (-1)^n$.'
+        ],
+        exp: 'Niz konvergira $\\iff \\liminf a_n = \\limsup a_n \\in \\mathbb{R}$. Kad su različiti, niz divergira (ima barem dva različita gomilišta).'
+      },
+      {
+        q: '(UNIRI 3. kolokvij 2025/26) Za $f(x) = 3x-2$ ($x\\le 1$) i $f(x) = x+1$ ($x>1$), koji par $(\\varepsilon_0, x)$ korektno dokazuje prekid u $c=1$ po $\\varepsilon$-$\\delta$ definiciji?',
+        opts: [
+          '$\\varepsilon_0 = \\frac{1}{2}$ i $x = 1 + \\frac{\\delta}{2}$ (za svaki $\\delta > 0$)',
+          '$\\varepsilon_0 = 2$ i $x = 1 - \\frac{\\delta}{2}$',
+          '$\\varepsilon_0 = \\frac{1}{2}$ i $x = 1 - \\frac{\\delta}{2}$',
+          'Dovoljno je uzeti $\\delta = 10$'
+        ],
+        ans: 0,
+        hints: [
+          'Skok funkcije u $c=1$ iznosi $|2 - 1| = 1$, pa $\\varepsilon_0$ mora biti manji od $1$!',
+          'S lijeve strane ($x \\le 1$) funkcija je neprekidna u $1$, pa točku $x$ moramo birati s DESNE strane ($x > 1$).',
+          'Za $x = 1 + \\frac{\\delta}{2} > 1$ imamo $|x-1| < \\delta$ i $|f(x)-f(1)| = 1 + \\frac{\\delta}{2} > \\frac{1}{2} = \\varepsilon_0$.'
+        ],
+        exp: 'Da bismo negirali neprekidnost u $c=1$, biramo $\\varepsilon_0 = \\frac{1}{2} < 1$ i za proizvoljni $\\delta > 0$ točku s desne strane $x = 1 + \\frac{\\delta}{2}$.'
+      }
+    ]
+  },
+  {
+    id: 'merlin_k12', kind: 'topic', tag: '🔥 Merlin zbirka (K1/K2)',
+    title: 'Merlin vježbe: Sup/Inf, Kompleksni & Popravni K1/K2',
+    questions: [
+      {
+        q: '(Merlin zbirka · Sup/Inf #16) Za koje $a \\in \\mathbb{R}$ je $\\sup A = 9$, ako je $A = \\left\\{(a^2 + 4a + 5 + (-1)^m)\\cdot \\frac{3}{n} : n, m \\in \\mathbb{N}\\right\\}$?',
+        opts: [
+          '$a = -1$ ili $a = -3$',
+          '$a = -2$',
+          '$a = 0$ ili $a = -4$',
+          'Ne postoji takav $a$'
+        ],
+        ans: 0,
+        hints: [
+          'Zapiši kvadratni izraz kao $(a+2)^2 + 1 + (-1)^m \\ge 0$. Kako je izraz nenegativan, maksimum se postiže za najmanji $n = 1$ i paran $m$ ($(-1)^m = +1$)!',
+          'Zato je $\\sup A = 3\\cdot((a+2)^2 + 2)$.',
+          'Izjednači $3((a+2)^2 + 2) = 9 \\iff (a+2)^2 = 1 \\iff a + 2 = \\pm 1 \\implies a \\in \\{-1, -3\\}$!'
+        ],
+        exp: 'Maksimum se postiže za $n=1$ i paran $m$: $\\sup A = 3((a+2)^2 + 2) = 9 \\iff (a+2)^2 = 1 \\iff a = -1$ ili $a = -3$.'
+      },
+      {
+        q: '(UNIRI 2. kolokvij 2026/27) Kolika je slika $R(f)$ funkcije $f(x) = \\sqrt{4 - \\sin^2 x + 2\\sin x}$ za $x \\in \\mathbb{R}$?',
+        opts: ['$[1, \\sqrt{5}]$', '$[0, 2]$', '$[1, 5]$', '$[\\sqrt{3}, \\sqrt{5}]$'],
+        ans: 0,
+        hints: [
+          'Neka je $s = \\sin x \\in [-1, 1]$. Izraz pod korijenom je $g(s) = 5 - (s-1)^2$.',
+          'Na segmentu $[-1, 1]$ parabola $5-(s-1)^2$ ima minimum u $s=-1$ ($1$) i maksimum u $s=1$ ($5$).',
+          'Ne zaboravi korijen: $R(f) = [\\sqrt{1}, \\sqrt{5}] = [1, \\sqrt{5}]$.'
+        ],
+        exp: 'Supstitucijom $s=\\sin x\\in[-1,1]$ izraz pod korijenom pokriva $[1, 5]$, pa je slika $R(f) = [1, \\sqrt{5}]$.'
+      },
+      {
+        q: '(UNIRI 1. kolokvij 2025/26) Koliko iznosi $\\sup S$ za skup $S = \\left\\{\\frac{(-1)^n\\cos(n\\pi)}{n^{2025}} : n \\in \\mathbb{N}\\right\\}$?',
+        opts: ['$1$ (i to je ujedno $\\max S$)', '$0$', '$\\frac{1}{2^{2025}}$', 'Skup nije odozgo omeđen'],
+        ans: 0,
+        hints: [
+          'Čemu je jednako $\\cos(n\\pi)$?',
+          '$\\cos(n\\pi) = (-1)^n$, pa je $(-1)^n \\cdot (-1)^n = +1$!',
+          'Za $n=1$ dobivamo najveći element $1/1^{2025} = 1$.'
+        ],
+        exp: 'Zbog $\\cos(n\\pi)=(-1)^n$ brojnik je uvijek $+1$, pa je $S = \\{1/n^{2025}\\}$ s $\\max S = \\sup S = 1$ i $\\inf S = 0$ (nema $\\min$).'
+      },
+      {
+        q: '(UNIRI 2. kolokvij 2025/26) Koliki je limes rekurzivnog niza $a_1 = 0,\\; a_{n+1} = \\frac{2a_n + 1}{a_n^2 + 2}$?',
+        opts: ['$1$', '$\\frac{1}{2}$', '$2$', 'Niz divergira'],
+        ans: 0,
+        hints: [
+          'Niz raste i ograničen je odozgo s $1$ (provjeri $1 - a_{n+1} = \\frac{(a_n-1)^2}{a_n^2+2} > 0$).',
+          'Uvrsti $L$ u rekurziju: $L = \\frac{2L+1}{L^2+2}$.',
+          'Množenjem s $L^2+2$: $L^3 + 2L = 2L + 1 \\implies L^3 = 1 \\implies L = 1$.'
+        ],
+        exp: 'Jednadžba $L(L^2+2) = 2L+1$ svodi se na $L^3 = 1$, pa je jedini realni limes $L = 1$.'
+      }
+    ]
+  }
+];
+
+function getScores() {
+  try { return JSON.parse(window.__safeStore.getItem(SCORE_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function saveScore(id, score, total) {
+  const s = getScores();
+  if (!s[id] || score >= s[id].score) s[id] = { score, total };
+  window.__safeStore.setItem(SCORE_KEY, JSON.stringify(s));
+}
+
+function renderMath(el) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(el, {
+      delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+      throwOnError: false
+    });
+  }
+}
+
+let activeQuiz = null, qIdx = 0, score = 0, hintsShown = 0, answered = false;
+
+function renderMenu() {
+  const scores = getScores();
+  const tGrid = document.getElementById('theory-grid');
+  const qGrid = document.getElementById('topic-grid');
+  tGrid.innerHTML = '';
+  qGrid.innerHTML = '';
+
+  // Calculate best 3 of 4 theory tests
+  const ttScores = ['tt1', 'tt2', 'tt3', 'tt4'].map((id) => (scores[id] ? scores[id].score : 0)).sort((a, b) => b - a);
+  const best3 = ttScores[0] + ttScores[1] + ttScores[2];
+  document.getElementById('total-badge').textContent = `Teorija (3/4): ${best3}/12`;
+
+  QUIZZES.forEach((qz) => {
+    const rec = scores[qz.id];
+    const card = document.createElement('div');
+    card.className = 'q-card' + (qz.kind === 'theory' ? ' theory' : '');
+    card.onclick = () => startQuiz(qz.id);
+    card.innerHTML = `
+      <div>
+        <span class="tag ${qz.kind === 'theory' ? 'theory' : ''}">${qz.tag}</span>
+        <div class="q-name" style="margin-top:6px;">${qz.title}</div>
+      </div>
+      <div class="q-meta">
+        <span>${qz.questions.length} pitanja</span>
+        <span class="badge ${rec && rec.score === rec.total ? 'ok' : ''}">${rec ? `${rec.score}/${rec.total}` : 'Kreni'}</span>
+      </div>
+    `;
+    (qz.kind === 'theory' ? tGrid : qGrid).appendChild(card);
+  });
+}
+
+function startQuiz(id) {
+  activeQuiz = QUIZZES.find((q) => q.id === id);
+  if (!activeQuiz) return;
+  qIdx = 0; score = 0;
+  document.getElementById('menu-view').style.display = 'none';
+  document.getElementById('runner-view').style.display = 'block';
+  document.getElementById('btn-back').style.display = 'inline-block';
+  document.getElementById('top-title').textContent = activeQuiz.tag;
+  renderQuestion();
+}
+
+function showMenu() {
+  document.getElementById('runner-view').style.display = 'none';
+  document.getElementById('menu-view').style.display = 'block';
+  document.getElementById('btn-back').style.display = 'none';
+  document.getElementById('top-title').textContent = '❓ Kvizovi & Nenajavljeni teorijski testovi';
+  renderMenu();
+}
+
+function renderQuestion() {
+  const q = activeQuiz.questions[qIdx];
+  hintsShown = 0; answered = false;
+  document.getElementById('r-step').textContent = `Pitanje ${qIdx + 1} / ${activeQuiz.questions.length}`;
+  document.getElementById('r-score').textContent = `Bodovi: ${score}`;
+  document.getElementById('r-prompt').innerHTML = q.q;
+  const visEl = document.getElementById('r-visual');
+  if (q.svg) {
+    visEl.innerHTML = q.svg;
+    visEl.style.display = 'block';
+  } else {
+    visEl.innerHTML = '';
+    visEl.style.display = 'none';
+  }
+  document.getElementById('r-hints').innerHTML = '';
+  document.getElementById('r-exp').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  const btnHint = document.getElementById('btn-hint');
+  btnHint.style.display = 'inline-block';
+  btnHint.disabled = false;
+  btnHint.textContent = `💡 Hint (0/${q.hints.length})`;
+
+  // Shuffle display order deterministically per question load
+  const order = q.opts.map((txt, idx) => ({ txt, idx }));
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+
+  const optsEl = document.getElementById('r-opts');
+  optsEl.innerHTML = '';
+  delete optsEl.dataset.hadWrong;
+  order.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = item.txt;
+    btn.dataset.origIdx = String(item.idx);
+    btn.onclick = () => selectAnswer(btn, item.idx === q.ans);
+    optsEl.appendChild(btn);
+  });
+  renderMath(document.getElementById('runner-view'));
+}
+
+function selectAnswer(clickedBtn, isCorrect) {
+  if (answered || clickedBtn.disabled) return;
+  const q = activeQuiz.questions[qIdx];
+  const exp = document.getElementById('r-exp');
+
+  if (!isCorrect) {
+    clickedBtn.disabled = true;
+    clickedBtn.classList.add('wrong');
+    clickedBtn.dataset.hadWrong = '1';
+    document.getElementById('r-opts').dataset.hadWrong = '1';
+    const wrongCount = document.querySelectorAll('#r-opts .opt-btn.wrong').length;
+    const hintIdx = Math.min(wrongCount - 1, (q.hints || []).length - 1);
+    const nudge = (q.hints && q.hints[hintIdx]) ? ` 💡 <em>Smjernica:</em> ${q.hints[hintIdx]}` : '';
+    exp.innerHTML = `<strong>✗ Nije točno.</strong> Taj odgovor ne vrijedi — pokušaj ponovno s preostalim opcijama!${nudge}`;
+    exp.style.display = 'block';
+    renderMath(exp);
+    return;
+  }
+
+  answered = true;
+  const hadWrong = document.getElementById('r-opts').dataset.hadWrong === '1';
+  if (!hadWrong) score++;
+  document.getElementById('r-score').textContent = `Bodovi: ${score}`;
+  document.querySelectorAll('#r-opts .opt-btn').forEach((b) => { b.disabled = true; });
+  clickedBtn.classList.add('correct');
+  exp.innerHTML = `<strong>✓ Točno!</strong> ${q.exp}`;
+  exp.style.display = 'block';
+  renderMath(exp);
+  document.getElementById('btn-hint').style.display = 'none';
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = 'inline-block';
+  btnNext.textContent = qIdx + 1 < activeQuiz.questions.length ? 'Sljedeće →' : 'Završi i spremi';
+}
+
+function revealNextHint() {
+  const q = activeQuiz.questions[qIdx];
+  if (hintsShown >= q.hints.length) return;
+  const div = document.createElement('div');
+  div.className = 'hint-box';
+  div.innerHTML = `<strong>Hint ${hintsShown + 1}:</strong> ${q.hints[hintsShown]}`;
+  document.getElementById('r-hints').appendChild(div);
+  renderMath(div);
+  hintsShown++;
+  const btnHint = document.getElementById('btn-hint');
+  btnHint.textContent = `💡 Hint (${hintsShown}/${q.hints.length})`;
+  if (hintsShown >= q.hints.length) btnHint.disabled = true;
+}
+
+function nextQuestion() {
+  if (qIdx + 1 < activeQuiz.questions.length) {
+    qIdx++;
+    renderQuestion();
+  } else {
+    saveScore(activeQuiz.id, score, activeQuiz.questions.length);
+    const runner = document.getElementById('runner-view');
+    const pct = Math.round((score / activeQuiz.questions.length) * 100);
+    document.getElementById('r-prompt').innerHTML = `🎉 Gotovo! Rezultat: <strong>${score} / ${activeQuiz.questions.length}</strong> (${pct}%)`;
+    const visEl = document.getElementById('r-visual');
+    visEl.innerHTML = '';
+    visEl.style.display = 'none';
+    document.getElementById('r-opts').innerHTML = '';
+    document.getElementById('r-hints').innerHTML = '';
+    const exp = document.getElementById('r-exp');
+    exp.innerHTML = activeQuiz.kind === 'theory'
+      ? `Odlično! Na UNIRI se od 4 nenajavljena teorijska testa računaju <strong>3 najbolja rezultata</strong> (max 12 bodova).`
+      : `Rezultat je spremljen lokalno. Možeš ponoviti kviz kad god želiš!`;
+    exp.style.display = 'block';
+    document.getElementById('btn-hint').style.display = 'none';
+    const btnNext = document.getElementById('btn-next');
+    btnNext.textContent = 'Povratak na popis';
+    btnNext.onclick = () => { btnNext.onclick = nextQuestion; showMenu(); };
+  }
+}
+
+window.addEventListener('DOMContentLoaded', renderMenu);
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

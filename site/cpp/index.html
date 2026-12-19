@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>C++ UNIRI — Tutorijali, Kvizovi &amp; Kolokvij</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --border: #dde2ee;
+    --text: #1c2230;
+    --muted: #5a657d;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --code-bg: #1e2433;
+    --code-text: #e6edf7;
+    --nav-h: 62px;
+  }
+  [data-theme="dark"] {
+    --bg: #111622;
+    --surface: #1a2133;
+    --surface-2: #222b42;
+    --border: #2e3a56;
+    --text: #edf2ff;
+    --muted: #9aa7c4;
+    --primary: #60a5fa;
+    --primary-soft: #1e2d4d;
+    --ok: #4ade80;
+    --ok-bg: #132c20;
+    --ok-border: #22663c;
+    --code-bg: #0d111a;
+    --code-text: #e6edf7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+  .tab-pane {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: none;
+    height: calc(100vh - var(--nav-h));
+  }
+  .tab-pane.active { display: block; }
+  .tab-pane.iframe-pane { overflow: hidden; padding: 0; }
+  .tab-pane iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  /* Tutorials view */
+  .tut-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tut-header strong { font-size: 1.02rem; }
+  .tut-wrap { max-width: 820px; margin: 0 auto; padding: 14px 14px 36px; }
+  .tut-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .tut-card:active { transform: scale(0.99); }
+  .tut-tag {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    display: inline-block; margin-bottom: 4px;
+  }
+  .tut-title { font-weight: 700; font-size: 0.98rem; }
+  .tut-done {
+    flex-shrink: 0; font-size: 0.78rem; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .tut-done.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+
+  /* Markdown Reader */
+  .md-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 26px;
+    line-height: 1.62;
+    font-size: 0.96rem;
+  }
+  .md-body h1 { font-size: 1.32rem; margin: 0 0 12px; line-height: 1.3; }
+  .md-body h2 { font-size: 1.12rem; margin: 22px 0 8px; color: var(--primary); }
+  .md-body h3 { font-size: 1rem; margin: 16px 0 6px; }
+  .md-body p { margin: 8px 0; }
+  .md-body blockquote {
+    margin: 10px 0; padding: 10px 12px;
+    border-left: 4px solid var(--primary);
+    background: var(--primary-soft);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.91rem;
+  }
+  .md-body code {
+    font-family: Consolas, "Courier New", monospace;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .md-body pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 12px 14px;
+    border-radius: 9px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+  }
+  .md-body pre code { background: transparent; padding: 0; color: inherit; }
+  .md-body table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 0.88rem; display: block; overflow-x: auto;
+  }
+  .md-body th, .md-body td {
+    border: 1px solid var(--border);
+    padding: 7px 10px; text-align: left;
+  }
+  .md-body th { background: var(--surface-2); font-weight: 700; }
+  .md-body details {
+    margin-top: 14px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .md-body summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+  .md-body hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .btn-sm {
+    font-family: inherit; font-size: 0.84rem; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer;
+  }
+  .btn-sm.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+
+  /* Bottom Android-style Nav Bar */
+  nav.bottom-nav {
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .nav-btn {
+    flex: 1;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn .ico { font-size: 1.25rem; line-height: 1; }
+  .nav-btn.active { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<!-- TAB 1: TUTORIJALI -->
+<section id="pane-tut" class="tab-pane active">
+  <div class="tut-header">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="btnTutBack" class="btn-sm" style="display:none;" onclick="closeTutorial()">← Popis</button>
+      <strong id="tutHeaderTitle">📚 C++ Tutorijali (UNIRI)</strong>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button id="btnMarkDone" class="btn-sm" style="display:none;" onclick="toggleCurrentDone()">Označi pročitano</button>
+      <button class="btn-sm" onclick="toggleTheme()" id="btnTheme">🌙</button>
+    </div>
+  </div>
+  <div class="tut-wrap" id="tutContent"></div>
+</section>
+
+<!-- TAB 2: LABORATORIJ (LAB 2 & TRACE) -->
+<section id="pane-lab" class="tab-pane iframe-pane">
+  <iframe id="frameLab" title="C++ Laboratorij"></iframe>
+</section>
+
+<!-- TAB 3: KVIZOVI -->
+<section id="pane-kviz" class="tab-pane iframe-pane">
+  <iframe id="frameKviz" title="C++ Kvizovi"></iframe>
+</section>
+
+<!-- TAB 4: KOLOKVIJ -->
+<section id="pane-kol" class="tab-pane iframe-pane">
+  <iframe id="frameKol" title="Kolokvij Simulacija"></iframe>
+</section>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-tut" onclick="switchTab('tut')">
+    <span class="ico">📚</span><span>Tutorijali</span>
+  </button>
+  <button class="nav-btn" id="nav-lab" onclick="switchTab('lab')">
+    <span class="ico">🔬</span><span>Lab 2</span>
+  </button>
+  <button class="nav-btn" id="nav-kviz" onclick="switchTab('kviz')">
+    <span class="ico">❓</span><span>Kvizovi</span>
+  </button>
+  <button class="nav-btn" id="nav-kol" onclick="switchTab('kol')">
+    <span class="ico">🎯</span><span>Kolokvij</span>
+  </button>
+</nav>
+
+<script src="./tutorials_data.js"></script>
+<script>
+// Register Service Worker for offline PWA support (skipped safely on file://)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+// Safe storage fallback
+window.__safeStore = window.__safeStore || (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+})();
+
+// Theme sync
+function applyTheme(dark) {
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = dark ? "☀️" : "🌙";
+  window.__safeStore.setItem("fizika_cpp_theme", dark ? "dark" : "light");
+}
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  applyTheme(!isDark);
+}
+if (window.__safeStore.getItem("fizika_cpp_theme") === "dark") applyTheme(true);
+
+// Tab switching (lazy-loads iframes once and keeps state alive)
+let loadedLab = false, loadedKviz = false, loadedKol = false;
+function switchTab(tab) {
+  ["tut", "lab", "kviz", "kol"].forEach(t => {
+    document.getElementById("pane-" + t).classList.toggle("active", t === tab);
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  if (tab === "lab" && !loadedLab) {
+    document.getElementById("frameLab").src = "./interaktivno.html";
+    loadedLab = true;
+  }
+  if (tab === "kviz" && !loadedKviz) {
+    document.getElementById("frameKviz").src = "./kvizovi.html";
+    loadedKviz = true;
+  }
+  if (tab === "kol" && !loadedKol) {
+    document.getElementById("frameKol").src = "./kolokvij_simulacija.html";
+    loadedKol = true;
+  }
+}
+
+// Tutorials read-tracking
+const TUT_KEY = "fizika_cpp_tuts_read_v1";
+let readMap = {};
+try { readMap = JSON.parse(window.__safeStore.getItem(TUT_KEY) || "{}"); } catch (e) { readMap = {}; }
+let openTutId = null;
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderInline(txt) {
+  let s = escapeHtml(txt);
+  // Restore simple <summary><b>...</b></summary> if needed, handle markdown inline
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "<strong>$1</strong>");
+  return s;
+}
+
+function renderMarkdown(md) {
+  // Handle <details> ... </details> blocks cleanly
+  const detailsBlocks = [];
+  let src = md.replace(/<details>[\s\S]*?<\/details>/g, m => {
+    const sumM = m.match(/<summary>([\s\S]*?)<\/summary>/);
+    const title = sumM ? sumM[1].replace(/<\/?b>/g, "") : "Rješenja";
+    const inner = m.replace(/<details>|<\/details>|<summary>[\s\S]*?<\/summary>/g, "").trim();
+    const id = "___DET" + detailsBlocks.length + "___";
+    detailsBlocks.push(`<details><summary>${escapeHtml(title)}</summary><div style="margin-top:8px;">${renderMarkdown(inner)}</div></details>`);
+    return "\n" + id + "\n";
+  });
+
+  const lines = src.split(/\r?\n/);
+  let html = [], inCode = false, codeBuf = [], inUl = false, inOl = false, inTable = false, tableRows = [];
+
+  const flushLists = () => {
+    if (inUl) { html.push("</ul>"); inUl = false; }
+    if (inOl) { html.push("</ol>"); inOl = false; }
+  };
+  const flushTable = () => {
+    if (!inTable) return;
+    let t = "<table><thead><tr>";
+    tableRows[0].forEach(c => t += `<th>${renderInline(c)}</th>`);
+    t += "</tr></thead><tbody>";
+    for (let r = 2; r < tableRows.length; r++) {
+      t += "<tr>";
+      tableRows[r].forEach(c => t += `<td>${renderInline(c)}</td>`);
+      t += "</tr>";
+    }
+    t += "</tbody></table>";
+    html.push(t);
+    inTable = false; tableRows = [];
+  };
+
+  for (const raw of lines) {
+    if (raw.trim().startsWith("```")) {
+      flushLists(); flushTable();
+      if (!inCode) { inCode = true; codeBuf = []; }
+      else { html.push(`<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`); inCode = false; }
+      continue;
+    }
+    if (inCode) { codeBuf.push(raw); continue; }
+
+    const line = raw.trim();
+    if (!line) { flushLists(); flushTable(); continue; }
+    if (line.startsWith("___DET") && line.endsWith("___")) { flushLists(); flushTable(); html.push(line); continue; }
+    if (line === "---") { flushLists(); flushTable(); html.push("<hr>"); continue; }
+
+    if (line.startsWith("|") && line.endsWith("|")) {
+      flushLists();
+      inTable = true;
+      tableRows.push(line.slice(1, -1).split("|").map(c => c.trim()));
+      continue;
+    } else { flushTable(); }
+
+    if (line.startsWith("### ")) { flushLists(); html.push(`<h3>${renderInline(line.slice(4))}</h3>`); continue; }
+    if (line.startsWith("## ")) { flushLists(); html.push(`<h2>${renderInline(line.slice(3))}</h2>`); continue; }
+    if (line.startsWith("# ")) { flushLists(); html.push(`<h1>${renderInline(line.slice(2))}</h1>`); continue; }
+    if (line.startsWith("> ")) { flushLists(); html.push(`<blockquote>${renderInline(line.slice(2))}</blockquote>`); continue; }
+
+    if (/^[-*] /.test(line)) {
+      if (inOl) { html.push("</ol>"); inOl = false; }
+      if (!inUl) { html.push("<ul>"); inUl = true; }
+      html.push(`<li>${renderInline(line.slice(2))}</li>`);
+      continue;
+    }
+    if (/^\d+\. /.test(line)) {
+      if (inUl) { html.push("</ul>"); inUl = false; }
+      if (!inOl) { html.push("<ol>"); inOl = true; }
+      html.push(`<li>${renderInline(line.replace(/^\d+\.\s*/, ""))}</li>`);
+      continue;
+    }
+
+    flushLists();
+    html.push(`<p>${renderInline(line)}</p>`);
+  }
+  flushLists(); flushTable();
+  let res = html.join("\n");
+  detailsBlocks.forEach((b, i) => { res = res.replace("___DET" + i + "___", b); });
+  return res;
+}
+
+function renderTutorialList() {
+  openTutId = null;
+  document.getElementById("btnTutBack").style.display = "none";
+  document.getElementById("btnMarkDone").style.display = "none";
+  document.getElementById("tutHeaderTitle").textContent = "📚 C++ Tutorijali (UNIRI)";
+  const wrap = document.getElementById("tutContent");
+  const tuts = window.TUTORIALS_DATA || [];
+  const doneCnt = tuts.filter(t => readMap[t.id]).length;
+  wrap.innerHTML = `<p style="margin:0 0 12px; color:var(--muted); font-size:0.9rem;">Pročitano: <strong>${doneCnt} / ${tuts.length}</strong> tutorijala · Radi 100% offline.</p>`;
+  tuts.forEach(t => {
+    const done = !!readMap[t.id];
+    const card = document.createElement("div");
+    card.className = "tut-card";
+    card.onclick = () => openTutorial(t.id);
+    card.innerHTML = `
+      <div>
+        <span class="tut-tag">${escapeHtml(t.tag)}</span>
+        <div class="tut-title">${escapeHtml(t.title)}</div>
+      </div>
+      <span class="tut-done ${done ? "ok" : ""}">${done ? "✓ Pročitano" : "Čitaj →"}</span>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function openTutorial(id) {
+  const t = (window.TUTORIALS_DATA || []).find(x => x.id === id);
+  if (!t) return;
+  openTutId = id;
+  document.getElementById("btnTutBack").style.display = "inline-block";
+  const btnDone = document.getElementById("btnMarkDone");
+  btnDone.style.display = "inline-block";
+  btnDone.className = "btn-sm" + (readMap[id] ? " ok" : "");
+  btnDone.textContent = readMap[id] ? "✓ Pročitano" : "Označi pročitano";
+  document.getElementById("tutHeaderTitle").textContent = t.tag;
+  document.getElementById("tutContent").innerHTML = `<article class="md-body">${renderMarkdown(t.md)}</article>`;
+  document.getElementById("pane-tut").scrollTop = 0;
+}
+
+function closeTutorial() { renderTutorialList(); }
+
+function toggleCurrentDone() {
+  if (!openTutId) return;
+  readMap[openTutId] = !readMap[openTutId];
+  window.__safeStore.setItem(TUT_KEY, JSON.stringify(readMap));
+  openTutorial(openTutId);
+}
+
+renderTutorialList();
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

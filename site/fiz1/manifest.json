@@ -1,0 +1,26 @@
+{
+  "name": "Fizika I: mehanika (UNIRI)",
+  "short_name": "FIZ1 UNIRI",
+  "description": "Tutorijali, interaktivni fizikalni laboratorij, kvizovi, kolokviji i usmeni ispit za Fiziku I: mehanika (UNIRI).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111622",
+  "theme_color": "#d97706",
+  "lang": "hr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

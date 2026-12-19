@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fizika I — Interaktivni Laboratorij</title>
+<style>
+  :root {
+    --bg: #f8f6f2;
+    --surface: #ffffff;
+    --surface-2: #f3efe8;
+    --border: #e5ddd0;
+    --text: #1c1917;
+    --muted: #6b6258;
+    --primary: #d97706;
+    --primary-soft: #fef3c7;
+    --blue: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --purple: #7c3aed;
+  }
+  [data-theme="dark"] {
+    --bg: #121110;
+    --surface: #1c1a17;
+    --surface-2: #26231e;
+    --border: #38322a;
+    --text: #f5f2ec;
+    --muted: #a89f93;
+    --primary: #f59e0b;
+    --primary-soft: #33240d;
+    --blue: #60a5fa;
+    --green: #4ade80;
+    --red: #f87171;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 28px;
+  }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 16px; position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  header strong { font-size: 1.02rem; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 14px; }
+  .mode-tabs {
+    display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .mode-btn {
+    flex: 1; min-width: 150px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-bottom: 14px;
+  }
+  canvas {
+    width: 100%; height: auto; display: block;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .controls {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .ctrl {
+    background: var(--surface-2); padding: 10px 12px; border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .ctrl label {
+    display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px;
+  }
+  .ctrl label span { color: var(--primary); }
+  .ctrl input[type=range] { width: 100%; accent-color: var(--primary); }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .stat {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; text-align: center;
+  }
+  .stat .lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+  .stat .val { font-size: 1rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+  .legend {
+    display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; margin-top: 8px; color: var(--muted);
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .osc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 720px) { .osc-grid { grid-template-columns: 1.45fr 1fr; } }
+  .tip {
+    font-size: 0.84rem; color: var(--muted); margin-top: 8px; line-height: 1.45;
+    background: var(--primary-soft); padding: 8px 12px; border-radius: 8px;
+  }
+</style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <strong>🔬 Interaktivni fizikalni laboratorij</strong>
+  <button class="btn" onclick="toggleTheme()" id="btnTheme">🌙</button>
+</header>
+
+<div class="wrap">
+  <div class="mode-tabs">
+    <button class="mode-btn active" id="tabProj" onclick="showLab('proj')">🚀 Kosi hitac &amp; Energija</button>
+    <button class="mode-btn" id="tabRamp" onclick="showLab('ramp')">📐 Kosina &amp; FBD sile</button>
+    <button class="mode-btn" id="tabOsc" onclick="showLab('osc')">〰️ Harmonijski oscilator</button>
+  </div>
+
+  <!-- LAB 1: PROJECTILE -->
+  <section id="panel-proj" class="panel active">
+    <div class="card">
+      <canvas id="cvProj" width="840" height="360"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#d97706"></i>Putanja parabole</span>
+        <span><i class="dot" style="background:#2563eb"></i>Vektor brzine v</span>
+        <span><i class="dot" style="background:#16a34a"></i>Ek (kinetička)</span>
+        <span><i class="dot" style="background:#dc2626"></i>Ep (potencijalna)</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>Početna brzina v₀ <span id="lblV0">24 m/s</span></label>
+          <input type="range" id="slV0" min="8" max="40" step="1" value="24" oninput="resetProj()">
+        </div>
+        <div class="ctrl">
+          <label>Kut izbačaja θ <span id="lblTheta">45°</span></label>
+          <input type="range" id="slTheta" min="10" max="85" step="1" value="45" oninput="resetProj()">
+        </div>
+        <div class="ctrl">
+          <label>Masa m <span id="lblMassP">2.0 kg</span></label>
+          <input type="range" id="slMassP" min="0.5" max="10" step="0.5" value="2" oninput="resetProj()">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="toggleProjPlay()" id="btnProjPlay">▶ Pokreni</button>
+        <button class="btn" onclick="resetProj()">↺ Reset</button>
+      </div>
+      <div class="stats" id="statsProj"></div>
+      <div class="tip">💡 <strong>Promatraj:</strong> Zbroj stupaca <em>Ek + Ep</em> ostaje konstantan tijekom cijelog leta! Na vrhu putanje <em>vy = 0</em>, ali <em>Ek &gt; 0</em> jer je horizontalna brzina <em>vx = v₀ cos θ</em> i dalje prisutna.</div>
+    </div>
+  </section>
+
+  <!-- LAB 2: INCLINED PLANE FBD -->
+  <section id="panel-ramp" class="panel">
+    <div class="card">
+      <canvas id="cvRamp" width="840" height="360"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#dc2626"></i>Težina mg (i komponente)</span>
+        <span><i class="dot" style="background:#2563eb"></i>Normalna reakcija N</span>
+        <span><i class="dot" style="background:#16a34a"></i>Trenje Ftr</span>
+        <span><i class="dot" style="background:#d97706"></i>Rezultanta Fnet</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>Nagib kosine α <span id="lblAlpha">30°</span></label>
+          <input type="range" id="slAlpha" min="5" max="60" step="1" value="30" oninput="resetRamp()">
+        </div>
+        <div class="ctrl">
+          <label>Koef. trenja μ <span id="lblMu">0.25</span></label>
+          <input type="range" id="slMu" min="0" max="0.9" step="0.05" value="0.25" oninput="resetRamp()">
+        </div>
+        <div class="ctrl">
+          <label>Masa bloka m <span id="lblMassR">5.0 kg</span></label>
+          <input type="range" id="slMassR" min="1" max="15" step="0.5" value="5" oninput="resetRamp()">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="toggleRampPlay()" id="btnRampPlay">▶ Pusti blok</button>
+        <button class="btn" onclick="resetRamp()">↺ Vrati na vrh</button>
+      </div>
+      <div class="stats" id="statsRamp"></div>
+      <div class="tip">💡 <strong>Provjeri prag klizanja:</strong> Blok počinje kliziti tek kad je <em>tan α &gt; μ</em> (npr. za μ = 0.50 prag je α ≈ 26.6°). Obrati pažnju kako se normalna sila <em>N = mg cos α</em> smanjuje kad povećavaš kut!</div>
+    </div>
+  </section>
+
+  <!-- LAB 3: HARMONIC OSCILLATOR -->
+  <section id="panel-osc" class="panel">
+    <div class="card">
+      <div class="osc-grid">
+        <canvas id="cvOscWave" width="540" height="320"></canvas>
+        <canvas id="cvOscPhase" width="320" height="320"></canvas>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#d97706"></i>x(t) položaj</span>
+        <span><i class="dot" style="background:#2563eb"></i>v(t) brzina</span>
+        <span><i class="dot" style="background:#dc2626"></i>a(t) ubrzanje</span>
+        <span><i class="dot" style="background:#7c3aed"></i>Fazni prostor (x, v)</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>Masa m <span id="lblOscM">1.0 kg</span></label>
+          <input type="range" id="slOscM" min="0.2" max="5.0" step="0.1" value="1.0" oninput="resetOsc()">
+        </div>
+        <div class="ctrl">
+          <label>Krutost opruge k <span id="lblOscK">16 N/m</span></label>
+          <input type="range" id="slOscK" min="4" max="50" step="1" value="16" oninput="resetOsc()">
+        </div>
+        <div class="ctrl">
+          <label>Prigušenje b <span id="lblOscB">0.30 kg/s</span></label>
+          <input type="range" id="slOscB" min="0" max="4.0" step="0.05" value="0.30" oninput="resetOsc()">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="toggleOscPlay()" id="btnOscPlay">⏸ Pauza</button>
+        <button class="btn" onclick="resetOsc()">↺ Reset</button>
+      </div>
+      <div class="stats" id="statsOsc"></div>
+      <div class="tip">💡 <strong>Fazni prostor (desno):</strong> Kad je prigušenje <em>b = 0</em>, fazna putanja (x, v) je savršena zatvorena elipsa (očuvanje energije!). Čim povećaš <em>b &gt; 0</em>, putanja postaje spirala koja tone u ishodište (0, 0).</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const g = 9.81;
+const THEME_KEY = "fiz1_theme";
+
+function setTheme(mode, skipDraw) {
+  document.documentElement.setAttribute("data-theme", mode);
+  document.getElementById("btnTheme").textContent = mode === "dark" ? "☀️" : "🌙";
+  if (!skipDraw) drawAllStatic();
+}
+function toggleTheme() {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "fiz1-toggle-theme" }, "*");
+  } else {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    window.__safeStore.setItem(THEME_KEY, next);
+    setTheme(next);
+  }
+}
+window.addEventListener("message", ev => {
+  if (ev.data && ev.data.type === "fiz1-theme") setTheme(ev.data.theme);
+});
+setTheme(window.__safeStore.getItem(THEME_KEY) === "dark" ? "dark" : "light", true);
+
+function cssColor(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+let activeLab = "proj";
+function showLab(name) {
+  activeLab = name;
+  ["proj", "ramp", "osc"].forEach(k => {
+    document.getElementById("panel-" + k).classList.toggle("active", k === name);
+    document.getElementById("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === name);
+  });
+  drawAllStatic();
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  const hl = 9;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(label, x2 + 5, y2 - 4);
+  }
+  ctx.restore();
+}
+
+/* ==================== 1. PROJECTILE ==================== */
+let projT = 0, projPlaying = false;
+function getProjParams() {
+  const v0 = Number(document.getElementById("slV0").value);
+  const deg = Number(document.getElementById("slTheta").value);
+  const m = Number(document.getElementById("slMassP").value);
+  document.getElementById("lblV0").textContent = v0 + " m/s";
+  document.getElementById("lblTheta").textContent = deg + "°";
+  document.getElementById("lblMassP").textContent = m.toFixed(1) + " kg";
+  const th = deg * Math.PI / 180;
+  const vx = v0 * Math.cos(th);
+  const vy0 = v0 * Math.sin(th);
+  const tFlight = (2 * vy0) / g;
+  const H = (vy0 * vy0) / (2 * g);
+  const D = vx * tFlight;
+  return { v0, deg, th, m, vx, vy0, tFlight, H, D };
+}
+function resetProj() {
+  projT = 0;
+  projPlaying = false;
+  document.getElementById("btnProjPlay").textContent = "▶ Pokreni";
+  drawProj();
+}
+function toggleProjPlay() {
+  const p = getProjParams();
+  if (projT >= p.tFlight) projT = 0;
+  projPlaying = !projPlaying;
+  document.getElementById("btnProjPlay").textContent = projPlaying ? "⏸ Pauza" : "▶ Pokreni";
+}
+function drawProj() {
+  const cv = document.getElementById("cvProj");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, Hc = cv.height;
+  const p = getProjParams();
+
+  ctx.clearRect(0, 0, W, Hc);
+  const padL = 50, padB = 42, padR = 155, padT = 24;
+  const plotW = W - padL - padR, plotH = Hc - padT - padB;
+  const maxX = Math.max(170, p.D * 1.08);
+  const maxY = Math.max(85, p.H * 1.18);
+  const sx = x => padL + (x / maxX) * plotW;
+  const sy = y => Hc - padB - (y / maxY) * plotH;
+
+  // Ground & axes
+  ctx.strokeStyle = cssColor("--border");
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padL, sy(0)); ctx.lineTo(W - padR + 10, sy(0));
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, sy(0));
+  ctx.stroke();
+
+  // Full parabola dashed
+  ctx.save();
+  ctx.strokeStyle = cssColor("--primary");
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 80; i++) {
+    const ti = (i / 80) * p.tFlight;
+    const xi = p.vx * ti;
+    const yi = p.vy0 * ti - 0.5 * g * ti * ti;
+    if (i === 0) ctx.moveTo(sx(xi), sy(yi)); else ctx.lineTo(sx(xi), sy(yi));
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Current position
+  const t = Math.min(projT, p.tFlight);
+  const x = p.vx * t;
+  const y = Math.max(0, p.vy0 * t - 0.5 * g * t * t);
+  const vy = p.vy0 - g * t;
+  const v = Math.hypot(p.vx, vy);
+
+  // Ball
+  ctx.fillStyle = cssColor("--primary");
+  ctx.beginPath();
+  ctx.arc(sx(x), sy(y), 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Velocity vector
+  drawArrow(ctx, sx(x), sy(y), sx(x) + p.vx * 1.9, sy(y) - vy * 1.9, cssColor("--blue"), "v");
+
+  // Energy bar chart on right side
+  const Etot = 0.5 * p.m * p.v0 * p.v0;
+  const Ep = p.m * g * y;
+  const Ek = Math.max(0, Etot - Ep);
+  const bx = W - 125, bw = 28, barMaxH = 210, baseY = Hc - padB;
+  const hEk = (Ek / Etot) * barMaxH;
+  const hEp = (Ep / Etot) * barMaxH;
+
+  ctx.fillStyle = cssColor("--text");
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillText("Energija (J)", bx - 6, padT + 12);
+
+  ctx.fillStyle = cssColor("--green");
+  ctx.fillRect(bx, baseY - hEk, bw, hEk);
+  ctx.fillStyle = cssColor("--red");
+  ctx.fillRect(bx + 40, baseY - hEp, bw, hEp);
+  ctx.fillStyle = cssColor("--primary");
+  ctx.fillRect(bx + 80, baseY - barMaxH, bw, barMaxH);
+
+  ctx.fillStyle = cssColor("--muted");
+  ctx.font = "bold 11px sans-serif";
+  ctx.fillText("Ek", bx + 7, baseY + 15);
+  ctx.fillText("Ep", bx + 47, baseY + 15);
+  ctx.fillText("Euk", bx + 83, baseY + 15);
+
+  document.getElementById("statsProj").innerHTML = `
+    <div class="stat"><div class="lbl">Domet D</div><div class="val">${p.D.toFixed(1)} m</div></div>
+    <div class="stat"><div class="lbl">Maks. visina H</div><div class="val">${p.H.toFixed(1)} m</div></div>
+    <div class="stat"><div class="lbl">Vrijeme leta T</div><div class="val">${p.tFlight.toFixed(2)} s</div></div>
+    <div class="stat"><div class="lbl">Trenutna brzina v</div><div class="val">${v.toFixed(1)} m/s</div></div>
+    <div class="stat"><div class="lbl">Ek / Ep (ukupno ${Etot.toFixed(0)} J)</div><div class="val">${Ek.toFixed(0)} / ${Ep.toFixed(0)} J</div></div>
+  `;
+}
+
+/* ==================== 2. INCLINED PLANE FBD ==================== */
+let rampS = 0, rampV = 0, rampPlaying = false;
+function getRampParams() {
+  const alphaDeg = Number(document.getElementById("slAlpha").value);
+  const mu = Number(document.getElementById("slMu").value);
+  const m = Number(document.getElementById("slMassR").value);
+  document.getElementById("lblAlpha").textContent = alphaDeg + "°";
+  document.getElementById("lblMu").textContent = mu.toFixed(2);
+  document.getElementById("lblMassR").textContent = m.toFixed(1) + " kg";
+  const aRad = alphaDeg * Math.PI / 180;
+  const G = m * g;
+  const Gx = G * Math.sin(aRad);
+  const Gy = G * Math.cos(aRad);
+  const N = Gy;
+  const FtrMax = mu * N;
+  const slides = Gx > FtrMax + 1e-6;
+  const Ftr = slides ? FtrMax : Gx;
+  const Fnet = slides ? (Gx - FtrMax) : 0;
+  const acc = Fnet / m;
+  return { alphaDeg, aRad, mu, m, G, Gx, Gy, N, Ftr, Fnet, acc, slides };
+}
+function resetRamp() {
+  rampS = 0; rampV = 0; rampPlaying = false;
+  document.getElementById("btnRampPlay").textContent = "▶ Pusti blok";
+  drawRamp();
+}
+function toggleRampPlay() {
+  if (rampS >= 1) { rampS = 0; rampV = 0; }
+  rampPlaying = !rampPlaying;
+  document.getElementById("btnRampPlay").textContent = rampPlaying ? "⏸ Pauza" : "▶ Pusti blok";
+}
+function drawRamp() {
+  const cv = document.getElementById("cvRamp");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, Hc = cv.height;
+  const r = getRampParams();
+  ctx.clearRect(0, 0, W, Hc);
+
+  const baseX = 140, baseY = 315, rampLen = 440;
+  const topX = baseX;
+  const endX = baseX + rampLen * Math.cos(r.aRad);
+  const endY = baseY;
+  const topY = baseY - rampLen * Math.sin(r.aRad);
+
+  // Triangle ramp
+  ctx.fillStyle = cssColor("--border");
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.lineTo(endX, endY);
+  ctx.lineTo(topX, topY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Angle arc
+  ctx.strokeStyle = cssColor("--primary");
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(endX, endY, 44, Math.PI, Math.PI + r.aRad, false);
+  ctx.stroke();
+  ctx.fillStyle = cssColor("--text");
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillText("α=" + r.alphaDeg + "°", endX - 96, endY - 10);
+
+  // Block position along ramp (0.18 to 0.82)
+  const frac = 0.22 + rampS * 0.56;
+  const bx = topX + (endX - topX) * frac;
+  const by = topY + (endY - topY) * frac;
+
+  // Draw rotated block
+  const bw = 54, bh = 34;
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(r.aRad);
+  ctx.fillStyle = cssColor("--primary");
+  ctx.fillRect(-bw / 2, -bh, bw, bh);
+  ctx.strokeStyle = cssColor("--text");
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-bw / 2, -bh, bw, bh);
+  ctx.restore();
+
+  // Center of block in world coords
+  const cx = bx + (bh / 2) * Math.sin(r.aRad);
+  const cy = by - (bh / 2) * Math.cos(r.aRad);
+
+  // Force scale
+  const scale = 1.65;
+  const ux = Math.cos(r.aRad), uy = Math.sin(r.aRad); // down-ramp unit vector
+  const nx = Math.sin(r.aRad), ny = -Math.cos(r.aRad); // normal outward unit vector
+
+  // Gravity mg (straight down)
+  drawArrow(ctx, cx, cy, cx, cy + r.G * scale, cssColor("--red"), "mg");
+  // Normal N
+  drawArrow(ctx, cx, cy, cx + nx * r.N * scale, cy + ny * r.N * scale, cssColor("--blue"), "N");
+  // Friction Ftr (up-ramp)
+  if (r.Ftr > 0.1) {
+    drawArrow(ctx, cx, cy, cx - ux * r.Ftr * scale, cy - uy * r.Ftr * scale, cssColor("--green"), "Ftr");
+  }
+  // Net force Fnet (down-ramp)
+  if (r.Fnet > 0.2) {
+    drawArrow(ctx, cx, cy, cx + ux * r.Fnet * scale, cy + uy * r.Fnet * scale, cssColor("--primary"), "Fnet");
+  }
+
+  // Status badge top right
+  ctx.fillStyle = r.slides ? cssColor("--primary") : cssColor("--green");
+  ctx.font = "bold 14px sans-serif";
+  ctx.fillText(r.slides ? "STATUS: KLIZI NIZ KOSINU" : "STATUS: MIRUJE (statičko trenje drži!)", 520, 42);
+
+  document.getElementById("statsRamp").innerHTML = `
+    <div class="stat"><div class="lbl">Normalna N = mg cos α</div><div class="val">${r.N.toFixed(1)} N</div></div>
+    <div class="stat"><div class="lbl">Komponenta mg sin α</div><div class="val">${r.Gx.toFixed(1)} N</div></div>
+    <div class="stat"><div class="lbl">Trenje Ftr</div><div class="val">${r.Ftr.toFixed(1)} N</div></div>
+    <div class="stat"><div class="lbl">Ubrzanje a</div><div class="val">${r.acc.toFixed(2)} m/s²</div></div>
+  `;
+}
+
+/* ==================== 3. HARMONIC OSCILLATOR ==================== */
+let oscPlaying = true, oscT = 0, oscX = 1.0, oscV = 0.0;
+let oscHist = [];
+
+function getOscParams() {
+  const m = Number(document.getElementById("slOscM").value);
+  const k = Number(document.getElementById("slOscK").value);
+  const b = Number(document.getElementById("slOscB").value);
+  document.getElementById("lblOscM").textContent = m.toFixed(1) + " kg";
+  document.getElementById("lblOscK").textContent = k + " N/m";
+  document.getElementById("lblOscB").textContent = b.toFixed(2) + " kg/s";
+  const w0 = Math.sqrt(k / m);
+  const gamma = b / (2 * m);
+  const T0 = (2 * Math.PI) / w0;
+  let regime = "Slabo prigušeno";
+  if (b === 0) regime = "Slobodno (neprigušeno)";
+  else if (Math.abs(gamma - w0) < 0.08) regime = "Kritično prigušeno";
+  else if (gamma > w0) regime = "Aperiodsko (jako prigušeno)";
+  return { m, k, b, w0, gamma, T0, regime };
+}
+
+function resetOsc() {
+  oscT = 0; oscX = 1.0; oscV = 0.0;
+  oscHist = [{ t: 0, x: 1.0, v: 0, a: -getOscParams().k / getOscParams().m }];
+  drawOsc();
+}
+function toggleOscPlay() {
+  oscPlaying = !oscPlaying;
+  document.getElementById("btnOscPlay").textContent = oscPlaying ? "⏸ Pauza" : "▶ Nastavi";
+}
+function stepOsc(dt) {
+  const p = getOscParams();
+  // RK4 integration for stability
+  const f = (x, v) => (-p.k * x - p.b * v) / p.m;
+  const k1x = oscV, k1v = f(oscX, oscV);
+  const k2x = oscV + 0.5 * dt * k1v, k2v = f(oscX + 0.5 * dt * k1x, k2x);
+  const k3x = oscV + 0.5 * dt * k2v, k3v = f(oscX + 0.5 * dt * k2x, k3x);
+  const k4x = oscV + dt * k3v, k4v = f(oscX + dt * k3x, k4x);
+  oscX += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+  oscV += (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+  oscT += dt;
+  const a = f(oscX, oscV);
+  oscHist.push({ t: oscT, x: oscX, v: oscV, a });
+  if (oscHist.length > 420) oscHist.shift();
+}
+function drawOsc() {
+  const p = getOscParams();
+  // Left canvas: x(t), v(t), a(t)
+  const cvW = document.getElementById("cvOscWave");
+  const ctx = cvW.getContext("2d");
+  const W = cvW.width, Hc = cvW.height;
+  ctx.clearRect(0, 0, W, Hc);
+
+  const midY = Hc / 2;
+  ctx.strokeStyle = cssColor("--border");
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(12, midY); ctx.lineTo(W - 12, midY);
+  ctx.stroke();
+
+  const scaleX = 105;
+  const scaleV = 105 / Math.max(1.5, p.w0);
+  const scaleA = 105 / Math.max(2.5, p.w0 * p.w0);
+
+  const plotCurve = (getter, scale, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    oscHist.forEach((pt, idx) => {
+      const px = 16 + (idx / 420) * (W - 32);
+      const py = midY - getter(pt) * scale;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  };
+
+  plotCurve(pt => pt.a, scaleA, cssColor("--red"));
+  plotCurve(pt => pt.v, scaleV, cssColor("--blue"));
+  plotCurve(pt => pt.x, scaleX, cssColor("--primary"));
+
+  ctx.fillStyle = cssColor("--text");
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillText("Vremenski grafovi: x(t), v(t), a(t)", 14, 20);
+
+  // Right canvas: Phase space (x, v)
+  const cvP = document.getElementById("cvOscPhase");
+  const ctxP = cvP.getContext("2d");
+  const PW = cvP.width, PH = cvP.height;
+  ctxP.clearRect(0, 0, PW, PH);
+  const cx = PW / 2, cy = PH / 2;
+
+  ctxP.strokeStyle = cssColor("--border");
+  ctxP.lineWidth = 1.2;
+  ctxP.beginPath();
+  ctxP.moveTo(14, cy); ctxP.lineTo(PW - 14, cy);
+  ctxP.moveTo(cx, 14); ctxP.lineTo(cx, PH - 14);
+  ctxP.stroke();
+
+  ctxP.strokeStyle = cssColor("--purple");
+  ctxP.lineWidth = 2.2;
+  ctxP.beginPath();
+  oscHist.forEach((pt, idx) => {
+    const px = cx + pt.x * 110;
+    const py = cy - pt.v * (110 / Math.max(1.5, p.w0));
+    if (idx === 0) ctxP.moveTo(px, py); else ctxP.lineTo(px, py);
+  });
+  ctxP.stroke();
+
+  // Current dot in phase space
+  const curPx = cx + oscX * 110;
+  const curPy = cy - oscV * (110 / Math.max(1.5, p.w0));
+  ctxP.fillStyle = cssColor("--primary");
+  ctxP.beginPath();
+  ctxP.arc(curPx, curPy, 5.5, 0, Math.PI * 2);
+  ctxP.fill();
+
+  ctxP.fillStyle = cssColor("--text");
+  ctxP.font = "bold 12px sans-serif";
+  ctxP.fillText("Fazni prostor (x, v)", 14, 20);
+  ctxP.fillStyle = cssColor("--muted");
+  ctxP.fillText("x →", PW - 34, cy - 6);
+  ctxP.fillText("v ↑", cx + 6, 28);
+
+  const E = 0.5 * p.k * oscX * oscX + 0.5 * p.m * oscV * oscV;
+  document.getElementById("statsOsc").innerHTML = `
+    <div class="stat"><div class="lbl">Vlastita ω₀ = √(k/m)</div><div class="val">${p.w0.toFixed(2)} rad/s</div></div>
+    <div class="stat"><div class="lbl">Period T₀</div><div class="val">${p.T0.toFixed(2)} s</div></div>
+    <div class="stat"><div class="lbl">Trenutna energija E</div><div class="val">${E.toFixed(2)} J</div></div>
+    <div class="stat"><div class="lbl">Režim titranja</div><div class="val" style="font-size:0.84rem;">${p.regime}</div></div>
+  `;
+}
+
+function drawAllStatic() {
+  drawProj();
+  drawRamp();
+  drawOsc();
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.035, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (activeLab === "proj" && projPlaying) {
+    const p = getProjParams();
+    projT += dt;
+    if (projT >= p.tFlight) {
+      projT = p.tFlight;
+      projPlaying = false;
+      document.getElementById("btnProjPlay").textContent = "▶ Pokreni";
+    }
+    drawProj();
+  }
+  if (activeLab === "ramp" && rampPlaying) {
+    const r = getRampParams();
+    if (r.slides) {
+      rampV += r.acc * dt * 0.25;
+      rampS += rampV * dt;
+      if (rampS >= 1) {
+        rampS = 1;
+        rampPlaying = false;
+        document.getElementById("btnRampPlay").textContent = "▶ Pusti blok";
+      }
+      drawRamp();
+    } else {
+      rampPlaying = false;
+      document.getElementById("btnRampPlay").textContent = "▶ Pusti blok";
+    }
+  }
+  if (activeLab === "osc" && oscPlaying) {
+    stepOsc(dt);
+    drawOsc();
+  }
+  requestAnimationFrame(loop);
+}
+
+resetProj();
+resetRamp();
+resetOsc();
+requestAnimationFrame(loop);
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

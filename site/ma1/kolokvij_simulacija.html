@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MA1 · Kolokvij simulacija &amp; Teorija</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #edf3ef;
+    --border: #d5e2da;
+    --text: #16221c;
+    --muted: #52665c;
+    --primary: #059669;
+    --primary-soft: #ecfdf5;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --bad-border: #fca5a5;
+  }
+  [data-theme="dark"] {
+    --bg: #0c1411;
+    --surface: #13201b;
+    --surface-2: #1b2d26;
+    --border: #284238;
+    --text: #eaf5ef;
+    --muted: #93b0a2;
+    --primary: #34d399;
+    --primary-soft: #102a21;
+    --ok: #4ade80;
+    --ok-bg: #122c1f;
+    --ok-border: #22663c;
+    --amber: #fbbf24;
+    --amber-bg: #2b210b;
+    --amber-border: #785915;
+    --bad: #f87171;
+    --bad-bg: #311417;
+    --bad-border: #7f1d1d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .seg-tabs {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--primary); color: #fff; }
+  [data-theme="dark"] .seg-btn.active { color: #052e1e; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 14px 14px 40px; }
+  .kol-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .pill {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  [data-theme="dark"] .pill.active { color: #052e1e; }
+
+  .banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  [data-theme="dark"] .btn.primary { color: #052e1e; }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .task-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .pts-badge {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .task-body { font-size: 0.96rem; line-height: 1.6; margin-bottom: 12px; }
+  .task-visual {
+    margin: 0 auto 12px;
+    padding: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-width: 540px;
+  }
+  .task-visual svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+  .hint-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .hint-tier {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .hint-tier.trap { background: var(--amber-bg); border-color: var(--amber-border); }
+  .hint-tier.sol { background: var(--ok-bg); border-color: var(--ok-border); }
+  .rubric {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .score-in {
+    width: 68px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Flashcards */
+  .fc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 18px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .fc-q { font-size: 1.06rem; font-weight: 800; line-height: 1.5; }
+  .fc-a {
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    border-left: 4px solid var(--primary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .fc-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+</style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <strong>🎯 Kolokvij &amp; Teorija</strong>
+  <div class="seg-tabs">
+    <button class="seg-btn active" id="mode-kol" onclick="switchMode('kol')">3 Kolokvija (16 b)</button>
+    <button class="seg-btn" id="mode-fc" onclick="switchMode('fc')">Teorija kartice</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- KOLOKVIJ MODE -->
+  <div id="view-kol">
+    <div class="kol-selector">
+      <button class="pill active" id="pill-k1" onclick="selectKol(0)">1. kolokvij (12.11.)</button>
+      <button class="pill" id="pill-k2" onclick="selectKol(1)">2. kolokvij (10.12.)</button>
+      <button class="pill" id="pill-k3" onclick="selectKol(2)">3. kolokvij (21.1.)</button>
+    </div>
+    <div class="kol-selector" id="variant-bar" style="align-items:center;"></div>
+
+    <div class="banner">
+      <div>
+        <div id="kol-title" style="font-weight:800;font-size:1rem;"></div>
+        <div id="kol-sub" style="font-size:0.84rem;color:var(--muted);margin-top:2px;"></div>
+      </div>
+      <div class="timer-box">
+        <span id="timer-disp">60:00</span>
+        <button class="btn" id="btn-timer" onclick="toggleTimer()">▶ Start</button>
+        <button class="btn" onclick="resetTimer()">↺</button>
+      </div>
+    </div>
+
+    <div id="tasks-container"></div>
+
+    <div class="banner" style="justify-content:space-between;">
+      <div>
+        <strong>Tvoja samoprocjena za ovaj kolokvij:</strong>
+        <span id="kol-total" style="font-weight:800;color:var(--primary);margin-left:6px;">0 / 16</span>
+      </div>
+      <span style="font-size:0.82rem;color:var(--muted);">Prag iz nastave (3 kol. + 3/4 testa): <strong>≥ 30 / 60</strong></span>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS MODE -->
+  <div id="view-fc" style="display:none;">
+    <div class="banner">
+      <div>
+        <strong>Završni ispit &amp; Nenajavljeni testovi — Teorijske kartice</strong>
+        <div style="font-size:0.83rem;color:var(--muted);margin-top:2px;">Prvo izgovori točnu definiciju ili teorem naglas (s pretpostavkama!), pa okreni karticu.</div>
+      </div>
+      <span id="fc-mastered" class="pts-badge">Naučeno: 0 / 0</span>
+    </div>
+
+    <div class="kol-selector" id="fc-filters">
+      <button class="pill active" onclick="setFcFilter('all', this)">Sve</button>
+      <button class="pill" onclick="setFcFilter('k1', this)">K1 · R, C, Funkcije</button>
+      <button class="pill" onclick="setFcFilter('k2', this)">K2 · Nizovi &amp; Neprekidnost</button>
+      <button class="pill" onclick="setFcFilter('k3', this)">K3 · Limesi &amp; Derivacije</button>
+    </div>
+
+    <div class="fc-card">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span id="fc-tag" class="pts-badge"></span>
+          <span id="fc-counter" style="font-size:0.82rem;color:var(--muted);font-weight:700;"></span>
+        </div>
+        <div id="fc-q" class="fc-q"></div>
+      </div>
+      <div id="fc-a" class="fc-a" style="display:none;"></div>
+      <div class="fc-actions">
+        <button class="btn" onclick="prevCard()">← Prethodna</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn primary" id="btn-flip" onclick="flipCard()">Prikaži točan iskaz</button>
+          <button class="btn" id="btn-know" style="display:none;" onclick="markCard(true)">✓ Znam</button>
+          <button class="btn" id="btn-again" style="display:none;" onclick="markCard(false)">↻ Ponovi</button>
+        </div>
+        <button class="btn" onclick="nextCard()">Sljedeća →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEME_KEY = 'ma1_theme_v1';
+const FC_KEY = 'ma1_fc_mastered_v1';
+document.documentElement.setAttribute('data-theme', window.__safeStore.getItem(THEME_KEY) || 'light');
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'ma1-theme') document.documentElement.setAttribute('data-theme', e.data.theme);
+});
+
+const KOLOKVIJI = [
+  {
+    title: '1. kolokvij — Realni brojevi, indukcija, kompleksni i funkcije',
+    sub: '12.11.2026. · 60 min · 4 zadatka × 4 boda = 16 bodova',
+    tasks: [
+      {
+        pts: 4,
+        title: 'Zadatak 1: Matematička indukcija',
+        prompt: 'Dokaži matematičkom indukcijom da za svaki $n \\in \\mathbb{N}$ vrijedi: $$\\sum_{k=1}^{n} k \\cdot 2^k = (n - 1)2^{n+1} + 2.$$',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Princip matematičke indukcije: provjeri bazu $n = 1$, napiši pretpostavku za $k$, i dokaži tvrdnju za $k + 1$.' },
+          { lbl: '2. Postavka', cls: '', txt: 'U koraku indukcije za $k+1$ odvoji zadnji član sume: $\\sum_{j=1}^{k+1} j 2^j = \\left(\\sum_{j=1}^k j 2^j\\right) + (k+1)2^{k+1}$ i uvrsti pretpostavku.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Pazi na algebarsko izlučivanje $2^{k+1}$: $(k-1)2^{k+1} + (k+1)2^{k+1} = 2k \\cdot 2^{k+1} = k \\cdot 2^{k+2}$. Ne zaboravi $+ 2$!' },
+          { lbl: '4. Potpuni dokaz', cls: 'sol', txt: '<strong>Baza ($n=1$):</strong> $1\\cdot 2^1 = 2$, desno $(1-1)2^2 + 2 = 2$. Vrijedi.<br><strong>PI:</strong> Pretpostavimo $\\sum_{j=1}^k j 2^j = (k-1)2^{k+1} + 2$.<br><strong>Korak ($k+1$):</strong> $\\sum_{j=1}^{k+1} j 2^j = (k-1)2^{k+1} + 2 + (k+1)2^{k+1} = (k-1+k+1)2^{k+1} + 2 = 2k \\cdot 2^{k+1} + 2 = k \\cdot 2^{k+2} + 2 = ((k+1)-1)2^{(k+1)+1} + 2$. $\\blacksquare$' }
+        ],
+        rubric: 'Bodovanje: baza (0.5 b), jasna PI (0.5 b), raspis koraka i izlučivanje (2 b), čist zaključak (1 b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 2: Supremum i infimum skupa',
+        prompt: 'Odredi $\\sup S$, $\\inf S$, $\\max S$ i $\\min S$ (ako postoje) te <strong>dokaži po definiciji</strong> za skup: $$S = \\left\\{ \\frac{2n - 1}{n + 1} : n \\in \\mathbb{N} \\right\\}.$$',
+        svg: `<svg viewBox="0 0 500 120" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="120" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><text x="250" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">Položaj prvih članova skupa S = { 2 − 3/(n+1) } na brojevnom pravcu</text><line x1="36" y1="68" x2="464" y2="68" stroke="#475569" stroke-width="2"/><circle cx="110" cy="68" r="5.5" fill="#059669"/><circle cx="210" cy="68" r="5" fill="#059669"/><circle cx="260" cy="68" r="4.5" fill="#059669"/><circle cx="290" cy="68" r="4" fill="#059669"/><circle cx="310" cy="68" r="3.5" fill="#059669"/><circle cx="326" cy="68" r="3" fill="#059669"/><circle cx="338" cy="68" r="2.5" fill="#059669"/><circle cx="410" cy="68" r="6" fill="#f8fafc" stroke="#dc2626" stroke-width="2.4"/><text x="110" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">a₁ = 1/2</text><text x="210" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">a₂ = 1</text><text x="260" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">a₃ = 5/4</text><text x="366" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2563eb">gomilaju se →</text><text x="410" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">sup S = 2</text></svg>`,
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Prepiši opći član dijeljenjem: $\\frac{2n-1}{n+1} = \\frac{2(n+1) - 3}{n+1} = 2 - \\frac{3}{n+1}$. Odmah se vidi da članovi strogo rastu!' },
+          { lbl: '2. Postavka', cls: '', txt: 'Za $n=1$ dobiješ najmanji član $\\frac{1}{2} \\in S$. Za supremum $s = 2$ treba dokazati (1) $x \\le 2$ za sve $x \\in S$ i (2) $\\forall \\varepsilon > 0\\; \\exists n \\in \\mathbb{N}$ s $2 - \\frac{3}{n+1} > 2 - \\varepsilon$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Nemoj samo napisati $\\lim = 2$ pa zaključiti $\\sup S = 2$ — na 1. kolokviju još niste učili limese! Koristi Arhimedovo svojstvo.' },
+          { lbl: '4. Potpuni dokaz', cls: 'sol', txt: 'Pišemo $a_n = 2 - \\frac{3}{n+1}$. Kako je $\\frac{3}{n+1} \\le \\frac{3}{2}$, vrijedi $a_n \\ge \\frac{1}{2} = a_1 \\in S$, pa je $\\inf S = \\min S = \\frac{1}{2}$.<br>Očito $a_n < 2$ za sve $n \\in \\mathbb{N}$ ($2$ je gornja međa). Za proizvoljan $\\varepsilon > 0$ tražimo $2 - \\frac{3}{n+1} > 2 - \\varepsilon \\iff \\frac{3}{n+1} < \\varepsilon \\iff n > \\frac{3}{\\varepsilon} - 1$. Takav $n \\in \\mathbb{N}$ postoji po Arhimedovom svojstvu. Dakle $\\sup S = 2$. Kako $2 \\notin S$, $\\max S$ ne postoji.' }
+        ],
+        rubric: 'Bodovanje: inf/min (1 b), gornja međa (1 b), ε-dokaz s Arhimedom (1.5 b), napomena da max ne postoji (0.5 b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 3: Kompleksni brojevi (trigonometrijski oblik i korijeni)',
+        prompt: 'Riješi jednadžbu $z^4 = -8 + 8\\sqrt{3}\\,i$ u skupu $\\mathbb{C}$ i zapiši sva rješenja u trigonometrijskom obliku.',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Zapiši $w = -8 + 8\\sqrt{3}\\,i$ u trigonometrijskom obliku $r(\\cos\\varphi + i\\sin\\varphi)$ i primijeni Moivreovu formulu za 4. korijene.' },
+          { lbl: '2. Postavka', cls: '', txt: '$r = \\sqrt{(-8)^2 + (8\\sqrt{3})^2} = \\sqrt{64 + 192} = 16$. Točka $(-8, 8\\sqrt{3})$ je u 2. kvadrantu: $\\cos\\varphi = -\\frac{1}{2}$, $\\sin\\varphi = \\frac{\\sqrt{3}}{2}$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Pazi na kvadrant! $\\varphi = \\frac{2\\pi}{3}$ (a ne $\\frac{\\pi}{3}$). Također, $k$ ide od $0$ do $3$ (ukupno 4 korijena).' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '$r = 16$, $\\varphi = \\frac{2\\pi}{3}$. Modul svakog korijena je $\\sqrt[4]{16} = 2$.<br>Kutovi su $\\theta_k = \\frac{\\frac{2\\pi}{3} + 2k\\pi}{4} = \\frac{\\pi}{6} + \\frac{k\\pi}{2}$ za $k = 0, 1, 2, 3$:<br>• $z_0 = 2(\\cos\\frac{\\pi}{6} + i\\sin\\frac{\\pi}{6})$<br>• $z_1 = 2(\\cos\\frac{2\\pi}{3} + i\\sin\\frac{2\\pi}{3})$<br>• $z_2 = 2(\\cos\\frac{7\\pi}{6} + i\\sin\\frac{7\\pi}{6})$<br>• $z_3 = 2(\\cos\\frac{5\\pi}{3} + i\\sin\\frac{5\\pi}{3})$.' }
+        ],
+        rubric: 'Bodovanje: modul $r=16$ (1 b), argument $\\frac{2\\pi}{3}$ (1 b), formula za korijene (1 b), sva 4 točna rješenja (1 b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 4: Bijekcija i inverzna funkcija',
+        prompt: 'Zadana je funkcija $f: \\mathbb{R} \\setminus \\{2\\} \\to \\mathbb{R} \\setminus \\{3\\}$, $f(x) = \\frac{3x + 1}{x - 2}$. Dokaži da je $f$ bijekcija i odredi njezinu inverznu funkciju $f^{-1}$.',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Dokaži odvojeno (1) injektivnost: $f(x_1) = f(x_2) \\implies x_1 = x_2$, i (2) surjektivnost: za svaki $y \\in \\mathbb{R}\\setminus\\{3\\}$ izrazi $x$ preko $y$ i provjeri da je $x \\ne 2$.' },
+          { lbl: '2. Postavka', cls: '', txt: 'Iz $y = \\frac{3x+1}{x-2}$ dobiješ $y(x-2) = 3x + 1 \\implies x(y - 3) = 2y + 1$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Kod surjektivnosti MORAŠ provjeriti da dobiveni $x = \\frac{2y+1}{y-3}$ stvarno pripada domeni (tj. $x \\ne 2$)! Ako bi bilo $\\frac{2y+1}{y-3} = 2$, dobiješ $2y+1 = 2y-6 \\implies 1 = -6$ (nemoguće).' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '<strong>Injekcija:</strong> $\\frac{3x_1+1}{x_1-2} = \\frac{3x_2+1}{x_2-2} \\implies 3x_1x_2 - 6x_1 + x_2 - 2 = 3x_1x_2 - 6x_2 + x_1 - 2 \\implies -7x_1 = -7x_2 \\implies x_1 = x_2$.<br><strong>Surjekcija i inverz:</strong> Za $y \\ne 3$ dobivamo $x = \\frac{2y+1}{y-3}$. Provjera $x \\ne 2$: $\\frac{2y+1}{y-3} = 2 \\implies 1 = -6$, kontradikcija, pa $x \\in D_f$. Također $f(x) = y$.<br>Dakle $f$ je bijekcija i $f^{-1}: \\mathbb{R}\\setminus\\{3\\} \\to \\mathbb{R}\\setminus\\{2\\}$, $f^{-1}(x) = \\frac{2x + 1}{x - 3}$.' }
+        ],
+        rubric: 'Bodovanje: injekcija (1.5 b), surjekcija s provjerom $x\\ne 2$ (1.5 b), zapis $f^{-1}$ s domenom/kodomenom (1 b).'
+      }
+    ]
+  },
+  {
+    title: '2. kolokvij — Domene, nizovi, konvergencija i neprekidnost',
+    sub: '10.12.2026. · 60 min · 4 zadatka × 4 boda = 16 bodova',
+    tasks: [
+      {
+        pts: 4,
+        title: 'Zadatak 1: Prirodna domena elementarne funkcije',
+        prompt: 'Odredi prirodnu domenu funkcije: $$f(x) = \\ln\\left(\\frac{x - 1}{x + 2}\\right) + \\sqrt{9 - x^2}.$$',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Postavi uvjete za logaritam (strogo $> 0$) i parni korijen ($\\ge 0$), zatim uzmi presjek rješenja.' },
+          { lbl: '2. Postavka', cls: '', txt: 'Uvjet 1: $\\frac{x-1}{x+2} > 0 \\iff x \\in (-\\infty, -2) \\cup (1, +\\infty)$. Uvjet 2: $9 - x^2 \\ge 0 \\iff x \\in [-3, 3]$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'NIKADA ne množi nejednadžbu $\\frac{x-1}{x+2} > 0$ s $(x+2)$ bez razmatranja predznaka! Koristi tablicu predznaka.' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '1) $\\frac{x-1}{x+2} > 0$: nultočka brojnika $1$, nazivnika $-2$. Predznak je $+$ za $x < -2$ i $x > 1$.<br>2) $9 - x^2 \\ge 0 \\iff x^2 \\le 9 \\iff x \\in [-3, 3]$.<br>Presjek: $D_f = \\big((-\\infty, -2) \\cup (1, +\\infty)\\big) \\cap [-3, 3] = [-3, -2) \\cup (1, 3]$.' }
+        ],
+        rubric: 'Bodovanje: uvjet za ln (1.5 b), uvjet za korijen (1 b), točan presjek sa zagradama (1.5 b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 2: Limesi nizova (dva podzadatka)',
+        prompt: 'Izračunaj limese:<br>(a) $\\displaystyle \\lim_{n\\to\\infty} \\left(\\sqrt{n^2 + 5n} - \\sqrt{n^2 - n}\\right)$<br>(b) $\\displaystyle \\lim_{n\\to\\infty} \\left(\\frac{2n + 3}{2n - 1}\\right)^{3n + 1}$',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Pod (a) je $\\infty - \\infty$ → racionaliziraj! Pod (b) je $1^\\infty$ → svedi na Eulerov broj $e$.' },
+          { lbl: '2. Postavka', cls: '', txt: '(a) Pomnoži s $\\frac{\\sqrt{n^2+5n}+\\sqrt{n^2-n}}{\\sqrt{n^2+5n}+\\sqrt{n^2-n}}$. (b) $\\frac{2n+3}{2n-1} = 1 + \\frac{4}{2n-1}$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Kod (a) pazi na minus ispred zagrade: $(n^2+5n) - (n^2 - n) = 6n$ (a ne $4n$!).' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '(a) $\\frac{(n^2+5n)-(n^2-n)}{\\sqrt{n^2+5n}+\\sqrt{n^2-n}} = \\frac{6n}{n(\\sqrt{1+5/n}+\\sqrt{1-1/n})} \\to \\frac{6}{1+1} = 3$.<br>(b) $\\left(1 + \\frac{4}{2n-1}\\right)^{3n+1} = \\left[\\left(1 + \\frac{1}{\\frac{2n-1}{4}}\\right)^{\\frac{2n-1}{4}}\\right]^{\\frac{4(3n+1)}{2n-1}} \\to e^{\\lim \\frac{12n+4}{2n-1}} = e^6$.' }
+        ],
+        rubric: 'Bodovanje: po 2 boda za (a) i (b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 3: Rekurzivni niz (monotonost i ograničenost)',
+        prompt: 'Zadan je niz $a_1 = 3$, $a_{n+1} = \\frac{1}{2}\\left(a_n + \\frac{4}{a_n}\\right)$. Dokaži da niz konvergira i izračunaj njegov limes.',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Teorem o konvergenciji monotonih nizova: dokaži da je $a_n \\ge 2$ (ograničen odozdo) i da je padajući ($a_{n+1} \\le a_n$).' },
+          { lbl: '2. Postavka', cls: '', txt: 'Za $a_n \\ge 2$ iskoristi AG nejednakost: $\\frac{a_n + 4/a_n}{2} \\ge \\sqrt{a_n \\cdot \\frac{4}{a_n}} = 2$. Za monotonost izračunaj $a_{n+1} - a_n$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Obavezno isključi $L = -2$ pri rješavanju $L = \\frac{1}{2}(L + 4/L)$, jer je $a_n \\ge 2 > 0$.' },
+          { lbl: '4. Potpuni dokaz', cls: 'sol', txt: '1) Očito $a_n > 0$ indukcijom. Po AG nejednakosti za $n \\ge 1$: $a_{n+1} = \\frac{1}{2}(a_n + \\frac{4}{a_n}) \\ge \\sqrt{a_n \\cdot \\frac{4}{a_n}} = 2$ (a i $a_1 = 3 \\ge 2$). Dakle niz je ograničen odozdo brojem $2$.<br>2) $a_{n+1} - a_n = \\frac{4 - a_n^2}{2a_n} \\le 0$ jer je $a_n \\ge 2$. Niz je padajući.<br>3) Po teoremu o monotonim nizovima postoji $L = \\lim a_n \\ge 2$. Iz $L = \\frac{1}{2}(L + \\frac{4}{L}) \\implies L^2 = 4 \\implies L = 2$.' }
+        ],
+        rubric: 'Bodovanje: ograničenost (1.5 b), monotonost (1.5 b), izračun limesa s opravdanjem (1 b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 4: Neprekidnost i Bolzanov teorem',
+        prompt: '(a) Odredi $a, b \\in \\mathbb{R}$ da funkcija $f(x) = \\begin{cases} \\frac{\\sin(2x)}{x}, & x < 0 \\\\ a, & x = 0 \\\\ x^2 + b, & x > 0 \\end{cases}$ bude neprekidna na $\\mathbb{R}$.<br>(b) Dokaži da jednadžba $\\cos x = x$ ima barem jedno rješenje u $(0, \\frac{\\pi}{2})$.',
+        svg: `<svg viewBox="0 0 500 155" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="155" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><text x="250" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">Vizualna intuicija za (b): sjecište y = cos x i y = x na [0, π/2]</text><line x1="62" y1="130" x2="438" y2="130" stroke="#475569" stroke-width="1.5"/><line x1="90" y1="140" x2="90" y2="26" stroke="#475569" stroke-width="1.5"/><path d="M 90 54 Q 245 56 382 130" fill="none" stroke="#059669" stroke-width="2.6"/><line x1="90" y1="130" x2="382" y2="30" stroke="#2563eb" stroke-width="2.4"/><circle cx="226" cy="83" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/><line x1="226" y1="83" x2="226" y2="130" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,3"/><text x="90" y="145" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">0</text><text x="226" y="145" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#dc2626">c ≈ 0.739</text><text x="382" y="145" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">π/2</text><text x="148" y="48" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">y = cos x</text><text x="328" y="42" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#2563eb">y = x</text></svg>`,
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: '(a) U točki $x_0 = 0$ izjednači lijevi limes, $f(0)$ i desni limes. (b) Definiraj $g(x) = \\cos x - x$ i primijeni Bolzanov teorem.' },
+          { lbl: '2. Postavka', cls: '', txt: '(a) $\\lim_{x\\to 0^-} \\frac{\\sin(2x)}{x} = 2$. (b) Izračunaj $g(0)$ i $g(\\frac{\\pi}{2})$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Kod Bolzana obavezno napiši da je $g$ neprekidna na ZATVORENOM segmentu $[0, \\frac{\\pi}{2}]$!' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '(a) $L^- = \\lim_{x\\to 0^-}\\frac{\\sin(2x)}{2x}\\cdot 2 = 2$; $f(0) = a$; $L^+ = \\lim_{x\\to 0^+}(x^2 + b) = b$. Iz $L^- = f(0) = L^+$ slijedi $a = 2, b = 2$.<br>(b) Neka je $g(x) = \\cos x - x$ na $[0, \\frac{\\pi}{2}]$. Kao razlika neprekidnih funkcija, $g$ je neprekidna na $[0, \\frac{\\pi}{2}]$. Imamo $g(0) = 1 > 0$ i $g(\\frac{\\pi}{2}) = -\\frac{\\pi}{2} < 0$. Po Bolzanovom teoremu postoji $c \\in (0, \\frac{\\pi}{2})$ s $g(c) = 0$, tj. $\\cos c = c$.' }
+        ],
+        rubric: 'Bodovanje: po 2 boda za (a) i (b).'
+      }
+    ]
+  },
+  {
+    title: '3. kolokvij — Limes funkcije, derivacija, L\'Hôpital i tok funkcije',
+    sub: '21.1.2027. · 60 min · 4 zadatka (ukupno 16 bodova)',
+    tasks: [
+      {
+        pts: 3,
+        title: 'Zadatak 1: L\'Hôpitalovo pravilo',
+        prompt: 'Izračunaj limes: $$\\lim_{x \\to 0^+} (\\cos x)^{\\frac{1}{x^2}}.$$',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Neodređeni oblik $1^\\infty$ → prepiši kao $e^{\\frac{\\ln(\\cos x)}{x^2}}$ i izračunaj limes eksponenta L\'Hôpitalom.' },
+          { lbl: '2. Postavka', cls: '', txt: '$L = \\lim_{x\\to 0^+} \\frac{\\ln(\\cos x)}{x^2}$ je oblika $\\frac{0}{0}$. Deriviraj brojnik: $(\\ln(\\cos x))\' = \\frac{-\\sin x}{\\cos x} = -\\operatorname{tg} x$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Ne zaboravi na kraju dignuti $e$ na potenciju $L$: odgovor je $e^{-1/2}$, a NE $-1/2$!' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '$L = \\lim_{x\\to 0^+} \\frac{\\ln(\\cos x)}{x^2} \\stackrel{\\text{L\'H}}{=} \\lim_{x\\to 0^+} \\frac{-\\sin x / \\cos x}{2x} = -\\frac{1}{2} \\lim_{x\\to 0^+} \\frac{\\sin x}{x} \\cdot \\frac{1}{\\cos x} = -\\frac{1}{2}$.<br>Konačno: $\\lim_{x\\to 0^+}(\\cos x)^{1/x^2} = e^{-1/2} = \\frac{1}{\\sqrt{e}}$.' }
+        ],
+        rubric: 'Bodovanje: prijelaz na $e^{\\ln}$ (1 b), L\'Hôpital (1.5 b), konačan rezultat $e^{-1/2}$ (0.5 b).'
+      },
+      {
+        pts: 3,
+        title: 'Zadatak 2: Implicitno ili logaritamsko deriviranje',
+        prompt: 'Odredi jednadžbu tangente na krivulju $x^2 + xy + y^2 = 7$ u točki $T(1, 2)$.',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Implicitno deriviranje po $x$: tretiraj $y = y(x)$, pazi na pravilo produkta za $x \\cdot y$!' },
+          { lbl: '2. Postavka', cls: '', txt: 'Deriviranjem: $2x + (1\\cdot y + x \\cdot y\') + 2y \\cdot y\' = 0$. Uvrsti $x=1, y=2$ odmah (lakše nego izlučivati pa uvrštavati!).' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Provjeri leži li točka $T(1,2)$ na krivulji ($1 + 2 + 4 = 7$ ✓) i ne zaboravi $y\'$ kod $(y^2)\' = 2yy\'$.' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Deriviramo po $x$: $2x + y + xy\' + 2yy\' = 0$.<br>Za $x=1, y=2$: $2 + 2 + y\' + 4y\' = 0 \\implies 5y\' = -4 \\implies y\'(1) = -\\frac{4}{5}$.<br>Tangenta: $y - 2 = -\\frac{4}{5}(x - 1) \\implies y = -\\frac{4}{5}x + \\frac{14}{5}$.' }
+        ],
+        rubric: 'Bodovanje: implicitna derivacija (1.5 b), nagib $-4/5$ (0.5 b), jednadžba tangente (1 b).'
+      },
+      {
+        pts: 4,
+        title: 'Zadatak 3: Lagrangeov teorem srednje vrijednosti',
+        prompt: 'Pomoću Lagrangeovog teorema srednje vrijednosti dokaži da za sve $x > 0$ vrijedi: $$\\frac{x}{1 + x^2} < \\operatorname{arctg} x < x.$$',
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Primijeni Lagrangeov teorem na $f(t) = \\operatorname{arctg} t$ na segmentu $[0, x]$ za fiksni $x > 0$.' },
+          { lbl: '2. Postavka', cls: '', txt: '$f\'(t) = \\frac{1}{1+t^2}$. Postoji $c \\in (0, x)$ takav da $\\frac{\\operatorname{arctg} x - \\operatorname{arctg} 0}{x - 0} = \\frac{1}{1 + c^2}$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Pazi na smjer nejednakosti pri okretanju razlomka: iz $0 < c < x$ slijedi $1 < 1 + c^2 < 1 + x^2$, a kad okrenemo razlomke nejednakosti se OBRĆU!' },
+          { lbl: '4. Potpuni dokaz', cls: 'sol', txt: 'Funkcija $f(t) = \\operatorname{arctg} t$ je neprekidna na $[0, x]$ i derivabilna na $(0, x)$. Po Lagrangeovom teoremu postoji $c \\in (0, x)$ takav da $\\frac{\\operatorname{arctg} x}{x} = \\frac{1}{1 + c^2}$.<br>Kako je $0 < c < x$, vrijedi $1 < 1 + c^2 < 1 + x^2$, pa recipročno $\\frac{1}{1 + x^2} < \\frac{1}{1 + c^2} < 1$.<br>Uvrštavanjem $\\frac{1}{1+c^2} = \\frac{\\operatorname{arctg} x}{x}$ i množenjem s $x > 0$ dobivamo $\\frac{x}{1+x^2} < \\operatorname{arctg} x < x$. $\\blacksquare$' }
+        ],
+        rubric: 'Bodovanje: provjera pretpostavki (1 b), primjena Lagrangea (1.5 b), ocjena s $c \\in (0,x)$ (1.5 b).'
+      },
+      {
+        pts: 6,
+        title: 'Zadatak 4: Kompletno ispitivanje toka funkcije',
+        prompt: 'Ispitaj tok i skiciraj graf funkcije: $$f(x) = \\frac{x^2}{x - 1}.$$ (Domena, nultočke, asimptote, monotonost i ekstremi, konveksnost i infleksije, graf.)',
+        svg: `<svg viewBox="0 0 500 185" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="185" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><text x="250" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">Asimptotski kostur i ekstremi grafa f(x) = x² / (x − 1)</text><line x1="46" y1="114" x2="454" y2="114" stroke="#475569" stroke-width="1.4"/><line x1="216" y1="172" x2="216" y2="28" stroke="#475569" stroke-width="1.4"/><line x1="262" y1="28" x2="262" y2="172" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3"/><line x1="90" y1="168" x2="430" y2="32" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3"/><path d="M 106 164 C 165 140, 194 114, 216 114 C 238 114, 250 132, 257 170" fill="none" stroke="#1e293b" stroke-width="2.5"/><path d="M 268 30 C 276 74, 290 88, 308 88 C 336 88, 376 60, 428 36" fill="none" stroke="#1e293b" stroke-width="2.5"/><circle cx="216" cy="114" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><circle cx="308" cy="88" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/><text x="186" y="106" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#059669">Max (0,0)</text><text x="314" y="104" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">Min (2,4)</text><text x="270" y="168" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#dc2626">OA: x = 1</text><text x="386" y="34" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#d97706">KA: y = x + 1</text></svg>`,
+        hints: [
+          { lbl: '1. Ideja / Teorem', cls: '', txt: 'Prati točno 8-koračni protokol iz Lekcije 07! Zapiši i pomoćni oblik $f(x) = x + 1 + \\frac{1}{x-1}$ — drastično olakšava asimptote i derivacije!' },
+          { lbl: '2. Postavka', cls: '', txt: '$D_f = \\mathbb{R}\\setminus\\{1\\}$, OA: $x = 1$, KA: $y = x + 1$, $f\'(x) = \\frac{x(x-2)}{(x-1)^2}$, $f\'\'(x) = \\frac{2}{(x-1)^3}$.' },
+          { lbl: '3. Zamke', cls: 'trap', txt: 'Ne zaboravi uvrstiti točku prekida $x = 1$ u tablicu predznaka! I ne piši „raste na $(-\\infty,0)\\cup(2,+\\infty)$“ nego „na $(-\\infty,0)$ i na $(2,+\\infty)$“.' },
+          { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '• $D_f = \\mathbb{R}\\setminus\\{1\\}$; nultočka $(0,0)$.<br>• OA: $x = 1$ ($\\lim_{1^-} = -\\infty, \\lim_{1^+} = +\\infty$). KA: $y = x + 1$.<br>• $f\'(x) = \\frac{x(x-2)}{(x-1)^2}$: raste na $(-\\infty, 0)$ i $(2, +\\infty)$; pada na $(0, 1)$ i $(1, 2)$; <strong>Max $(0,0)$</strong>, <strong>Min $(2,4)$</strong>.<br>• $f\'\'(x) = \\frac{2}{(x-1)^3}$: konkavna na $(-\\infty, 1)$, konveksna na $(1, +\\infty)$, nema točaka infleksije.' }
+        ],
+        rubric: 'Bodovanje: domena/nultočke (1 b), asimptote (1.5 b), 1. derivacija i ekstremi (1.5 b), 2. derivacija (1 b), uredan graf (1 b).'
+      }
+    ]
+  }
+];
+
+const FLASHCARDS = [
+  { grp: 'k1', tag: 'K1 · Definicija', q: 'Napiši točnu definiciju supremuma $s = \\sup S$ nepraznog skupa $S \\subseteq \\mathbb{R}$.', a: '(1) $\\forall x \\in S,\\; x \\le s$ ($s$ je gornja međa) i (2) $\\forall \\varepsilon > 0\\; \\exists x \\in S$ takav da $x > s - \\varepsilon$ (najmanja gornja međa).' },
+  { grp: 'k1', tag: 'K1 · Svojstvo', q: 'Kako glasi Arhimedovo svojstvo realnih brojeva?', a: '$\\forall x \\in \\mathbb{R}\\; \\exists n \\in \\mathbb{N}$ takav da $n > x$. (Ekvivalentno: $\\forall \\varepsilon > 0\\; \\exists n \\in \\mathbb{N}$ s $\\frac{1}{n} < \\varepsilon$.)' },
+  { grp: 'k1', tag: 'K1 · Definicija', q: 'Kada je funkcija $f: A \\to B$ bijekcija i što to garantira?', a: 'Kad je istovremeno injekcija ($f(x_1)=f(x_2) \\implies x_1=x_2$) i surjekcija ($f(A)=B$). To garantira postojanje jedinstvene inverzne funkcije $f^{-1}: B \\to A$.' },
+  { grp: 'k1', tag: 'K1 · Nejednakost', q: 'Kako glasi Bernoullijeva nejednakost i za koje $x$ vrijedi?', a: 'Za svaki $x > -1$ i svaki $n \\in \\mathbb{N}$ vrijedi $(1 + x)^n \\ge 1 + nx$.' },
+  { grp: 'k2', tag: 'K2 · Definicija', q: 'Napiši $\\varepsilon$-$N$ definiciju limesa niza $\\lim_{n\\to\\infty} a_n = L$.', a: '$\\forall \\varepsilon > 0\\; \\exists N \\in \\mathbb{N}$ takav da $\\forall n \\ge N \\implies |a_n - L| < \\varepsilon$.' },
+  { grp: 'k2', tag: 'K2 · Skripta §3.4', q: 'Definiraj $\\limsup_{n\\to\\infty} a_n$ i $\\liminf_{n\\to\\infty} a_n$ te kada niz konvergira?', a: '$\\limsup a_n$ je najveće, a $\\liminf a_n$ najmanje gomilište niza $(a_n)$ (ekvivalentno $\\lim_{n\\to\\infty}\\sup_{k\\ge n} a_k$ i $\\lim_{n\\to\\infty}\\inf_{k\\ge n} a_k$). Niz konvergira $\\iff \\liminf a_n = \\limsup a_n \\in \\mathbb{R}$.' },
+  { grp: 'k2', tag: 'K2 · Skripta §6.3.4', q: 'Koje su domene i osnovne formule za $\\operatorname{sh} x, \\operatorname{ch} x, \\operatorname{th} x$ i area funkciju $\\operatorname{Arth} t$?', a: '$\\operatorname{sh} x = \\frac{e^x-e^{-x}}{2}$, $\\operatorname{ch} x = \\frac{e^x+e^{-x}}{2}$, $\\operatorname{ch}^2 x - \\operatorname{sh}^2 x = 1$, $\\operatorname{th} x = \\frac{\\operatorname{sh} x}{\\operatorname{ch} x} \\in \\langle -1, 1\\rangle$.<br>Zato je domena $\\operatorname{Arth} t = \\frac{1}{2}\\ln\\frac{1+t}{1-t}$ strogo otvoreni interval $\\langle -1, 1\\rangle$, a $(\\operatorname{Arth} t)\' = \\frac{1}{1-t^2}$!' },
+  { grp: 'k2', tag: 'K2 · Teorem', q: 'Kako glasi teorem o konvergenciji monotonih nizova?', a: 'Svaki rastući i odozgo ograničen niz realnih brojeva konvergira (k svom supremumu), a svaki padajući i odozdo ograničen konvergira (k svom infimumu).' },
+  { grp: 'k2', tag: 'K2 · Teorem', q: 'Kako glasi Bolzano-Weierstrassov teorem?', a: 'Svaki ograničen niz realnih brojeva ima barem jedan konvergentan podniz.' },
+  { grp: 'k2', tag: 'K2 · Kriterij', q: 'Definiraj Cauchyjev niz i iskaži Cauchyjev kriterij konvergencije u $\\mathbb{R}$.', a: 'Niz $(a_n)$ je Cauchyjev ako $\\forall \\varepsilon > 0\\; \\exists N \\in \\mathbb{N}\\; \\forall m, n \\ge N \\implies |a_m - a_n| < \\varepsilon$. U $\\mathbb{R}$ niz konvergira ako i samo ako je Cauchyjev.' },
+  { grp: 'k2', tag: 'K2 · Teorem', q: 'Iskaži Bolzanov i Weierstrassov teorem o neprekidnim funkcijama (sa svim pretpostavkama!).', a: 'Za $f$ <strong>neprekidnu na zatvorenom segmentu $[a, b]$</strong>:<br>• <strong>Bolzano:</strong> ako $f(a)f(b) < 0$, onda $\\exists c \\in (a,b)$ s $f(c) = 0$.<br>• <strong>Weierstrass:</strong> $f$ je ograničena i postiže apsolutni minimum i maksimum na $[a, b]$.' },
+  { grp: 'k2', tag: 'K2 · Definicija', q: 'Napiši definiciju jednolike (uniformne) neprekidnosti funkcije $f$ na skupu $I$ i Cantorov teorem.', a: '$\\forall \\varepsilon > 0\\; \\exists \\delta > 0\\; \\forall x, y \\in I:\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$.<br><strong>Cantorov teorem:</strong> Svaka funkcija neprekidna na zatvorenom segmentu $[a,b]$ je na $[a,b]$ jednoliko neprekidna.' },
+  { grp: 'k3', tag: 'K3 · Definicija', q: 'Napiši Cauchyjevu ($\\varepsilon$-$\\delta$) i Heineovu definiciju za $\\lim_{x\\to x_0} f(x) = L$.', a: '<strong>Cauchy:</strong> $\\forall \\varepsilon > 0\\; \\exists \\delta > 0\\; \\forall x \\in D_f,\\; 0 < |x - x_0| < \\delta \\implies |f(x) - L| < \\varepsilon$.<br><strong>Heine:</strong> Za svaki niz $x_n \\in D_f\\setminus\\{x_0\\}$ s $x_n \\to x_0$ vrijedi $f(x_n) \\to L$.' },
+  { grp: 'k3', tag: 'K3 · UNIRI K3', q: 'Kako se po definiciji neprekidnosti dokazuje da funkcija $f$ ima PREKID u točki $c$?', a: 'Negacijom $\\varepsilon$-$\\delta$ definicije: nađi konkretan $\\varepsilon_0 > 0$ takav da za svaki $\\delta > 0$ postoji $x$ s $|x-c| < \\delta$ i $|f(x)-f(c)| \\ge \\varepsilon_0$ — <em>ili po Heineu</em>: odaberi niz $x_n \\to c$ za koji $f(x_n) \\not\\to f(c)$!' },
+  { grp: 'k3', tag: 'K3 · UNIRI K3', q: 'Kako glasi postupak logaritamskog deriviranja za $f(x) = u(x)^{v(x)}$ ($u(x) > 0$)?', a: 'Uzmi prirodni logaritam: $\\ln f(x) = v(x)\\ln u(x)$. Deriviraj obje strane po $x$: $\\frac{f\'(x)}{f(x)} = v\'(x)\\ln u(x) + v(x)\\frac{u\'(x)}{u(x)}$, pa pomnoži s $f(x)$!' },
+  { grp: 'k3', tag: 'K3 · Protuprimjer', q: 'Daj primjer funkcije koja je neprekidna u $x_0 = 0$, ali NIJE derivabilna u $x_0 = 0$.', a: '$f(x) = |x|$: neprekidna je u $0$, ali $f\'_-(0) = -1 \\ne +1 = f\'_+(0)$.' },
+  { grp: 'k3', tag: 'K3 · Teorem', q: 'Iskaži Rolleov i Lagrangeov teorem srednje vrijednosti.', a: 'Neka je $f$ neprekidna na $[a,b]$ i derivabilna na $(a,b)$.<br>• <strong>Lagrange:</strong> $\\exists c \\in (a,b)$ s $f\'(c) = \\frac{f(b)-f(a)}{b-a}$.<br>• <strong>Rolle:</strong> ako dodatno $f(a)=f(b)$, onda $\\exists c \\in (a,b)$ s $f\'(c) = 0$.' },
+  { grp: 'k3', tag: 'K3 · Teorem', q: 'Iskaži Fermatov teorem i daj protuprimjer da obrat ne vrijedi.', a: 'Ako $f$ ima lokalni ekstrem u unutarnjoj točki $c \\in (a,b)$ i derivabilna je u $c$, onda je $f\'(c) = 0$.<br>Protuprimjer za obrat: $f(x) = x^3$ ima $f\'(0) = 0$, ali nema ekstrem u $0$.' },
+  { grp: 'k3', tag: 'K3 · Formula', q: 'Kako glasi formula za $y\'_x$ i $y\'\'_{xx}$ za parametarski zadanu funkciju $x = x(t), y = y(t)$?', a: '$y\'_x = \\frac{y\'(t)}{x\'(t)}$ i $y\'\'_{xx} = \\frac{\\frac{d}{dt}(y\'_x)}{x\'(t)}$ (za $x\'(t) \\ne 0$).' },
+  { grp: 'k3', tag: 'K3 · Formula', q: 'Kako se traži kosa asimptota $y = kx + l$ za $x \\to \\pm\\infty$?', a: '$k = \\lim_{x\\to\\pm\\infty} \\frac{f(x)}{x}$ (mora biti konačan i $\\ne 0$), a zatim $l = \\lim_{x\\to\\pm\\infty} (f(x) - kx)$ (mora biti konačan).' }
+];
+
+const ARCHIVE_KOLOKVIJI = {
+  0: [
+    { key: 'mock', label: 'Simulacija (Mock)', data: null },
+    {
+      key: 'u2627', label: 'UNIRI 2026/27 (12.11.)',
+      data: {
+        title: 'UNIRI 1. kolokvij — 2026./2027. (12.11.2026. · 16 bodova)',
+        sub: 'Pravi UNIRI ispit (Merlin arhiva · 60 min): indukcija rekurzivnog niza, sup/inf skupa m/n, Gaussova ravnina.',
+        tasks: [
+          {
+            pts: 6,
+            title: 'Zadatak 1: Indukcija za rekurzivni niz',
+            prompt: 'Niz $(a_n)$ zadan je s $a_1 = 1,\\; a_{n+1} = \\sqrt{2 + a_n}$ ($n \\ge 1$). Matematičkom indukcijom dokažite da za svaki $n \\in \\mathbb{N}$ vrijedi $1 \\le a_n < 2$.',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Klasična matematička indukcija u 3 koraka: baza ($n=1$), pretpostavka ($1 \\le a_k < 2$) i korak ($1 \\le a_{k+1} < 2$).' },
+              { lbl: '2. Postavka', cls: '', txt: 'Dodaj $2$ u nejednakost $1 \\le a_k < 2$: dobivaš $3 \\le 2 + a_k < 4$. Zatim korjenuj (korijen je strogo rastuća funkcija!).' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Nemoj zaboraviti pokazati donju ogradu $1 \\le \\sqrt{3}$! Za strogu nejednakost desno vrijedi $\\sqrt{2+a_k} < \\sqrt{4} = 2$.' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '<strong>Baza ($n=1$):</strong> $a_1 = 1$, vrijedi $1 \\le 1 < 2$. ✓<br><strong>Pretpostavka:</strong> Za neki $k\\in\\mathbb{N}$ vrijedi $1 \\le a_k < 2$.<br><strong>Korak ($k+1$):</strong> Dodavanjem $2$ imamo $3 \\le 2 + a_k < 4$. Kako je $t \\mapsto \\sqrt{t}$ strogo rastuća na $[0,\\infty)$:<br>$1 < \\sqrt{3} \\le \\sqrt{2 + a_k} < \\sqrt{4} = 2 \\implies 1 \\le a_{k+1} < 2$. ✓ Po PMI tvrdnja vrijedi za sve $n\\in\\mathbb{N}$.' }
+            ],
+            rubric: 'Bodovanje: baza (1 b), pretpostavka (1 b), korak indukcije i zaključak (4 b).'
+          },
+          {
+            pts: 6,
+            title: 'Zadatak 2: Supremum, infimum, maksimum i minimum',
+            prompt: 'Odredite supremum, infimum, maksimum i minimum skupa $S$ (ako postoje): $$S = \\left\\{\\frac{m}{n} : m, n \\in \\mathbb{N},\\; m > n\\right\\}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Prvo provjeri je li skup odozgo omeđen (fiksiraj $n=1$ i pusti $m \\to \\infty$), zatim provjeri donju među ($m > n \\implies m/n > 1$).' },
+              { lbl: '2. Postavka', cls: '', txt: 'Za $\\inf S = 1$ treba dokazati (1) $\\forall x\\in S,\\; x > 1$ i (2) $\\forall \\varepsilon > 0\\; \\exists n\\in\\mathbb{N}$ takav da $\\frac{n+1}{n} = 1 + \\frac{1}{n} < 1 + \\varepsilon$.' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Pazi na razliku između $\\inf S$ i $\\min S$: iako je $\\inf S = 1$, broj $1 \\notin S$ (jer $m > n$ strogo!), pa $\\min S$ NE postoji!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '• <strong>Odozgo:</strong> Za $n=1$ skup sadrži sve prirodne brojeve $m \\ge 2$, pa $S$ po Arhimedovom svojstvu NIJE odozgo omeđen $\\implies$ <strong>$\\sup S$ i $\\max S$ ne postoje</strong>.<br>• <strong>Odozdo:</strong> Kako je $m > n > 0$, vrijedi $\\frac{m}{n} > 1$ za sve $x\\in S$ (pa je $1$ donja međa i $1\\notin S \\implies$ <strong>$\\min S$ ne postoji</strong>).<br>• Za svaki $\\varepsilon > 0$ po Arhimedovom svojstvu postoji $n\\in\\mathbb{N}$ s $\\frac{1}{n} < \\varepsilon$. Uzmimo $m = n + 1 > n$: tada $\\frac{n+1}{n} = 1 + \\frac{1}{n} < 1 + \\varepsilon$. Dakle <strong>$\\inf S = 1$</strong>.' }
+            ],
+            rubric: 'Bodovanje: neomeđenost odozgo (2 b), donja međa i nepostojanje min (1.5 b), $\\varepsilon$-dokaz da je $\\inf S = 1$ (2.5 b).'
+          },
+          {
+            pts: 4,
+            title: 'Zadatak 3: Skup u Gaussovoj ravnini',
+            prompt: 'U Gaussovoj ravnini skicirajte i odredite skup svih kompleksnih brojeva $z$ za koje vrijedi $$|z - 2i| < |z + 1|.$$',
+            svg: `<svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="190" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><polygon points="50,18 410,18 410,170 50,82" fill="#dcfce7" opacity="0.65"/><line x1="50" y1="130" x2="410" y2="130" stroke="#475569" stroke-width="1.4"/><line x1="230" y1="18" x2="230" y2="178" stroke="#475569" stroke-width="1.4"/><line x1="50" y1="82" x2="410" y2="170" stroke="#059669" stroke-width="2" stroke-dasharray="6,4"/><circle cx="230" cy="70" r="5" fill="#059669"/><text x="240" y="72" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">z₁ = 2i (0, 2)</text><circle cx="200" cy="130" r="5" fill="#dc2626"/><text x="136" y="148" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#dc2626">z₂ = −1 (−1, 0)</text><text x="290" y="48" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#15803d">y &gt; −½x + ¾</text><text x="392" y="124" font-family="system-ui,sans-serif" font-size="10" fill="#475569">Re(z)</text><text x="236" y="28" font-family="system-ui,sans-serif" font-size="10" fill="#475569">Im(z)</text></svg>`,
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Uvrsti $z = x + iy$ ($x, y \\in \\mathbb{R}$) i kvadriraj obje strane (obje su $\\ge 0$) — ili geometrijski: točke bliže točki $(0,2)$ nego točki $(-1,0)$!' },
+              { lbl: '2. Postavka', cls: '', txt: '$x^2 + (y - 2)^2 < (x + 1)^2 + y^2$. Kvadratni članovi $x^2$ i $y^2$ se pokrate!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Nejednakost je STROGA ($<$), pa granični pravac $y = -\\frac{1}{2}x + \\frac{3}{4}$ crtaj ISPREKIDANO (ne pripada skupu!).' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '$x^2 + y^2 - 4y + 4 < x^2 + 2x + 1 + y^2 \\iff -4y + 4 < 2x + 1 \\iff 2x + 4y > 3 \\iff y > -\\frac{1}{2}x + \\frac{3}{4}$.<br>Geometrijski: otvorena poluravnina iznad simetrale dužine koja spaja $(-1,0)$ i $(0,2)$ (granični pravac nije uključen).' }
+            ],
+            rubric: 'Bodovanje: algebarski izvod $y > -\\frac{1}{2}x + \\frac{3}{4}$ (2 b), uredna skica s isprekidanim pravcem (2 b).'
+          }
+        ]
+      }
+    },
+    {
+      key: 'u2526', label: 'UNIRI 2025/26',
+      data: {
+        title: 'UNIRI 1. kolokvij — 2025./2026. (16 bodova)',
+        sub: 'Pravi UNIRI ispit (Merlin arhiva · 60 min): djeljivost indukcijom, sup/inf oscilirajućeg skupa, jednadžba |z|−z = 1+2i.',
+        tasks: [
+          {
+            pts: 6,
+            title: 'Zadatak 1: Indukcija — djeljivost',
+            prompt: 'Koristeći se matematičkom indukcijom, dokažite da za svaki $n \\in \\mathbb{N}$ vrijedi $$\\frac{n(n+1)(n+2)}{6} \\in \\mathbb{N}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Dovoljno je dokazati da $6 \\mid n(n+1)(n+2)$ za sve $n\\in\\mathbb{N}$.' },
+              { lbl: '2. Postavka', cls: '', txt: 'Za $k+1$: $(k+1)(k+2)(k+3) = k(k+1)(k+2) + 3(k+1)(k+2)$. Produkt dvaju uzastopnih cijelih brojeva $(k+1)(k+2)$ uvijek je paran!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Objasni zašto je $3(k+1)(k+2)$ djeljivo sa $6$: jer je $(k+1)(k+2)$ produkt dvaju uzastopnih prirodnih brojeva pa je djeljiv s $2$, a $3\\cdot 2 = 6$!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '<strong>Baza ($n=1$):</strong> $\\frac{1\\cdot 2\\cdot 3}{6} = 1 \\in \\mathbb{N}$. ✓<br><strong>Korak:</strong> $\\frac{(k+1)(k+2)(k+3)}{6} = \\frac{k(k+1)(k+2)}{6} + \\frac{(k+1)(k+2)}{2}$. Prvi pribrojnik je u $\\mathbb{N}$ po pretpostavci indukcije, a drugi je u $\\mathbb{N}$ jer je jedan od uzastopnih brojeva $k+1, k+2$ paran. Zbroj dvaju prirodnih brojeva je u $\\mathbb{N}$. $\\blacksquare$' }
+            ],
+            rubric: 'Bodovanje: baza (1 b), rastav na pretpostavku + ostatak (3 b), obrazloženje parnosti $(k+1)(k+2)$ (2 b).'
+          },
+          {
+            pts: 6,
+            title: 'Zadatak 2: Supremum i infimum s (−1)ⁿ·cos(nπ)',
+            prompt: 'Odredite supremum, infimum, maksimum i minimum skupa $S$ (ako postoje): $$S = \\left\\{\\frac{(-1)^n \\cdot \\cos(n\\pi)}{n^{2025}} : n \\in \\mathbb{N}\\right\\}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'PAŽNJA na brojnik! Čemu je jednako $\\cos(n\\pi)$ za $n \\in \\mathbb{N}$?' },
+              { lbl: '2. Postavka', cls: '', txt: '$\\cos(n\\pi) = (-1)^n$, pa je $(-1)^n \\cdot \\cos(n\\pi) = (-1)^{2n} = +1$ za SVAKI $n \\in \\mathbb{N}$!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Najveća zamka je misliti da skup mijenja predznak! Zapravo je $S = \\{\\frac{1}{n^{2025}} : n \\in \\mathbb{N}\\}$, potpuno pozitivan i padajući!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Kako je $\\cos(n\\pi) = (-1)^n$, brojnik je $(-1)^n(-1)^n = 1$, pa je $S = \\{\\frac{1}{n^{2025}} : n \\in \\mathbb{N}\\}$.<br>• Za sve $n\\ge 1$: $0 < \\frac{1}{n^{2025}} \\le 1$, a za $n=1$ dobivamo $1 \\in S \\implies \\mathbf{\\max S = \\sup S = 1}$.<br>• $0$ je donja međa i $0 \\notin S \\implies$ <strong>$\\min S$ ne postoji</strong>. Za svaki $\\varepsilon > 0$ postoji $n\\in\\mathbb{N}$ s $\\frac{1}{n} < \\varepsilon$, pa $\\frac{1}{n^{2025}} \\le \\frac{1}{n} < \\varepsilon \\implies \\mathbf{\\inf S = 0}$.' }
+            ],
+            rubric: 'Bodovanje: pojednostavljenje brojnika $=1$ (2 b), $\\max=\\sup=1$ (1.5 b), $\\inf=0$ i nema $\\min$ (2.5 b).'
+          },
+          {
+            pts: 4,
+            title: 'Zadatak 3: Kompleksna jednadžba |z| − z = 1 + 2i',
+            prompt: 'Riješite jednadžbu u skupu kompleksnih brojeva $\\mathbb{C}$: $$|z| - z = 1 + 2i.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Zapiši $z = x + iy$ ($x, y \\in \\mathbb{R}$) i izjednači realne i imaginarne dijelove lijeve i desne strane!' },
+              { lbl: '2. Postavka', cls: '', txt: '$(\\sqrt{x^2+y^2} - x) - iy = 1 + 2i \\implies -y = 2 \\implies y = -2$, a za realni dio: $\\sqrt{x^2 + 4} = x + 1$.' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Kod kvadriranja $\\sqrt{x^2+4} = x + 1$ obavezno provjeri uvjet $x + 1 \\ge 0$!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Iz imaginarnog dijela: $-y = 2 \\implies y = -2$.<br>Iz realnog dijela: $\\sqrt{x^2+4} = x + 1$ (uvjet $x \\ge -1$).<br>Kvadriranjem: $x^2 + 4 = x^2 + 2x + 1 \\implies 2x = 3 \\implies x = \\frac{3}{2}$ (zadovoljava $x \\ge -1$ ✓).<br>Rješenje: $z = \\frac{3}{2} - 2i$. (Provjera: $|z| = \\frac{5}{2}$, $\\frac{5}{2} - (\\frac{3}{2}-2i) = 1 + 2i$ ✓.)' }
+            ],
+            rubric: 'Bodovanje: rastav $z=x+iy$ i $y=-2$ (1.5 b), rješavanje za $x=3/2$ s provjerom (2.5 b).'
+          }
+        ]
+      }
+    }
+  ],
+  1: [
+    { key: 'mock', label: 'Simulacija (Mock)', data: null },
+    {
+      key: 'u2627', label: 'UNIRI 2026/27 (10.12.)',
+      data: {
+        title: 'UNIRI 2. kolokvij — 2026./2027. (10.12.2026. · 16 bodova)',
+        sub: 'Pravi UNIRI ispit (Merlin arhiva · 60 min): domena s Arth, slika i praslika, konvergencija niza sa stropom ⌈√n⌉.',
+        tasks: [
+          {
+            pts: 5,
+            title: 'Zadatak 1: Prirodna domena s Arth i log',
+            prompt: 'Odredite prirodnu domenu funkcije: $$f(x) = \\operatorname{Arth}\\!\\left(\\sin\\frac{x\\pi}{2}\\right) + \\log(-2x^2 + 2x + 12).$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Dva uvjeta moraju vrijediti istovremeno: (1) argument od $\\operatorname{Arth}$ strogo u $\\langle -1, 1\\rangle$, (2) argument od $\\log$ strogo $> 0$.' },
+              { lbl: '2. Postavka', cls: '', txt: '(1) $|\\sin\\frac{x\\pi}{2}| < 1 \\iff \\sin\\frac{x\\pi}{2} \\neq \\pm 1 \\iff x \\neq 2k+1$ (svi neparni cijeli brojevi!). (2) $-2(x^2-x-6) > 0 \\iff (x-3)(x+2) < 0 \\iff x \\in \\langle -2, 3\\rangle$.' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Mnogi zaborave da $|\\sin t| \\le 1$ ipak postiže $\\pm 1$! Unutar $\\langle -2, 3\\rangle$ točno dvije točke ($x=-1$ i $x=1$) ruše domenu od $\\operatorname{Arth}$!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '• $\\log(-2x^2+2x+12)$: $-2(x-3)(x+2) > 0 \\iff x \\in \\langle -2, 3\\rangle$.<br>• $\\operatorname{Arth}(\\sin\\frac{x\\pi}{2})$: $-1 < \\sin\\frac{x\\pi}{2} < 1 \\iff \\frac{x\\pi}{2} \\neq \\frac{\\pi}{2} + k\\pi \\iff x \\neq 2k + 1$ ($k\\in\\mathbb{Z}$).<br>• Presjek: iz $\\langle -2, 3\\rangle$ izbacujemo neparne cijele brojeve $-1$ i $1$:<br>$$D_f = \\langle -2, 3\\rangle \\setminus \\{-1, 1\\} = \\langle -2, -1\\rangle \\cup \\langle -1, 1\\rangle \\cup \\langle 1, 3\\rangle.$$' }
+            ],
+            rubric: 'Bodovanje: uvjet logaritma $\\langle -2, 3\\rangle$ (2 b), uvjet za $\\operatorname{Arth}$ (2 b), točan presjek bez $\\{-1,1\\}$ (1 b).'
+          },
+          {
+            pts: 8,
+            title: 'Zadatak 2: Slika R(f) i praslika f⁻¹({1})',
+            prompt: 'Za funkciju $$f(x) = \\sqrt{4 - \\sin^2 x + 2\\sin x}$$ odredite sliku $R(f)$ te prasliku $f^{-1}(\\{1\\})$, ako je poznata domena $D_f = \\mathbb{R}$.',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Uvedi supstituciju $s = \\sin x \\in [-1, 1]$ i ispitaj kvadratnu funkciju $g(s) = 4 - s^2 + 2s = 5 - (s-1)^2$ na segmentu $[-1, 1]$!' },
+              { lbl: '2. Postavka', cls: '', txt: 'Parabola $g(s) = -(s-1)^2 + 5$ ima tjeme upravo u $s=1$ ($g(1)=5$) i raste na cijelom $[-1, 1]$, s minimumom u $s=-1$ ($g(-1)=1$).' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Kod praslike $f^{-1}(\\{1\\})$ ne zaboravi opće rješenje trigonometrijske jednadžbe $\\sin x = -1$: $x = \\frac{3\\pi}{2} + 2k\\pi$ ($k\\in\\mathbb{Z}$), ne samo jedno rješenje!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '• <strong>Slika $R(f)$:</strong> Neka $s = \\sin x \\in [-1, 1]$. Funkcija $g(s) = 5 - (s-1)^2$ je neprekidna i strogo rastuća na $[-1, 1]$ s $g(-1) = 1$ i $g(1) = 5$, pa poprima sve vrijednosti iz $[1, 5]$. Korjenovanjem:<br>$$R(f) = [1, \\sqrt{5}].$$<br>• <strong>Praslika $f^{-1}(\\{1\\})$:</strong> $\\sqrt{4-s^2+2s} = 1 \\iff s^2 - 2s - 3 = 0 \\iff (s-3)(s+1)=0$. Kako $s=\\sin x \\in [-1,1]$, jedino rješenje je $\\sin x = -1$:<br>$$f^{-1}(\\{1\\}) = \\left\\{\\frac{3\\pi}{2} + 2k\\pi : k \\in \\mathbb{Z}\\right\\}.$$' }
+            ],
+            rubric: 'Bodovanje: analiza $g(s)$ na $[-1,1]$ i slika $[1,\\sqrt{5}]$ (4.5 b), jednadžba i opća praslika $f^{-1}(\\{1\\})$ (3.5 b).'
+          },
+          {
+            pts: 3,
+            title: 'Zadatak 3: Konvergencija niza s ⌈√n⌉',
+            prompt: 'Ispitajte konvergenciju niza $(a_n)_n$, gdje je $$a_n = \\frac{\\lceil \\sqrt{n} \\rceil}{n^{2027}}, \\quad n \\in \\mathbb{N}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Sendvič teorem! Kako možeš ograditi $\\lceil x \\rceil$ odozdo i odozgo?' },
+              { lbl: '2. Postavka', cls: '', txt: 'Za svaki realni $x$ vrijedi $x \\le \\lceil x \\rceil < x + 1$, pa za sve $n \\ge 1$: $0 \\le \\frac{\\lceil\\sqrt{n}\\rceil}{n^{2027}} \\le \\frac{\\sqrt{n} + 1}{n^{2027}} \\le \\frac{2n}{n^{2027}} = \\frac{2}{n^{2026}}$.' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Ne pokušavaj "derivacijom" ili L’Hôpitalom na stropnoj funkciji — sendvič nejednakost $\\lceil\\sqrt{n}\\rceil < \\sqrt{n} + 1$ rješava zadatak u 3 retka!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Po definiciji stropa za svaki $n\\in\\mathbb{N}$ vrijedi $\\sqrt{n} \\le \\lceil \\sqrt{n}\\rceil < \\sqrt{n} + 1 \\le 2n$. Dijeljenjem s $n^{2027} > 0$:<br>$$0 \\le \\frac{\\lceil\\sqrt{n}\\rceil}{n^{2027}} < \\frac{2}{n^{2026}}.$$<br>Budući da $\\lim_{n\\to\\infty} 0 = 0$ i $\\lim_{n\\to\\infty} \\frac{2}{n^{2026}} = 0$, po sendvič teoremu niz <strong>konvergira</strong> i $\\lim_{n\\to\\infty} a_n = 0$.' }
+            ],
+            rubric: 'Bodovanje: ograda $\\lceil\\sqrt{n}\\rceil < \\sqrt{n}+1$ (1.5 b), primjena sendvič teorema i limes $0$ (1.5 b).'
+          }
+        ]
+      }
+    },
+    {
+      key: 'u2526', label: 'UNIRI 2025/26 (11.12.)',
+      data: {
+        title: 'UNIRI 2. kolokvij — 2025./2026. (11.12.2025. · 16 bodova)',
+        sub: 'Pravi UNIRI ispit (Merlin arhiva · 60 min): parcijalni razlomci, rekurzivni niz, periodičnost kompozicije f∘g.',
+        tasks: [
+          {
+            pts: 6,
+            title: 'Zadatak 1: Parcijalni razlomci i prirodna domena',
+            prompt: 'Dana je funkcija $f(x) = \\frac{x^5 + x^4 + 5x^3 + 7x^2 + x + 2}{x^4 + x^2}$.<br>(a) Rastavite $f$ na parcijalne razlomke.<br>(b) Odredite prirodnu domenu funkcije $f$.',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Stupanj brojnika (5) veći je od stupnja nazivnika (4) — PRVO podijeli polinome!' },
+              { lbl: '2. Postavka', cls: '', txt: 'Dijeljenjem: $f(x) = x + 1 + \\frac{4x^3 + 6x^2 + x + 2}{x^2(x^2+1)}$. Zatim rastav: $\\frac{A}{x} + \\frac{B}{x^2} + \\frac{Cx+D}{x^2+1}$.' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Ne zaboravi i $\\frac{A}{x}$ i $\\frac{B}{x^2}$ (dvostruka nultočka $x=0$), te linearni brojnik $Cx+D$ nad nesvodivim $x^2+1$!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '(a) Dijeljenjem: $x^5+x^4+5x^3+7x^2+x+2 = (x+1)(x^4+x^2) + (4x^3+6x^2+x+2)$.<br>Izjednačavanjem koeficijenata u $Ax(x^2+1) + B(x^2+1) + (Cx+D)x^2 = 4x^3+6x^2+x+2$:<br>$B=2, A=1, C=3, D=4$. Dakle:<br>$$f(x) = x + 1 + \\frac{1}{x} + \\frac{2}{x^2} + \\frac{3x+4}{x^2+1}.$$<br>(b) Nazivnik $x^2(x^2+1) = 0 \\iff x = 0 \\implies D_f = \\mathbb{R}\\setminus\\{0\\}$.' }
+            ],
+            rubric: 'Bodovanje: dijeljenje polinoma (2 b), koeficijenti $A,B,C,D$ (3 b), domena $\\mathbb{R}\\setminus\\{0\\}$ (1 b).'
+          },
+          {
+            pts: 6,
+            title: 'Zadatak 2: Rekurzivni niz a_{n+1} = (2a_n + 1)/(a_n² + 2)',
+            prompt: 'Ispitajte konvergenciju niza $(a_n)$ i odredite mu limes ako konvergira: $$a_1 = 0, \\qquad a_{n+1} = \\frac{2a_n + 1}{a_n^2 + 2}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Prvi članovi: $a_1=0, a_2=0.5, a_3=8/9\\approx 0.89 \\dots$ — niz raste i odozgo je ograničen s $1$! Koristi Weierstrassov teorem (monotonost + ograničenost).' },
+              { lbl: '2. Postavka', cls: '', txt: 'Pokaži indukcijom $0 \\le a_n < 1$ (pogledaj $1 - a_{n+1} = \\frac{(a_n-1)^2}{a_n^2+2} > 0$!), te monotonost: $a_{n+1} - a_n = \\frac{1 - a_n^3}{a_n^2+2} > 0$!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Uvijek PRVO dokaži da limes postoji (monotonost + ograničenost), pa tek onda rješavaj $L = \\frac{2L+1}{L^2+2}$!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '• <strong>Ograničenost ($0 \\le a_n < 1$):</strong> $a_1=0$. Ako $0\\le a_k < 1$, onda $a_{k+1} > 0$ i $1 - a_{k+1} = \\frac{a_k^2 - 2a_k + 1}{a_k^2+2} = \\frac{(a_k-1)^2}{a_k^2+2} > 0 \\implies a_{k+1} < 1$. ✓<br>• <strong>Rast:</strong> $a_{n+1} - a_n = \\frac{2a_n+1 - a_n^3 - 2a_n}{a_n^2+2} = \\frac{1 - a_n^3}{a_n^2+2} > 0$ (jer $a_n < 1$). ✓<br>• Niz je rastući i odozgo ograničen $\\implies$ konvergira k $L \\in [0,1]$. Iz $L = \\frac{2L+1}{L^2+2} \\implies L^3 = 1 \\implies \\mathbf{L = 1}$.' }
+            ],
+            rubric: 'Bodovanje: dokaz $0\\le a_n < 1$ (2 b), dokaz rasta $1-a_n^3>0$ (2 b), Weierstrass i limes $L=1$ (2 b).'
+          },
+          {
+            pts: 4,
+            title: 'Zadatak 3: Periodičnost kompozicije f ∘ g',
+            prompt: '(a) Pokažite da, ako je funkcija $g$ periodička, tada je i kompozicija $f \\circ g$ periodička.<br>(b) Ako je $f \\circ g$ periodička, je li tada i $f$ nužno periodička? Obrazložite.',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Za (a) samo raspiši definiciju periodičnosti: $\\exists T>0\\; \\forall x:\\; g(x+T)=g(x)$, pa primijeni $f$ na obje strane!' },
+              { lbl: '2. Postavka', cls: '', txt: 'Za (b) smisli najjednostavniji protuprimjer gdje $f$ NIJE periodička (npr. $f(x) = x$), a $g$ JEST periodička (npr. $g(x) = \\sin x$ nebo konstanta).' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'U (a) pazi na uvjet periodičnosti: mora postojati $T > 0$ takav da $x \\in D \\iff x+T \\in D$ i $(f\\circ g)(x+T) = (f\\circ g)(x)$.' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '(a) Kako je $g$ periodička s periodom $T > 0$, za svaki $x$ vrijedi $g(x+T) = g(x)$. Primjenom funkcije $f$:<br>$(f\\circ g)(x+T) = f(g(x+T)) = f(g(x)) = (f\\circ g)(x)$, pa je $f\\circ g$ periodička (s periodom $T$).<br>(b) <strong>NE!</strong> Protuprimjer: $f(x) = x$ (strogo rastuća, nije periodička) i $g(x) = \\sin x$ (period $2\\pi$). Tada je $(f\\circ g)(x) = \\sin x$ periodička, iako $f$ nije!' }
+            ],
+            rubric: 'Bodovanje: dokaz u (a) (2 b), ispravan odgovor NE + valjani protuprimjer u (b) (2 b).'
+          }
+        ]
+      }
+    }
+  ],
+  2: [
+    { key: 'mock', label: 'Simulacija (Mock)', data: null },
+    {
+      key: 'u2526', label: 'UNIRI 2025/26 (22.01.)',
+      data: {
+        title: 'UNIRI 3. kolokvij — 2025./2026. (22.01.2026. · 16 bodova)',
+        sub: 'Pravi UNIRI ispit (Merlin arhiva · 60 min): logaritamsko deriviranje, implicitna tangenta, dokaz prekida po definiciji, limes sa sin(x).',
+        tasks: [
+          {
+            pts: 3,
+            title: 'Zadatak 1: Logaritamsko deriviranje',
+            prompt: 'Derivirajte funkciju (za $f(x) > 0$): $$f(x) = (\\sin x)^{\\cos x} \\cdot (\\cos x)^{\\sin x}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Oba faktora imaju varijablu $x$ i u bazi i u eksponentu! Logaritmiraj obje strane: $\\ln f(x) = \\cos x\\cdot\\ln(\\sin x) + \\sin x\\cdot\\ln(\\cos x)$.' },
+              { lbl: '2. Postavka', cls: '', txt: 'Deriviraj obje strane po $x$ pravilom produkta: $\\frac{f\'(x)}{f(x)} = -\\sin x\\ln(\\sin x) + \\cos x\\frac{\\cos x}{\\sin x} + \\cos x\\ln(\\cos x) + \\sin x\\frac{-\\sin x}{\\cos x}$.' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Najčešća greška na kraju: zaboraviti pomnožiti cijelu zagradu sa $f(x) = (\\sin x)^{\\cos x}(\\cos x)^{\\sin x}$!' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: '$\\ln f(x) = \\cos x\\ln(\\sin x) + \\sin x\\ln(\\cos x)$. Deriviranjem po $x$:<br>$$\\frac{f\'(x)}{f(x)} = -\\sin x\\ln(\\sin x) + \\frac{\\cos^2 x}{\\sin x} + \\cos x\\ln(\\cos x) - \\frac{\\sin^2 x}{\\cos x}.$$<br>Množenjem s $f(x)$ dobivamo:<br>$$f\'(x) = (\\sin x)^{\\cos x}(\\cos x)^{\\sin x}\\left(-\\sin x\\ln(\\sin x) + \\cos x\\ln(\\cos x) + \\frac{\\cos^2 x}{\\sin x} - \\frac{\\sin^2 x}{\\cos x}\\right).$$' }
+            ],
+            rubric: 'Bodovanje: logaritmiranje (1 b), deriviranje zbroja produkata (1.5 b), množenje s $f(x)$ (0.5 b).'
+          },
+          {
+            pts: 5,
+            title: 'Zadatak 2: Tangente na kružnicu paralelne s y = x',
+            prompt: 'Navedite sve točke na kružnici $x^2 + y^2 - 2 = 0$ takve da tangente te krivulje kroz te točke budu paralelne s pravcem $y = x$.',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Pravac $y = x$ ima koeficijent smjera $k = 1$. Implicitnim deriviranjem kružnice nađi $y\'$ i izjednači ga s $1$!' },
+              { lbl: '2. Postavka', cls: '', txt: '$2x + 2yy\' = 0 \\implies y\' = -\\frac{x}{y} = 1 \\implies y = -x$. Uvrsti $y = -x$ natrag u $x^2 + y^2 = 2$!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Pazi na predznak i na oba rješenja ($x = \\pm 1$): za $x=1$ je $y=-1$, a za $x=-1$ je $y=1$ — dakle DVIJE točke! (Obavezno napomeni $y\\neq 0$.)' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Implicitnim deriviranjem $x^2+y^2-2=0$ po $x$: $2x + 2yy\' = 0 \\implies y\' = -\\frac{x}{y}$ ($y\\neq 0$; za $y=0$ tangente su vertikalne pa nisu paralelne s $y=x$).<br>Uvjet paralelnosti s $y=x$: $y\' = 1 \\iff -\\frac{x}{y} = 1 \\iff y = -x$.<br>Uvrštavanjem u kružnicu: $x^2 + (-x)^2 = 2 \\implies 2x^2 = 2 \\implies x = \\pm 1$.<br>Tražene točke su <strong>$T_1(1, -1)$</strong> i <strong>$T_2(-1, 1)$</strong>.' }
+            ],
+            rubric: 'Bodovanje: implicitna derivacija (1.5 b), uvjet $y\'=1 \\implies y=-x$ (1.5 b), obje točke $(1,-1)$ i $(-1,1)$ (2 b).'
+          },
+          {
+            pts: 4,
+            title: 'Zadatak 3: Dokaz prekida po definiciji neprekidnosti',
+            prompt: 'Neka je $f:\\mathbb{R}\\to\\mathbb{R}$ zadana s $$f(x) = \\begin{cases} 3x - 2, & x \\le 1 \\\\ x + 1, & x > 1. \\end{cases}$$ Koristeći <strong>definiciju neprekidnosti</strong>, pokažite da funkcija ima prekid u točki $c = 1$.',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Najprije izračunaj $f(1) = 3(1)-2 = 1$, a s desne strane $x \\to 1^+$ vrijednosti idu prema $1 + 1 = 2$ (skok je $1$!).' },
+              { lbl: '2. Postavka', cls: '', txt: 'Negacija $\\varepsilon$-$\\delta$ definicije: odaberi $\\varepsilon_0 = \\frac{1}{2}$ (bilo što $< 1$). Za svaki $\\delta > 0$, uzmi $x = 1 + \\frac{\\delta}{2} > 1$!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Zadatak izričito traži <strong>definiciju neprekidnosti</strong> — samo napisati „lijevi limes $\\neq$ desni“ nije dovoljno za pune bodove! Zapiši $\\varepsilon_0$ i konkretan $x$ (ili Heineov niz $x_n = 1 + 1/n$).' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Vrijedi $f(1) = 3\\cdot 1 - 2 = 1$.<br><strong>($\\varepsilon$-$\\delta$ dokaz):</strong> Odaberimo $\\varepsilon_0 = \\frac{1}{2} > 0$. Za proizvoljan $\\delta > 0$, uzmimo $x = 1 + \\frac{\\delta}{2}$. Tada vrijedi $|x - 1| = \\frac{\\delta}{2} < \\delta$, ali kako je $x > 1$:<br>$$|f(x) - f(1)| = |(1 + \\tfrac{\\delta}{2} + 1) - 1| = 1 + \\tfrac{\\delta}{2} > 1 > \\frac{1}{2} = \\varepsilon_0.$$<br>Dakle ne postoji $\\delta > 0$ koji zadovoljava definiciju neprekidnosti u $c = 1$ $\\implies f$ ima prekid u $c = 1$. $\\blacksquare$' }
+            ],
+            rubric: 'Bodovanje: točan $f(1)=1$ (0.5 b), ispravna negacija definicije i izbor $\\varepsilon_0$ (1.5 b), izbor $x$ za svaki $\\delta>0$ i nejednakost (2 b).'
+          },
+          {
+            pts: 4,
+            title: 'Zadatak 4: Limes racionalne potencije sa sin(x)',
+            prompt: 'Izračunajte limes: $$\\lim_{x\\to\\infty} \\left(\\frac{x^3 - 5x^2 + 6x}{x^3 - 6x^2 + 11x - 6}\\right)^{\\sin(x)}.$$',
+            hints: [
+              { lbl: '1. Ideja / Teorem', cls: '', txt: 'Faktoriziraj brojnik i nazivnik! I pazi: eksponent $\\sin(x)$ NE ide u $\\infty$ nego ostaje ograničen u $[-1, 1]$!' },
+              { lbl: '2. Postavka', cls: '', txt: '$x^3-5x^2+6x = x(x-2)(x-3)$ i $x^3-6x^2+11x-6 = (x-1)(x-2)(x-3)$, pa je baza za $x>3$ jednaka $\\frac{x}{x-1} = 1 + \\frac{1}{x-1} > 1$!' },
+              { lbl: '3. Zamke', cls: 'trap', txt: 'Ovo NIJE neodređeni oblik $1^\\infty$ jer $|\\sin x| \\le 1$! Najčišći dokaz je sendvič teorem s eksponentima $-1$ i $+1$ (ili $e^{\\sin(x)\\cdot\\ln(x/(x-1))}$ gdje $\\text{ograničeno} \\cdot 0 = 0$).' },
+              { lbl: '4. Potpuno rješenje', cls: 'sol', txt: 'Faktorizacijom (za $x > 3$): $\\frac{x(x-2)(x-3)}{(x-1)(x-2)(x-3)} = \\frac{x}{x-1} = 1 + \\frac{1}{x-1} > 1$.<br>Kako je $-1 \\le \\sin(x) \\le 1$ i baza je $> 1$, vrijedi:<br>$$\\left(1 + \\frac{1}{x-1}\\right)^{-1} \\le \\left(1 + \\frac{1}{x-1}\\right)^{\\sin(x)} \\le \\left(1 + \\frac{1}{x-1}\\right)^{1}.$$<br>Kako oba rubna izraza teže k $1$ kad $x\\to\\infty$, po sendvič teoremu traženi limes iznosi <strong>$1$</strong>.' }
+            ],
+            rubric: 'Bodovanje: faktorizacija i pojednostavljenje do $\\frac{x}{x-1}$ (1.5 b), sendvič ocjena ili $e^{\\sin x\\ln(\\dots)}$ (1.5 b), točan limes $1$ (1 b).'
+          }
+        ]
+      }
+    }
+  ]
+};
+
+function renderMath(el) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(el, {
+      delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
+      throwOnError: false
+    });
+  }
+}
+
+function switchMode(m) {
+  document.getElementById('view-kol').style.display = m === 'kol' ? 'block' : 'none';
+  document.getElementById('view-fc').style.display = m === 'fc' ? 'block' : 'none';
+  document.getElementById('mode-kol').classList.toggle('active', m === 'kol');
+  document.getElementById('mode-fc').classList.toggle('active', m === 'fc');
+  if (m === 'fc') renderCard();
+}
+
+/* ==================== KOLOKVIJ ==================== */
+let curKol = 0, timerSec = 3600, timerId = null;
+const curVariant = { 0: 'u2627', 1: 'u2627', 2: 'u2526' };
+
+function selectVariant(vKey) {
+  curVariant[curKol] = vKey;
+  selectKol(curKol);
+}
+
+function selectKol(idx) {
+  curKol = idx;
+  [0, 1, 2].forEach((i) => document.getElementById(`pill-k${i+1}`).classList.toggle('active', i === idx));
+  const vList = ARCHIVE_KOLOKVIJI[idx] || [{ key: 'mock', label: 'Simulacija (Mock)', data: null }];
+  const activeV = curVariant[idx] || 'mock';
+  const vBar = document.getElementById('variant-bar');
+  if (vBar) {
+    vBar.innerHTML = `<span style="font-size:0.78rem;font-weight:800;color:var(--muted);margin-right:2px;">📂 Izvor:</span>` +
+      vList.map((v) => `<button class="pill ${v.key === activeV ? 'active' : ''}" onclick="selectVariant('${v.key}')">${v.label}</button>`).join('');
+  }
+  const chosen = vList.find((v) => v.key === activeV);
+  const k = (chosen && chosen.data) ? chosen.data : KOLOKVIJI[idx];
+  document.getElementById('kol-title').textContent = k.title;
+  document.getElementById('kol-sub').textContent = k.sub;
+
+  const cont = document.getElementById('tasks-container');
+  cont.innerHTML = '';
+  k.tasks.forEach((t, ti) => {
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    card.innerHTML = `
+      <div class="task-head">
+        <strong>${t.title}</strong>
+        <span class="pts-badge">${t.pts} boda</span>
+      </div>
+      <div class="task-body">${t.prompt}</div>
+      ${t.svg ? `<div class="task-visual">${t.svg}</div>` : ''}
+      <div class="hint-bar">
+        ${t.hints.map((h, hi) => `<button class="btn" onclick="toggleHint(${ti},${hi})">${h.lbl}</button>`).join('')}
+      </div>
+      ${t.hints.map((h, hi) => `<div id="h-${ti}-${hi}" class="hint-tier ${h.cls}" style="display:none;"><strong>${h.lbl}:</strong><br>${h.txt}</div>`).join('')}
+      <div class="rubric">
+        <span>${t.rubric}</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:700;">
+          Moji bodovi: <input type="number" class="score-in" min="0" max="${t.pts}" step="0.5" value="0" oninput="recalcTotal()"> / ${t.pts}
+        </label>
+      </div>
+    `;
+    cont.appendChild(card);
+  });
+  recalcTotal();
+  renderMath(cont);
+}
+
+function toggleHint(ti, hi) {
+  const el = document.getElementById(`h-${ti}-${hi}`);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if (el.style.display === 'block') renderMath(el);
+}
+
+function recalcTotal() {
+  let sum = 0;
+  document.querySelectorAll('.score-in').forEach((inp) => {
+    const v = parseFloat(inp.value);
+    if (Number.isFinite(v)) sum += Math.max(0, Math.min(parseFloat(inp.max), v));
+  });
+  document.getElementById('kol-total').textContent = `${sum} / 16`;
+}
+
+function updateTimerDisp() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  document.getElementById('timer-disp').textContent = `${m}:${s}`;
+}
+function toggleTimer() {
+  const btn = document.getElementById('btn-timer');
+  if (timerId) {
+    clearInterval(timerId); timerId = null; btn.textContent = '▶ Nastavi';
+  } else {
+    btn.textContent = '⏸ Pauza';
+    timerId = setInterval(() => {
+      if (timerSec > 0) { timerSec--; updateTimerDisp(); }
+      else { clearInterval(timerId); timerId = null; btn.textContent = '⏰ Isteklo'; }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  timerSec = 3600;
+  updateTimerDisp();
+  document.getElementById('btn-timer').textContent = '▶ Start';
+}
+
+/* ==================== FLASHCARDS ==================== */
+let fcFilter = 'all', fcIdx = 0;
+function getMastered() {
+  try { return new Set(JSON.parse(window.__safeStore.getItem(FC_KEY) || '[]')); }
+  catch (e) { return new Set(); }
+}
+function saveMastered(set) {
+  window.__safeStore.setItem(FC_KEY, JSON.stringify(Array.from(set)));
+}
+function filteredCards() {
+  return FLASHCARDS.map((c, i) => ({ ...c, id: i })).filter((c) => fcFilter === 'all' || c.grp === fcFilter);
+}
+function setFcFilter(f, btn) {
+  fcFilter = f; fcIdx = 0;
+  document.querySelectorAll('#fc-filters .pill').forEach((p) => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCard();
+}
+function renderCard() {
+  const list = filteredCards();
+  const mastered = getMastered();
+  document.getElementById('fc-mastered').textContent = `Naučeno: ${mastered.size} / ${FLASHCARDS.length}`;
+  if (!list.length) return;
+  if (fcIdx >= list.length) fcIdx = 0;
+  if (fcIdx < 0) fcIdx = list.length - 1;
+  const c = list[fcIdx];
+  document.getElementById('fc-tag').textContent = c.tag + (mastered.has(c.id) ? ' · ✓ Naučeno' : '');
+  document.getElementById('fc-counter').textContent = `${fcIdx + 1} / ${list.length}`;
+  document.getElementById('fc-q').innerHTML = c.q;
+  const aEl = document.getElementById('fc-a');
+  aEl.innerHTML = c.a;
+  aEl.style.display = 'none';
+  document.getElementById('btn-flip').style.display = 'inline-block';
+  document.getElementById('btn-know').style.display = 'none';
+  document.getElementById('btn-again').style.display = 'none';
+  renderMath(document.getElementById('view-fc'));
+}
+function flipCard() {
+  const aEl = document.getElementById('fc-a');
+  aEl.style.display = 'block';
+  renderMath(aEl);
+  document.getElementById('btn-flip').style.display = 'none';
+  document.getElementById('btn-know').style.display = 'inline-block';
+  document.getElementById('btn-again').style.display = 'inline-block';
+}
+function markCard(known) {
+  const list = filteredCards();
+  const c = list[fcIdx];
+  const set = getMastered();
+  if (known) set.add(c.id); else set.delete(c.id);
+  saveMastered(set);
+  nextCard();
+}
+function nextCard() { fcIdx++; renderCard(); }
+function prevCard() { fcIdx--; renderCard(); }
+
+window.addEventListener('DOMContentLoaded', () => {
+  selectKol(0);
+  updateTimerDisp();
+});
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

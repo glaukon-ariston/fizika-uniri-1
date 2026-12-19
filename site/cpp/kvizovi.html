@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Kvizovi &amp; Merlin Simulacija — Osnove programiranja (UNIRI)</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --border: #dde2ee;
+    --text: #1c2230;
+    --muted: #5a657d;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --bad: #b91c1c;
+    --bad-bg: #fef2f2;
+    --bad-border: #fca5a5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --code-bg: #1e2433;
+    --code-text: #e6edf7;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(20, 30, 60, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #111622;
+    --surface: #1a2133;
+    --surface-2: #222b42;
+    --border: #2e3a56;
+    --text: #edf2ff;
+    --muted: #9aa7c4;
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: #1e2d4d;
+    --ok: #4ade80;
+    --ok-bg: #132c20;
+    --ok-border: #22663c;
+    --bad: #f87171;
+    --bad-bg: #31171b;
+    --bad-border: #7f2930;
+    --warn: #fbbf24;
+    --warn-bg: #2e2412;
+    --warn-border: #785517;
+    --code-bg: #0d111a;
+    --code-text: #e6edf7;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; }
+  .brand span.badge {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .seed-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .seed-box input {
+    width: 72px;
+    font-family: Consolas, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 6px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+  }
+  .seed-box button { padding: 4px 8px; font-size: 0.8rem; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  }
+  button:hover:not(:disabled) { background: var(--surface-2); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 24px 18px 64px; }
+  .section-title { font-size: 1.15rem; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .intro-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .intro-box p { margin: 6px 0; color: var(--muted); font-size: 0.94rem; }
+  .intro-box strong { color: var(--text); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .quiz-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .quiz-card.master {
+    border-width: 2px;
+    border-color: var(--primary);
+    background: linear-gradient(180deg, var(--primary-soft) 0%, var(--surface) 38%);
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .quiz-card.master .card-tag { background: var(--primary); color: #fff; }
+  .card-score {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .card-score.done { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .quiz-card h3 { margin: 8px 0 4px; font-size: 1.02rem; }
+  .quiz-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-actions button { flex: 1; font-size: 0.84rem; padding: 7px 10px; }
+
+  .quiz-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .quiz-header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .quiz-meta { font-size: 0.87rem; color: var(--muted); margin-top: 4px; }
+  .timer-pill {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-border);
+  }
+  .progress-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .q-dot {
+    width: 32px; height: 32px; padding: 0; border-radius: 8px;
+    font-size: 0.82rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .q-dot.current { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); color: var(--primary); }
+  .q-dot.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .q-dot.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-border); }
+  .q-dot.answered { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .q-type-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .q-prompt { font-size: 1.06rem; font-weight: 600; margin: 0 0 14px; }
+  .q-prompt code, .opt-text code, .fb-box code, .hint-box code {
+    font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+  .tok-kw { color: #7dd3fc; font-weight: 600; }
+  .tok-type { color: #c4b5fd; }
+  .tok-str { color: #86efac; }
+  .tok-num { color: #fca5a5; }
+  .tok-com { color: #94a3b8; font-style: italic; }
+  .tok-blank { background: #f59e0b; color: #111; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.15s; }
+  .opt-wrap.selected { border-color: var(--primary); }
+  .opt-wrap.is-ok { border-color: var(--ok-border); background: var(--ok-bg); }
+  .opt-wrap.is-bad { border-color: var(--bad-border); background: var(--bad-bg); }
+  .opt-btn {
+    width: 100%; text-align: left; background: transparent; border: none; border-radius: 0;
+    padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;
+    font-weight: 500; font-size: 0.96rem;
+  }
+  .opt-btn:hover { background: rgba(37, 99, 235, 0.05); }
+  .opt-letter {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 6px;
+    background: var(--surface-2); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.84rem;
+  }
+  .opt-wrap.is-ok .opt-letter { background: var(--ok); color: #fff; }
+  .opt-wrap.is-bad .opt-letter { background: var(--bad); color: #fff; }
+  .opt-wrap.selected:not(.is-ok):not(.is-bad) .opt-letter { background: var(--primary); color: #fff; }
+  .opt-why { padding: 10px 14px 12px 50px; font-size: 0.9rem; border-top: 1px dashed var(--border); }
+  .opt-wrap.is-ok .opt-why { color: var(--ok); border-top-color: var(--ok-border); }
+  .opt-wrap.is-bad .opt-why { color: var(--bad); border-top-color: var(--bad-border); }
+
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .answer-input {
+    flex: 1; min-width: 220px; font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+    font-size: 1rem; padding: 10px 14px; border-radius: 8px;
+    border: 2px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .answer-input:focus { outline: none; border-color: var(--primary); }
+  .fb-box { padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; margin-top: 10px; border: 1px solid var(--border); }
+  .fb-box.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .fb-box.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-border); }
+
+  .hints-area { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .hint-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hint-btn { font-size: 0.84rem; padding: 6px 12px; background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .hint-box {
+    margin-top: 10px; padding: 11px 14px; border-radius: 9px;
+    background: var(--surface-2); border-left: 4px solid var(--warn); font-size: 0.92rem;
+  }
+  .hint-box.level-3 { border-left-color: var(--primary); background: var(--primary-soft); }
+  .hint-label { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 3px; color: var(--muted); }
+
+  .q-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; flex-wrap: wrap; }
+  .summary-banner {
+    background: var(--surface); border: 2px solid var(--primary); border-radius: var(--radius);
+    padding: 22px 24px; margin-bottom: 18px; text-align: center; box-shadow: var(--shadow);
+  }
+  .summary-score { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 6px 0; }
+  .review-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 12px;
+  }
+  .review-item.ok { border-left: 5px solid var(--ok); }
+  .review-item.bad { border-left: 5px solid var(--bad); }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--bg);
+    padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+    box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>C++ Kvizovi</span>
+    <span class="badge">UNIRI · Seeded Generator</span>
+  </div>
+  <div class="header-actions">
+    <div class="seed-box" title="Isti seed uvijek generira potpuno isti kviz (za ponavljanje ili zajedničku vježbu s kolegama)">
+      <span>Seed #</span>
+      <input id="seedInput" type="number" min="1" max="999999" value="2026"
+        onkeydown="if(event.key==='Enter') applySeedFromInput()">
+      <button onclick="applySeedFromInput()" title="Primijeni upisani seed">OK</button>
+      <button onclick="randomizeSeed()" title="Generiraj novi nasumični seed">🎲 Novi</button>
+    </div>
+    <button id="btnHome" class="hidden" onclick="goHome()">← Svi kvizovi</button>
+    <button onclick="copyReport()" title="Kopiraj sažetak napretka i seedove za WhatsApp">📋 Kopiraj sažetak</button>
+    <button onclick="toggleTheme()" id="btnTheme">🌙 Tamna tema</button>
+  </div>
+</header>
+
+<main class="container">
+  <section id="viewHome">
+    <div class="intro-box">
+      <strong>Beskonačna vježba s ponovljivim seedom (bez pamćenja napamet!):</strong>
+      <p>1. Svaki put kad klikneš <strong>🎲 Novi</strong>, brojevi u kodu, polja, matrice i redoslijed opcija generiraju se iznova — ali <strong>isti Seed #</strong> uvijek daje potpuno isti kviz, pa ti i kolege možete rješavati potpuno isto pitanje!</p>
+      <p>2. U <strong>načinu vježbe</strong> klik na bilo koju opciju odmah objašnjava <em>zašto je baš ta opcija točna ili pogrešna</em>, uz <strong>3 postupne razine pomoći</strong>. U <strong>Ispitnom modu</strong> rješavaš kao pravi Merlin bez pomoći i s odbrojavanjem.</p>
+    </div>
+
+    <h2 class="section-title">📚 Tematski kvizovi (svaki put novi brojevi!)</h2>
+    <div id="topicGrid" class="grid"></div>
+
+    <h2 class="section-title">🎯 Simulacije pravog Merlin kviza (Master Mock Kvizovi)</h2>
+    <div id="masterGrid" class="grid"></div>
+
+    <div style="margin-top:28px; text-align:right;">
+      <button class="ghost" onclick="resetAllProgress()" style="font-size:0.82rem; color:var(--muted);">🗑️ Resetiraj spremljeni napredak</button>
+    </div>
+  </section>
+
+  <section id="viewQuiz" class="hidden">
+    <div class="quiz-header">
+      <div class="quiz-header-row">
+        <div>
+          <strong id="qQuizTitle" style="font-size:1.1rem;"></strong>
+          <div id="qQuizMeta" class="quiz-meta"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="timerPill" class="timer-pill hidden">⏱ 20:00</span>
+          <button id="btnSubmitExam" class="primary hidden" onclick="finishExam()">Predaj ispit</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="qNav" class="q-nav"></div>
+    </div>
+    <div id="questionArea"></div>
+  </section>
+
+  <section id="viewSummary" class="hidden"></section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// DETERMINISTIC PRNG (mulberry32) & UTILITIES
+// ============================================================================
+function mulberry32(a) {
+  let t = a >>> 0;
+  return function() {
+    t = (t + 0x6D2B79F5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function makeRng(seed, salt = "") {
+  const fn = mulberry32((Number(seed) ^ hashStr(salt)) >>> 0);
+  return {
+    rand: fn,
+    int(min, max) { return min + Math.floor(fn() * (max - min + 1)); },
+    pick(arr) { return arr[Math.floor(fn() * arr.length)]; },
+    shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(fn() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+    sample(arr, k) { return this.shuffle(arr).slice(0, k); }
+  };
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightCpp(code) {
+  let html = escapeHtml(code);
+  const tokens = [];
+  const store = (cls, txt) => {
+    const id = "___TOK" + tokens.length + "___";
+    tokens.push(`<span class="${cls}">${txt}</span>`);
+    return id;
+  };
+  html = html.replace(/\/\/[^\n]*/g, m => store("tok-com", m));
+  html = html.replace(/"(?:\\.|[^"\\])*"/g, m => store("tok-str", m));
+  html = html.replace(/'(?:\\.|[^'\\])*'/g, m => store("tok-str", m));
+  html = html.replace(/_____/g, () => store("tok-blank", "_____"));
+  html = html.replace(/\b(if|else|switch|case|default|break|continue|while|do|for|return|struct|namespace|using|const|true|false)\b/g,
+    '<span class="tok-kw">$1</span>');
+  html = html.replace(/\b(int|double|float|char|bool|void|string|ifstream|ofstream)\b/g,
+    '<span class="tok-type">$1</span>');
+  html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+  tokens.forEach((val, i) => { html = html.replace("___TOK" + i + "___", val); });
+  return html;
+}
+
+function normAnswer(s, mode) {
+  let v = String(s || "").trim();
+  if (mode === "code") {
+    return v.replace(/\s+/g, " ").replace(/\s*([();,+\-*/%<>=!&|[\]])\s*/g, "$1").trim();
+  }
+  return v.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+// ============================================================================
+// APP STATE & PERSISTENCE
+// ============================================================================
+const STORAGE_KEY = "fizika_cpp_quizzes_v2";
+let savedScores = {};
+try { savedScores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { savedScores = {}; }
+
+function saveScore(quizId, correct, total, mode, seed) {
+  const prev = savedScores[quizId];
+  const pct = Math.round((correct / total) * 100);
+  if (!prev || pct >= prev.pct) {
+    savedScores[quizId] = { correct, total, pct, mode, seed, date: new Date().toLocaleDateString("hr-HR") };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedScores)); } catch (e) {}
+  }
+}
+
+let activeSeed = Math.floor(1000 + Math.random() * 9000);
+let activeQuizDef = null;
+let activeQuestions = [];
+let currentMode = "practice";
+let currentIdx = 0;
+let qStates = [];
+let timerHandle = null;
+let secondsLeft = 0;
+
+function setSeedUI(s) {
+  activeSeed = Math.max(1, Math.min(999999, parseInt(s, 10) || 2026));
+  const inp = document.getElementById("seedInput");
+  if (inp) inp.value = activeSeed;
+}
+
+function applySeedFromInput() {
+  const val = parseInt(document.getElementById("seedInput").value, 10);
+  if (!val || val < 1) { showToast("Upiši pozitivan broj za seed."); return; }
+  setSeedUI(val);
+  if (activeQuizDef && !document.getElementById("viewQuiz").classList.contains("hidden")) {
+    startQuiz(activeQuizDef.id, currentMode, activeSeed);
+    showToast(`Učitan Seed #${activeSeed}`);
+  } else {
+    showToast(`Seed postavljen na #${activeSeed}`);
+  }
+}
+
+function randomizeSeed() {
+  const next = Math.floor(1000 + Math.random() * 9000);
+  setSeedUI(next);
+  if (activeQuizDef && !document.getElementById("viewQuiz").classList.contains("hidden")) {
+    startQuiz(activeQuizDef.id, currentMode, activeSeed);
+    showToast(`Generiran novi kviz (Seed #${activeSeed})`);
+  } else {
+    showToast(`Novi seed: #${activeSeed}`);
+  }
+}
+
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("btnTheme").textContent = dark ? "🌙 Tamna tema" : "☀️ Svijetla tema";
+  try { localStorage.setItem("fizika_cpp_theme", dark ? "light" : "dark"); } catch (e) {}
+}
+
+function initTheme() {
+  try {
+    if (localStorage.getItem("fizika_cpp_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      document.getElementById("btnTheme").textContent = "☀️ Svijetla tema";
+    }
+  } catch (e) {}
+}
+
+function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
+
+function goHome() {
+  stopTimer();
+  activeQuizDef = null;
+  document.getElementById("viewHome").classList.remove("hidden");
+  document.getElementById("viewQuiz").classList.add("hidden");
+  document.getElementById("viewSummary").classList.add("hidden");
+  document.getElementById("btnHome").classList.add("hidden");
+  renderHome();
+}
+
+function renderHome() {
+  const topicGrid = document.getElementById("topicGrid");
+  const masterGrid = document.getElementById("masterGrid");
+  topicGrid.innerHTML = "";
+  masterGrid.innerHTML = "";
+
+  QUIZ_DEFS.forEach(q => {
+    const sc = savedScores[q.id];
+    const card = document.createElement("div");
+    card.className = "quiz-card" + (q.master ? " master" : "");
+    card.innerHTML = `
+      <div>
+        <div class="card-top">
+          <span class="card-tag">${escapeHtml(q.tag)}</span>
+          <span class="card-score ${sc ? "done" : ""}">${sc ? `✓ ${sc.correct}/${sc.total} (${sc.pct}%) · #${sc.seed}` : `${q.count} pitanja`}</span>
+        </div>
+        <h3>${escapeHtml(q.title)}</h3>
+        <p>${escapeHtml(q.desc)}</p>
+      </div>
+      <div class="card-actions">
+        <button class="primary" onclick="startQuiz('${q.id}', 'practice')">Vježba (s pomoćima)</button>
+        <button onclick="startQuiz('${q.id}', 'exam')">Ispitni mod</button>
+      </div>
+    `;
+    (q.master ? masterGrid : topicGrid).appendChild(card);
+  });
+}
+
+function buildQuestionsForQuiz(quizDef, seed) {
+  const rng = makeRng(seed, quizDef.id);
+  const qs = quizDef.generate(rng);
+  return qs.map(q => {
+    if (q.type === "mcq") {
+      return Object.assign({}, q, { options: rng.shuffle(q.options) });
+    }
+    return q;
+  });
+}
+
+function startQuiz(quizId, mode, forcedSeed) {
+  stopTimer();
+  activeQuizDef = QUIZ_DEFS.find(q => q.id === quizId);
+  currentMode = mode;
+  if (forcedSeed !== undefined) setSeedUI(forcedSeed);
+  activeQuestions = buildQuestionsForQuiz(activeQuizDef, activeSeed);
+  currentIdx = 0;
+  qStates = activeQuestions.map(() => ({
+    triedOptions: [], selectedOption: null, inputValue: "",
+    checked: false, isCorrect: false, hintLevel: 0, customFeedback: ""
+  }));
+
+  document.getElementById("viewHome").classList.add("hidden");
+  document.getElementById("viewSummary").classList.add("hidden");
+  document.getElementById("viewQuiz").classList.remove("hidden");
+  document.getElementById("btnHome").classList.remove("hidden");
+
+  document.getElementById("qQuizTitle").textContent = `${activeQuizDef.title}  (Seed #${activeSeed})`;
+  document.getElementById("qQuizMeta").textContent =
+    (mode === "exam" ? "Ispitni mod (Merlin simulacija — bez pomoći, ocjena na kraju)" : "Način vježbe (objašnjenje svake opcije + 3 razine pomoći)")
+    + " · " + activeQuestions.length + " pitanja";
+
+  const btnSubmit = document.getElementById("btnSubmitExam");
+  const timerPill = document.getElementById("timerPill");
+  if (mode === "exam") {
+    btnSubmit.classList.remove("hidden");
+    secondsLeft = (activeQuizDef.minutes || 12) * 60;
+    timerPill.classList.remove("hidden");
+    updateTimerDisplay();
+    timerHandle = setInterval(() => {
+      secondsLeft--;
+      updateTimerDisplay();
+      if (secondsLeft <= 0) {
+        stopTimer();
+        showToast("Vrijeme je isteklo! Predajem ispit...");
+        finishExam();
+      }
+    }, 1000);
+  } else {
+    btnSubmit.classList.add("hidden");
+    timerPill.classList.add("hidden");
+  }
+  renderQuestion();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(Math.max(0, secondsLeft) / 60);
+  const s = Math.max(0, secondsLeft) % 60;
+  document.getElementById("timerPill").textContent = `⏱ ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function renderNav() {
+  const nav = document.getElementById("qNav");
+  nav.innerHTML = "";
+  let doneCount = 0;
+  qStates.forEach((st, i) => {
+    const btn = document.createElement("button");
+    btn.className = "q-dot" + (i === currentIdx ? " current" : "");
+    if (currentMode === "practice") {
+      if (st.isCorrect) { btn.classList.add("ok"); doneCount++; }
+      else if (st.checked || st.triedOptions.length > 0) btn.classList.add("bad");
+    } else {
+      const answered = (st.selectedOption !== null) || (st.inputValue.trim() !== "");
+      if (answered) { btn.classList.add("answered"); doneCount++; }
+    }
+    btn.textContent = i + 1;
+    btn.onclick = () => { currentIdx = i; renderQuestion(); };
+    nav.appendChild(btn);
+  });
+  document.getElementById("progressFill").style.width = Math.round((doneCount / qStates.length) * 100) + "%";
+}
+
+function renderQuestion() {
+  renderNav();
+  const q = activeQuestions[currentIdx];
+  const st = qStates[currentIdx];
+  const area = document.getElementById("questionArea");
+
+  const typeLabel = q.type === "mcq" ? "Zaokruživanje (MCQ)"
+    : q.type === "trace" ? "Praćenje koda — što ispisuje?"
+    : "Nadopuni kod / popravi grešku";
+
+  let bodyHtml = q.code ? `<pre class="code-block">${highlightCpp(q.code)}</pre>` : "";
+
+  if (q.type === "mcq") {
+    const letters = ["A", "B", "C", "D", "E"];
+    bodyHtml += `<div class="options-list">`;
+    q.options.forEach((opt, idx) => {
+      const tried = st.triedOptions.includes(idx);
+      const isSelected = st.selectedOption === idx;
+      let wrapCls = "opt-wrap";
+      if (currentMode === "practice") {
+        if (tried) wrapCls += opt.ok ? " is-ok" : " is-bad";
+      } else if (isSelected) {
+        wrapCls += " selected";
+      }
+      bodyHtml += `
+        <div class="${wrapCls}">
+          <button class="opt-btn" onclick="pickMcq(${idx})">
+            <span class="opt-letter">${letters[idx]}</span>
+            <span class="opt-text">${opt.text}</span>
+          </button>
+          ${(currentMode === "practice" && tried) ? `<div class="opt-why"><strong>${opt.ok ? "✓ Točno:" : "✗ Nije točno:"}</strong> ${opt.why}</div>` : ""}
+        </div>
+      `;
+    });
+    bodyHtml += `</div>`;
+  } else {
+    const placeholder = q.placeholder || (q.type === "trace" ? "Upiši točan ispis (npr. 3 7)" : "Upiši nedostajući dio koda...");
+    bodyHtml += `
+      <div class="input-row">
+        <input id="ansInput" class="answer-input" type="text" value="${escapeHtml(st.inputValue)}"
+          placeholder="${escapeHtml(placeholder)}"
+          oninput="updateInputVal(this.value)"
+          onkeydown="if(event.key==='Enter' && currentMode==='practice') checkTextAnswer()">
+        ${currentMode === "practice" ? `<button class="primary" onclick="checkTextAnswer()">Provjeri</button>` : ""}
+      </div>
+    `;
+    if (currentMode === "practice" && st.checked) {
+      bodyHtml += `<div class="fb-box ${st.isCorrect ? "ok" : "bad"}">${st.customFeedback}</div>`;
+    }
+  }
+
+  let hintsHtml = "";
+  if (currentMode === "practice" && q.hints && q.hints.length) {
+    const labels = ["💡 Pomoć 1: Smjer", "🔍 Pomoć 2: Korak po korak", "📖 Razina 3: Puno objašnjenje"];
+    hintsHtml += `<div class="hints-area"><div class="hint-controls">`;
+    for (let lvl = 1; lvl <= q.hints.length; lvl++) {
+      const unlocked = st.hintLevel >= lvl;
+      const canOpen = st.hintLevel === lvl - 1;
+      hintsHtml += `<button class="hint-btn" ${unlocked || !canOpen ? "disabled" : ""} onclick="revealHint(${lvl})">${unlocked ? "✓ " : ""}${labels[lvl - 1]}</button>`;
+    }
+    hintsHtml += `</div>`;
+    for (let lvl = 1; lvl <= st.hintLevel; lvl++) {
+      hintsHtml += `<div class="hint-box ${lvl === 3 ? "level-3" : ""}"><span class="hint-label">${labels[lvl - 1]}</span>${q.hints[lvl - 1]}</div>`;
+    }
+    hintsHtml += `</div>`;
+  }
+
+  const isLast = currentIdx === activeQuestions.length - 1;
+  area.innerHTML = `
+    <div class="question-card">
+      <span class="q-type-badge">Pitanje ${currentIdx + 1} / ${activeQuestions.length} · ${typeLabel}</span>
+      <p class="q-prompt">${q.prompt}</p>
+      ${bodyHtml}
+      ${hintsHtml}
+      <div class="q-footer">
+        <button onclick="prevQ()" ${currentIdx === 0 ? "disabled" : ""}>← Prethodno</button>
+        <div style="display:flex; gap:8px;">
+          ${isLast
+            ? (currentMode === "exam"
+                ? `<button class="primary" onclick="finishExam()">Predaj ispit ✓</button>`
+                : `<button class="primary" onclick="finishPractice()">Završi i spremi rezultat ✓</button>`)
+            : `<button class="primary" onclick="nextQ()">Sljedeće →</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function pickMcq(idx) {
+  const q = activeQuestions[currentIdx];
+  const st = qStates[currentIdx];
+  st.selectedOption = idx;
+  if (currentMode === "practice") {
+    if (!st.triedOptions.includes(idx)) st.triedOptions.push(idx);
+    if (q.options[idx].ok) { st.isCorrect = true; st.checked = true; }
+  }
+  renderQuestion();
+}
+
+function updateInputVal(val) {
+  qStates[currentIdx].inputValue = val;
+  if (currentMode === "exam") renderNav();
+}
+
+function evaluateText(q, rawVal) {
+  const mode = q.type === "fill" ? "code" : "text";
+  const norm = normAnswer(rawVal, mode);
+  if (!norm) return { ok: false, msg: "Prvo upiši svoj odgovor u polje iznad." };
+  const ok = q.accepted.some(a => normAnswer(a, mode) === norm);
+  if (ok) return { ok: true, msg: `<strong>✓ Točno!</strong> ${q.okWhy || q.hints[2]}` };
+  if (q.wrongFeedback) {
+    for (const wf of q.wrongFeedback) {
+      if (wf.match.some(m => normAnswer(m, mode) === norm)) {
+        return { ok: false, msg: `<strong>✗ Česta zamka:</strong> ${wf.why}` };
+      }
+    }
+  }
+  return { ok: false, msg: `<strong>✗ Nije baš to.</strong> Probaj ponovno ili otvori <em>Pomoć 1</em> ispod za smjer!` };
+}
+
+function checkTextAnswer() {
+  const q = activeQuestions[currentIdx];
+  const st = qStates[currentIdx];
+  const res = evaluateText(q, st.inputValue);
+  st.checked = true; st.isCorrect = res.ok; st.customFeedback = res.msg;
+  renderQuestion();
+}
+
+function revealHint(lvl) { qStates[currentIdx].hintLevel = Math.max(qStates[currentIdx].hintLevel, lvl); renderQuestion(); }
+function prevQ() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+function nextQ() { if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderQuestion(); } }
+
+function finishPractice() {
+  const correct = qStates.filter(s => s.isCorrect).length;
+  saveScore(activeQuizDef.id, correct, qStates.length, "practice", activeSeed);
+  renderSummary(correct, qStates.length);
+}
+
+function finishExam() {
+  stopTimer();
+  let correct = 0;
+  activeQuestions.forEach((q, i) => {
+    const st = qStates[i];
+    if (q.type === "mcq") st.isCorrect = (st.selectedOption !== null && q.options[st.selectedOption].ok);
+    else { const res = evaluateText(q, st.inputValue); st.isCorrect = res.ok; st.customFeedback = res.msg; }
+    if (st.isCorrect) correct++;
+  });
+  saveScore(activeQuizDef.id, correct, qStates.length, "exam", activeSeed);
+  renderSummary(correct, qStates.length);
+}
+
+function renderSummary(correct, total) {
+  document.getElementById("viewQuiz").classList.add("hidden");
+  const sum = document.getElementById("viewSummary");
+  sum.classList.remove("hidden");
+  const pct = Math.round((correct / total) * 100);
+  const verdict = pct >= 85 ? "Odlično! Probaj novi seed za još jednu rundu ili idi na sljedeću temu."
+    : pct >= 60 ? "Solidno! Pogledaj ispod gdje si zapeo, pa probaj novi seed."
+    : "Dobar početak — prođi objašnjenja ispod i probaj opet!";
+
+  let itemsHtml = "";
+  activeQuestions.forEach((q, i) => {
+    const st = qStates[i];
+    let ansLine = "";
+    if (q.type === "mcq") {
+      const letters = ["A", "B", "C", "D", "E"];
+      const chosen = st.selectedOption !== null ? `${letters[st.selectedOption]}) ${q.options[st.selectedOption].text}` : "<em>bez odgovora</em>";
+      const rightIdx = q.options.findIndex(o => o.ok);
+      ansLine = `<p><strong>Tvoj izbor:</strong> ${chosen}</p>
+                 <p><strong>Točan odgovor:</strong> ${letters[rightIdx]}) ${q.options[rightIdx].text}</p>
+                 <p style="color:var(--muted); font-size:0.9rem;">${q.options[rightIdx].why}</p>`;
+    } else {
+      ansLine = `<p><strong>Tvoj odgovor:</strong> <code>${escapeHtml(st.inputValue || "(prazno)")}</code> · <strong>Točno:</strong> <code>${escapeHtml(q.accepted[0])}</code></p>
+                 <p style="color:var(--muted); font-size:0.9rem;">${q.hints[2]}</p>`;
+    }
+    itemsHtml += `
+      <div class="review-item ${st.isCorrect ? "ok" : "bad"}">
+        <strong>${st.isCorrect ? "✓" : "✗"} Pitanje ${i + 1}:</strong> ${q.prompt}
+        ${q.code ? `<pre class="code-block" style="margin-top:8px;">${highlightCpp(q.code)}</pre>` : ""}
+        ${ansLine}
+      </div>
+    `;
+  });
+
+  sum.innerHTML = `
+    <div class="summary-banner">
+      <div style="font-size:0.9rem; color:var(--muted);">${escapeHtml(activeQuizDef.title)} · Seed #${activeSeed} · ${currentMode === "exam" ? "Ispitni mod" : "Vježba"}</div>
+      <div class="summary-score">${correct} / ${total} (${pct}%)</div>
+      <p style="margin:4px 0 16px;">${verdict}</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="primary" onclick="startQuiz('${activeQuizDef.id}', '${currentMode}', Math.floor(1000 + Math.random()*9000))">🎲 Novi nasumični kviz (novi seed)</button>
+        <button onclick="startQuiz('${activeQuizDef.id}', '${currentMode}', ${activeSeed})">🔄 Ponovi isti Seed #${activeSeed}</button>
+        <button onclick="copyReport()">📋 Kopiraj sažetak</button>
+        <button onclick="goHome()">← Svi kvizovi</button>
+      </div>
+    </div>
+    <h3 class="section-title">Pregled svih pitanja i objašnjenja (Seed #${activeSeed})</h3>
+    ${itemsHtml}
+  `;
+}
+
+function copyReport() {
+  const lines = ["C++ Kvizovi — Napredak:"];
+  let solved = 0;
+  QUIZ_DEFS.forEach(q => {
+    const sc = savedScores[q.id];
+    if (sc) {
+      solved++;
+      lines.push(`- [${q.tag}] ${q.title}: ${sc.correct}/${sc.total} (${sc.pct}%, ${sc.mode === "exam" ? "ispitni" : "vježba"}, Seed #${sc.seed})`);
+    }
+  });
+  if (solved === 0) lines.push("(Još nijedan kviz nije završen.)");
+  const txt = lines.join("\n");
+  try {
+    if (window.top && window.top.AndroidBridge && window.top.AndroidBridge.shareText) {
+      window.top.AndroidBridge.shareText(txt);
+      showToast("Otvaram dijeljenje za WhatsApp...");
+      return;
+    }
+  } catch (e) {}
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("Izvještaj sa seedovima kopiran!"));
+  } else {
+    prompt("Kopiraj ovaj tekst (Ctrl+C):", txt);
+  }
+}
+
+function resetAllProgress() {
+  if (!confirm("Sigurno želiš obrisati sve spremljene rezultate kvizova?")) return;
+  savedScores = {};
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  renderHome();
+  showToast("Napredak je resetiran.");
+}
+
+// ============================================================================
+// PARAMETERIZED QUESTION GENERATORS (UNIRI PROCEDURAL C++)
+// ============================================================================
+const GEN = {
+  // --- 1a: Division & Modulo ---
+  divDoubleTrap(rng) {
+    const b = rng.pick([2, 4, 5]);
+    const q = rng.int(2, 6);
+    const r = rng.int(1, b - 1);
+    const a = q * b + r;
+    const exact = (a / b).toString();
+    return {
+      type: "mcq",
+      prompt: "Što će biti spremljeno u varijablu <code>x</code> nakon izvršavanja ovog retka?",
+      code: `double x = ${a} / ${b};`,
+      options: [
+        { text: `<code>${exact}</code>`, ok: false, why: `Najčešća zamka! Desna strana <code>${a} / ${b}</code> računa se PRVA kao <code>int / int</code>, pa se decimale odsijeku PRIJE spremanja u <code>double x</code>.` },
+        { text: `<code>${q}</code> (odnosno <code>${q}.0</code>)`, ok: true, why: `Točno! <code>${a} / ${b}</code> daje cjelobrojni količnik <code>${q}</code>, a tek onda se <code>${q}</code> spremi u <code>double x</code>.` },
+        { text: `<code>${q + 1}</code>`, ok: false, why: `C++ kod <code>int / int</code> nikad ne zaokružuje prema gore — decimale se jednostavno odsijeku.` },
+        { text: `<code>${r}</code>`, ok: false, why: `<code>${r}</code> je ostatak (<code>${a} % ${b}</code>), a operator <code>/</code> daje količnik (pune kutije)!` }
+      ],
+      hints: [
+        "Računalo uvijek prvo izračuna <strong>desnu stranu</strong> znaka <code>=</code>, ne gledajući tip s lijeve strane.",
+        `Oba broja <code>${a}</code> i <code>${b}</code> su tipa <code>int</code> (nemaju decimalnu točku).`,
+        `<code>${a} / ${b}</code> kao <code>int / int</code> daje <code>${q}</code> (jer <code>${q}*${b} + ${r} = ${a}</code>), pa u <code>x</code> završi <code>${q}.0</code>.`
+      ]
+    };
+  },
+  assignSnapshot(rng) {
+    const a1 = rng.int(3, 9);
+    const d = rng.int(2, 6);
+    const a2 = a1 + rng.int(4, 9);
+    const bVal = a1 + d;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Dva broja odvojena razmakom)",
+      code: `int a = ${a1};\nint b = a + ${d};\na = ${a2};\ncout << a << " " << b;`,
+      accepted: [`${a2} ${bVal}`],
+      wrongFeedback: [
+        { match: [`${a2} ${a2 + d}`], why: `Znak <code>=</code> računa JEDNOM u trenutku kad se redak izvrši! Kad je <code>b = a + ${d}</code> radio, <code>a</code> je bio <code>${a1}</code>, pa <code>b</code> ostaje <code>${bVal}</code>.` },
+        { match: [`${a1} ${bVal}`], why: `<code>b</code> jest <code>${bVal}</code>, ali u 3. retku je <code>a</code> promijenjen u <code>${a2}</code>.` }
+      ],
+      hints: [
+        "Zamisli ceduljice na kutijama <code>a</code> i <code>b</code> — mijenjanje <code>a</code> nikad ne mijenja stari <code>b</code>.",
+        `Nakon 2. retka: <code>a=${a1}, b=${bVal}</code>. U 3. retku <code>a</code> postane <code>${a2}</code>, a <code>b</code> ostaje <code>${bVal}</code>.`,
+        `Ispis je <code>${a2} ${bVal}</code>.`
+      ]
+    };
+  },
+  smallDivMod(rng) {
+    const b = rng.int(5, 9);
+    const a = rng.int(2, b - 1);
+    return {
+      type: "mcq",
+      prompt: `Koliko iznose <code>${a} / ${b}</code> i <code>${a} % ${b}</code>?`,
+      options: [
+        { text: `<code>0</code> i <code>${a}</code>`, ok: true, why: `Točno! ${a} jaja u kutiju za ${b}: <code>0</code> punih kutija i sva <code>${a}</code> jaja ostanu. Provjera: <code>${b}*0 + ${a} = ${a}</code>.` },
+        { text: `<code>0</code> i <code>0</code>`, ok: false, why: `Provjera: <code>${b}*0 + 0 = 0 ≠ ${a}</code>! Gdje su nestala ${a} jaja?` },
+        { text: `<code>${Math.floor(b / a)}</code> i <code>${b % a}</code>`, ok: false, why: `Okrenuo si redoslijed i izračunao <code>${b} / ${a}</code> i <code>${b} % ${a}</code>!` },
+        { text: `<code>${(a / b).toFixed(2)}</code> i <code>${a}</code>`, ok: false, why: `Oba broja su <code>int</code>, pa <code>/</code> ne može dati decimalni broj.` }
+      ],
+      hints: [
+        `Zamisli ${a} jaja i kutiju u koju stane ${b} jaja.`,
+        "Kad je djeljenik manji od djelitelja, nijedna kutija nije puna, a sve ostaje u ostatku!",
+        `<code>${a} / ${b} = 0</code> i <code>${a} % ${b} = ${a}</code>.`
+      ]
+    };
+  },
+  digitPeelStep(rng) {
+    const n = rng.int(1234, 9876);
+    const z = n % 10;
+    const rest = Math.floor(n / 10);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Dva broja odvojena razmakom)",
+      code: `int broj = ${n};\nint z = broj % 10;\nbroj = broj / 10;\ncout << z << " " << broj;`,
+      accepted: [`${z} ${rest}`],
+      wrongFeedback: [
+        { match: [`${rest} ${z}`], why: `Zamijenio si redoslijed: <code>% 10</code> daje ZADNJU znamenku (<code>${z}</code>), a <code>/ 10</code> je briše (<code>${rest}</code>).` },
+        { match: [`${z} ${n}`], why: `Redak <code>broj = broj / 10;</code> prebriše kutiju <code>broj</code> novom vrijednošću <code>${rest}</code>.` }
+      ],
+      hints: [
+        "<code>% 10</code> vadi zadnju znamenku, a <code>/ 10</code> briše zadnju znamenku.",
+        `Za <code>${n}</code>: zadnja znamenka je <code>${z}</code>, a bez nje ostaje <code>${rest}</code>.`,
+        `Ispis: <code>${z} ${rest}</code>.`
+      ]
+    };
+  },
+  kineticFill(rng) {
+    const m = rng.pick([2, 4, 6]);
+    const v = rng.pick([3, 4, 5]);
+    const ek = 0.5 * m * v * v;
+    return {
+      type: "fill",
+      prompt: `Nadopuni zagradu da <code>Ek</code> ispravno izračuna kinetičku energiju (<code>${ek}</code>, a ne <code>0</code>!):`,
+      code: `int m = ${m}, v = ${v};\ndouble Ek = (_____) * m * v * v;`,
+      accepted: ["1.0/2", "1/2.0", "1.0/2.0", "0.5"],
+      placeholder: "npr. 0.5 ili 1.0 / 2",
+      wrongFeedback: [
+        { match: ["1/2"], why: "<code>1 / 2</code> su dva <code>int</code>-a pa daju <code>0</code>! Barem jedan broj mora imati decimalnu točku (ili <code>0.5</code>)." }
+      ],
+      hints: [
+        "Zašto <code>(1 / 2)</code> daje <code>0</code>?",
+        "Barem jedan broj u dijeljenju mora biti <code>double</code> (ili upiši <code>0.5</code>).",
+        "Upiši <code>0.5</code> ili <code>1.0 / 2</code>."
+      ]
+    };
+  },
+  divisibleMcq(rng) {
+    const d = rng.pick([3, 4, 5, 6, 7]);
+    return {
+      type: "mcq",
+      prompt: `Koji izraz provjerava je li cijeli broj <code>n</code> <strong>djeljiv s ${d}</strong>?`,
+      options: [
+        { text: `<code>n % ${d} == 0</code>`, ok: true, why: `Točno! Broj je djeljiv s ${d} ako i samo ako je ostatak pri dijeljenju s ${d} jednak <code>0</code>.` },
+        { text: `<code>n / ${d} == 0</code>`, ok: false, why: `Količnik <code>n / ${d}</code> za <code>n = ${2 * d}</code> iznosi <code>2 ≠ 0</code> iako jest djeljiv!` },
+        { text: `<code>n % ${d} = 0</code>`, ok: false, why: `Jedan znak <code>=</code> je dodjela, a ne usporedba!` },
+        { text: `<code>n % ${d} != 0</code>`, ok: false, why: `Ovo provjerava da broj <strong>NIJE</strong> djeljiv s ${d}.` }
+      ],
+      hints: [
+        `Kad je broj djeljiv s ${d}, koliki mu je ostatak?`,
+        "Ostatak računamo s <code>%</code>, a jednakost pitamo s <code>==</code>.",
+        `Točan uvjet je <code>n % ${d} == 0</code>.`
+      ]
+    };
+  },
+
+  // --- 1b: Branching & Logic ---
+  rangeMcq(rng) {
+    const lo = rng.pick([1, 5, 10]);
+    const hi = lo + rng.pick([9, 15, 20]);
+    return {
+      type: "mcq",
+      prompt: `Kako u C++-u ispravno provjeriti je li <code>x</code> u intervalu od <code>${lo}</code> do <code>${hi}</code> (uključivo)?`,
+      options: [
+        { text: `<code>x >= ${lo} && x <= ${hi}</code>`, ok: true, why: `Točno! Oba uvjeta moraju vrijediti istovremeno, pa ih spajamo s <code>&&</code> (I).` },
+        { text: `<code>${lo} <= x <= ${hi}</code>`, ok: false, why: `Zamka! C++ prvo izračuna <code>${lo} <= x</code> (dobije <code>0</code> ili <code>1</code>), što je UVIJEK <code><= ${hi}</code>, čak i za <code>x = 999</code>!` },
+        { text: `<code>x >= ${lo} || x <= ${hi}</code>`, ok: false, why: `Uz <code>||</code> (ILI) dovoljan je jedan uvjet — za <code>x = 999</code> je <code>999 >= ${lo}</code> istina!` },
+        { text: `<code>x > ${lo} && x < ${hi}</code>`, ok: false, why: `Pazi na riječ <em>uključivo</em> — ovdje bi rubovi <code>${lo}</code> i <code>${hi}</code> bili isključeni.` }
+      ],
+      hints: [
+        "U C++-u moramo napisati dvije usporedbe i spojiti ih logičkim operatorom.",
+        "Trebaju vrijediti OBA uvjeta (<code>&&</code>), uključujući granice (<code>>=</code> i <code><=</code>).",
+        `Ispravno je <code>x >= ${lo} && x <= ${hi}</code>.`
+      ]
+    };
+  },
+  twoIfsTrace(rng) {
+    const b = rng.int(80, 95);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Pazi: jesu li <code>if</code>-ovi odvojeni ili <code>else if</code>?)",
+      code: `int b = ${b};\nif (b >= 50) cout << "A";\nif (b >= 75) cout << "B";\nelse cout << "C";`,
+      accepted: ["AB"],
+      wrongFeedback: [
+        { match: ["A"], why: "Drugi <code>if</code> NEMA <code>else</code> ispred sebe — potpuno je samostalan, pa računalo provjerava OBA!" },
+        { match: ["B"], why: `I prvi <code>if (${b} >= 50)</code> je istinit, pa se prvo ispiše <code>A</code>.` }
+      ],
+      hints: [
+        "Pogledaj 3. redak: piše li <code>else if</code> ili samostalni <code>if</code>?",
+        `Za <code>b=${b}</code>: prvi <code>if</code> je istina (<code>A</code>), drugi <code>if</code> je također istina (<code>B</code>), a <code>else</code> se preskače.`,
+        "Ispis je <code>AB</code>."
+      ]
+    };
+  },
+  switchFallthrough(rng) {
+    const k = rng.pick([1, 2]);
+    const letters = rng.pick([["P", "Q", "R", "S"], ["X", "Y", "Z", "W"], ["1", "2", "3", "4"]]);
+    const ans = k === 1 ? letters[0] + letters[1] : letters[1] + letters[2];
+    const code = k === 1
+      ? `int k = 1;\nswitch (k) {\n    case 1: cout << "${letters[0]}";\n    case 2: cout << "${letters[1]}"; break;\n    case 3: cout << "${letters[2]}"; break;\n    default: cout << "${letters[3]}";\n}`
+      : `int k = 2;\nswitch (k) {\n    case 1: cout << "${letters[0]}"; break;\n    case 2: cout << "${letters[1]}";\n    case 3: cout << "${letters[2]}"; break;\n    default: cout << "${letters[3]}";\n}`;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj <code>switch</code>? (Pazi gdje fali <code>break;</code>!)",
+      code,
+      accepted: [ans],
+      wrongFeedback: [
+        { match: [ans[0]], why: `Na kraju <code>case ${k}:</code> NEMA <code>break;</code>! Zato izvršavanje propada (<em>fallthrough</em>) u <code>case ${k + 1}</code>.` }
+      ],
+      hints: [
+        `<code>switch</code> skače na <code>case ${k}</code> i izvršava sve redom do prvog <code>break;</code>.`,
+        `U <code>case ${k}</code> nema <code>break;</code> pa nastavlja u <code>case ${k + 1}</code>, gdje <code>break;</code> zaustavlja izvršavanje.`,
+        `Ispisuje <code>${ans}</code>.`
+      ]
+    };
+  },
+  wrongOrderElseIf(rng) {
+    const b = rng.int(90, 99);
+    return {
+      type: "mcq",
+      prompt: `Zašto je ovaj kod za ocjene <strong>pogrešan</strong> kad je <code>bodovi = ${b}</code>?`,
+      code: `if (bodovi >= 50) cout << "Dovoljan";\nelse if (bodovi >= 90) cout << "Izvrstan";`,
+      options: [
+        { text: "Jer je prvi uvjet (<code>>= 50</code>) već istinit, pa se <code>else if</code> nikad ne provjeri.", ok: true, why: `Točno! Za <code>${b}</code> vrijedi <code>${b} >= 50</code>, pa odmah ispiše <code>Dovoljan</code> i preskoči <code>else if</code>.` },
+        { text: "Jer nedostaje završni <code>else</code>.", ok: false, why: "Završni <code>else</code> nije obavezan; greška je u redoslijedu uvjeta!" },
+        { text: "Jer nedostaju vitičaste zagrade.", ok: false, why: "Za jednu naredbu zagrade nisu tehnički obavezne — problem je u logici redoslijeda." },
+        { text: "Kod je točan i ispisuje <code>Izvrstan</code>.", ok: false, why: `<code>${b} >= 50</code> je istina na prvom retku, pa ispiše <code>Dovoljan</code>!` }
+      ],
+      hints: [
+        "Kojim redoslijedom računalo provjerava <code>if - else if</code>?",
+        `Je li <code>${b} >= 50</code> istina? Čim jedna grana prođe, sve ostale se preskaču!`,
+        "Prvi uvjet uhvati sve brojeve >= 50, pa uvijek kreni od najvećeg (<code>>= 90</code>)."
+      ]
+    };
+  },
+  eqFill(rng) {
+    const target = rng.int(3, 9);
+    return {
+      type: "fill",
+      prompt: `Nadopuni uvjet koji provjerava je li varijabla <code>x</code> jednaka <code>${target}</code>:`,
+      code: `if (_____) {\n    cout << "Pogodak!";\n}`,
+      accepted: [`x==${target}`, `${target}==x`],
+      placeholder: `npr. x == ${target}`,
+      wrongFeedback: [
+        { match: [`x=${target}`], why: `Jedan znak <code>=</code> SPREMA <code>${target}</code> u <code>x</code> umjesto da uspoređuje!` }
+      ],
+      hints: [
+        "Razlikuj dodjelu (<code>=</code>) od usporedbe (<code>==</code>).",
+        "Pitanje 'je li jednako' uvijek ima dva znaka jednakosti.",
+        `Točan uvjet: <code>x == ${target}</code>.`
+      ]
+    };
+  },
+  switchTypeMcq() {
+    return {
+      type: "mcq",
+      prompt: "Koji tip podatka <strong>NE MOŽE</strong> stajati u zagradi <code>switch (varijabla)</code>?",
+      options: [
+        { text: "<code>double</code>", ok: true, why: "Točno! <code>switch</code> radi samo s cjelobrojnim tipovima (<code>int</code>, <code>char</code>, <code>bool</code>). Za <code>double</code> koristi <code>if / else if</code>." },
+        { text: "<code>int</code>", ok: false, why: "<code>int</code> je najčešći tip u <code>switch</code> naredbi." },
+        { text: "<code>char</code>", ok: false, why: "<code>char</code> radi odlično (npr. <code>case '+':</code>) jer je interno cijeli broj." },
+        { text: "<code>bool</code>", ok: false, why: "<code>bool</code> je cjelobrojni tip (0/1) i dopušten je u <code>switch</code>-u." }
+      ],
+      hints: [
+        "<code>switch</code> traži točne cjelobrojne oznake (<code>case 1:</code>, <code>case 'a':</code>).",
+        "Može li decimalni tip (<code>double</code>) u <code>switch</code>?",
+        "Ne — <code>double</code> (kao ni <code>string</code>) ne može u <code>switch</code>."
+      ]
+    };
+  },
+
+  // --- 2a: while & do-while ---
+  whileStepTrace(rng) {
+    const step = rng.pick([2, 3]);
+    const start = rng.int(1, 2);
+    const limit = step === 2 ? rng.pick([10, 15, 20]) : rng.pick([12, 20, 30]);
+    let seq = [], k = start;
+    while (k <= limit) { seq.push(k); k *= step; }
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Brojevi odvojeni razmakom)",
+      code: `int k = ${start};\nwhile (k <= ${limit}) {\n    cout << k << " ";\n    k = k * ${step};\n}`,
+      accepted: [seq.join(" ")],
+      wrongFeedback: [
+        { match: [seq.concat([k]).join(" ")], why: `Kad <code>k</code> postane <code>${k}</code>, uvjet <code>${k} <= ${limit}</code> je laž — zato se <code>${k}</code> NE ispiše!` }
+      ],
+      hints: [
+        `<code>k</code> kreće od <code>${start}</code> i u svakom prolazu se množi s <code>${step}</code>.`,
+        `Redom: ${seq.join(" → ")} → <code>${k}</code> (staje jer je <code>${k} > ${limit}</code>).`,
+        `Ispis je <code>${seq.join(" ")}</code>.`
+      ]
+    };
+  },
+  whileVsDoWhileMcq(rng) {
+    const x = rng.int(8, 15);
+    const lim = rng.int(2, 5);
+    return {
+      type: "mcq",
+      prompt: `Ako je <code>x = ${x}</code> i uvjet <code>x < ${lim}</code>, koliko puta se izvrši tijelo <code>while</code>, a koliko tijelo <code>do-while</code> petlje?`,
+      options: [
+        { text: "<code>while</code>: 0 puta, <code>do-while</code>: 1 put", ok: true, why: `Točno! <code>while</code> pita na ulazu (<code>${x} < ${lim}</code> je odmah laž → 0), a <code>do-while</code> na izlazu (uvijek barem 1 prolaz).` },
+        { text: "<code>while</code>: 0 puta, <code>do-while</code>: 0 puta", ok: false, why: "<code>do-while</code> prvo izvrši blok, a tek onda provjeri uvjet!" },
+        { text: "<code>while</code>: 1 put, <code>do-while</code>: 1 put", ok: false, why: `<code>while (${x} < ${lim})</code> uopće ne ulazi u blok.` },
+        { text: "Beskonačno puta", ok: false, why: "Uvjet je lažan pa obje petlje odmah završavaju." }
+      ],
+      hints: [
+        "Gdje stoji uvjet kod <code>while</code>, a gdje kod <code>do-while</code>?",
+        "<code>do-while</code> uvijek radi barem jednom prije provjere uvjeta.",
+        "<code>while</code>: 0 puta, <code>do-while</code>: 1 put."
+      ]
+    };
+  },
+  digitSumTrace(rng) {
+    const d1 = rng.int(1, 7), d2 = rng.int(0, 8), d3 = rng.int(1, 9);
+    const n = d1 * 100 + d2 * 10 + d3;
+    const sum = d1 + d2 + d3;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Jedan broj)",
+      code: `int n = ${n};\nint s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;`,
+      accepted: [String(sum)],
+      wrongFeedback: [
+        { match: ["3"], why: "<code>s += n % 10</code> zbraja ZNAMENKE, a ne broji koliko ih ima!" }
+      ],
+      hints: [
+        "<code>n % 10</code> vadi zadnju znamenku i dodaje je u <code>s</code>, a <code>n /= 10</code> je briše.",
+        `Znamenke broja <code>${n}</code> su <code>${d3}</code>, <code>${d2}</code> i <code>${d1}</code>.`,
+        `Zbroj: <code>${d3} + ${d2} + ${d1} = ${sum}</code>.`
+      ]
+    };
+  },
+  doWhileValidFill(rng) {
+    const hi = rng.pick([50, 70, 100]);
+    return {
+      type: "fill",
+      prompt: `Nadopuni uvjet u <code>do-while</code> petlji koja ponavlja unos dok korisnik ne upiše broj iz <code>[1, ${hi}]</code>:`,
+      code: `int n = 0;\ndo {\n    cin >> n;\n} while (_____);`,
+      accepted: [`n<1||n>${hi}`, `n<=0||n>${hi}`, `!(n>=1&&n<=${hi})`],
+      placeholder: `uvjet kad je n izvan [1, ${hi}]`,
+      wrongFeedback: [
+        { match: [`n>=1&&n<=${hi}`], why: "Pazi! U <code>while (...)</code> ide uvjet za PONAVLJANJE (kad je unos NEISPRAVAN), ne kad je ispravan!" },
+        { match: [`n<1&&n>${hi}`], why: `Nijedan broj ne može istovremeno biti <code>< 1</code> I <code>> ${hi}</code> — koristi <code>||</code> (ILI)!` }
+      ],
+      hints: [
+        "Petlja ponavlja unos kad je broj <strong>neispravan</strong>.",
+        `Neispravan je ako je <code>n < 1</code> ILI (<code>||</code>) <code>n > ${hi}</code>.`,
+        `Točno: <code>n < 1 || n > ${hi}</code>.`
+      ]
+    };
+  },
+  sumaInsideLoopMcq() {
+    return {
+      type: "mcq",
+      prompt: "Što je <strong>pogrešno</strong> u ovom kodu koji treba zbrojiti brojeve 1..4?",
+      code: `int i = 1;\nwhile (i <= 4) {\n    int suma = 0;\n    suma += i;\n    i++;\n}`,
+      options: [
+        { text: "<code>int suma = 0;</code> je UNUTAR petlje, pa se u svakom prolazu briše (i ne postoji izvan petlje!).", ok: true, why: "Točno! Akumulator <code>int suma = 0;</code> mora biti iznad petlje." },
+        { text: "Fali <code>i++</code> pa je petlja beskonačna.", ok: false, why: "<code>i++</code> postoji i uredno povećava <code>i</code>." },
+        { text: "Uvjet mora biti <code>i < 4</code>.", ok: false, why: "Za 1..4 uključivo uvjet <code>i <= 4</code> je točan." },
+        { text: "Kod je potpuno ispravan.", ok: false, why: "Svaki prolaz resetira <code>suma</code> na 0, a izvan <code>{ }</code> varijabla <code>suma</code> nestaje!" }
+      ],
+      hints: [
+        "Pogledaj gdje je napisano <code>int suma = 0;</code>.",
+        "Što se dogodi s <code>suma</code> na početku 2. prolaza petlje?",
+        "Postavi se natrag na 0 — mora stajati iznad <code>while</code>!"
+      ]
+    };
+  },
+  infiniteLoopMcq(rng) {
+    const n = rng.int(23, 89);
+    const z = n % 10;
+    return {
+      type: "mcq",
+      prompt: `U petlji <code>while (n > 0) { cout << n % 10; }</code> zaboravili smo <code>n = n / 10;</code>. Što se događa za <code>n = ${n}</code>?`,
+      options: [
+        { text: `Beskonačna petlja — zauvijek ispisuje <code>${z}${z}${z}...</code>`, ok: true, why: `Točno! <code>%</code> ne mijenja <code>n</code>, pa je <code>${n} > 0</code> zauvijek istina. (Prekida se sa <code>Shift+F5</code>.)` },
+        { text: `Ispiše <code>${z}</code> i stane.`, ok: false, why: `<code>n</code> ostaje <code>${n}</code> pa petlja ide ponovno!` },
+        { text: "Greška prevoditelja.", ok: false, why: "Sintaksa je ispravna — beskonačna petlja je logička greška pri izvođenju." },
+        { text: `Ispiše znamenke broja ${n} unatrag i stane.`, ok: false, why: "Bez <code>n = n / 10;</code> broj se nikad ne smanjuje." }
+      ],
+      hints: [
+        "Mijenja li izraz <code>n % 10</code> vrijednost varijable <code>n</code>?",
+        `Ako <code>n</code> ostaje <code>${n}</code>, kad će uvjet <code>n > 0</code> postati laž?`,
+        `Nikad! Beskonačno ispisuje <code>${z}</code>.`
+      ]
+    };
+  },
+
+  // --- 2b: for, break, nested ---
+  continueTrace(rng) {
+    const skip = rng.int(2, 4);
+    const seq = [1, 2, 3, 4, 5].filter(x => x !== skip);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ova petlja? (Pazi na <code>continue;</code>!)",
+      code: `for (int i = 1; i <= 5; i++) {\n    if (i == ${skip}) continue;\n    cout << i << " ";\n}`,
+      accepted: [seq.join(" ")],
+      wrongFeedback: [
+        { match: [[1, 2, 3, 4, 5].filter(x => x < skip).join(" ")], why: "To bi bilo kad bi pisalo <code>break;</code>! <code>continue;</code> preskače SAMO ovaj jedan korak." }
+      ],
+      hints: [
+        "<code>continue</code> preskače ostatak tekućeg prolaza i odmah ide na sljedeći <code>i</code>.",
+        `Preskočit će se samo ispis kad je <code>i == ${skip}</code>.`,
+        `Ispis: <code>${seq.join(" ")}</code>.`
+      ]
+    };
+  },
+  nestedCountMcq(rng) {
+    const R = rng.int(3, 5);
+    const S = rng.int(3, 6);
+    const tot = R * S;
+    return {
+      type: "mcq",
+      prompt: "Koliko će se <strong>ukupno</strong> zvjezdica ispisati u ovom kodu?",
+      code: `for (int i = 0; i < ${R}; i++) {\n    for (int j = 0; j < ${S}; j++) {\n        cout << "*";\n    }\n}`,
+      options: [
+        { text: `<code>${tot}</code> (${R} × ${S})`, ok: true, why: `Točno! Za svaki od ${R} koraka vanjske petlje, unutarnja napravi ${S} koraka: <code>${R} × ${S} = ${tot}</code>.` },
+        { text: `<code>${R + S}</code> (${R} + ${S})`, ok: false, why: "Ugniježđene petlje se MNOŽE, ne zbrajaju!" },
+        { text: `<code>${(R - 1) * S}</code>`, ok: false, why: `<code>i = 0 .. ${R - 1}</code> ima točno <code>${R}</code> koraka, ne ${R - 1}!` },
+        { text: `<code>${(R + 1) * (S + 1)}</code>`, ok: false, why: `Uvjet je strogo manje (<code><</code>), pa nema dodatnog koraka.` }
+      ],
+      hints: [
+        "Za svaki JEDAN korak od <code>i</code>, unutarnja petlja <code>j</code> odradi cijeli svoj krug.",
+        `<code>i</code> ide ${R} puta, <code>j</code> ide ${S} puta.`,
+        `Ukupno: <code>${R} × ${S} = ${tot}</code>.`
+      ]
+    };
+  },
+  triangleTrace(rng) {
+    const N = rng.pick([3, 4]);
+    let out = [];
+    for (let i = 1; i <= N; i++) {
+      let row = "";
+      for (let j = 1; j <= i; j++) row += j;
+      out.push(row + "-");
+    }
+    const ans = out.join("");
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Upiši bez razmaka)",
+      code: `for (int i = 1; i <= ${N}; i++) {\n    for (int j = 1; j <= i; j++) cout << j;\n    cout << "-";\n}`,
+      accepted: [ans],
+      hints: [
+        `Za svaki redak <code>i</code> od 1 do ${N}, unutarnja petlja ispisuje <code>1..i</code> pa crticu.`,
+        `Redak 1: <code>1-</code>, redak 2: <code>12-</code>...`,
+        `Spojeno bez novog retka: <code>${ans}</code>.`
+      ]
+    };
+  },
+  semicolonForMcq(rng) {
+    const val = rng.pick([5, 10, 7]);
+    const n = rng.int(4, 6);
+    return {
+      type: "mcq",
+      prompt: "Što ispisuje ovaj kod? (Pazi na točku-zarez!)",
+      code: `int s = 0;\nfor (int i = 1; i <= ${n}; i++);\n{\n    s += ${val};\n}\ncout << s;`,
+      options: [
+        { text: `<code>${val}</code>`, ok: true, why: `Točno! Zbog <code>;</code> iza <code>for (...)</code> petlja vrti praznu naredbu ${n} puta, a blok <code>{ s += ${val}; }</code> izvrši se SAMO JEDNOM!` },
+        { text: `<code>${val * n}</code>`, ok: false, why: "Pogledaj kraj 2. retka — točka-zarez <code>;</code> prekida petlju prije bloka!" },
+        { text: "<code>0</code>", ok: false, why: `Blok ispod se ipak izvrši jednom, pa <code>s</code> postane <code>${val}</code>.` },
+        { text: "Greška prevoditelja", ok: false, why: "Sintaktički je dopušteno (prazna naredba) — zato je ova zamka tako podmukla!" }
+      ],
+      hints: [
+        "Pogledaj zadnji znak u 2. retku!",
+        "<code>;</code> iza <code>for (...)</code> znači prazno tijelo petlje.",
+        `Blok <code>{ s += ${val}; }</code> izvrši se samo jednom → <code>${val}</code>.`
+      ]
+    };
+  },
+  innerBreakMcq(rng) {
+    const R = rng.int(3, 4);
+    const stopAt = rng.int(2, 3);
+    const perRow = stopAt - 1;
+    return {
+      type: "mcq",
+      prompt: "Koliko će se zvjezdica ukupno ispisati? (Iz koje petlje izlazi <code>break;</code>?)",
+      code: `for (int i = 1; i <= ${R}; i++) {\n    for (int j = 1; j <= 5; j++) {\n        if (j == ${stopAt}) break;\n        cout << "*";\n    }\n}`,
+      options: [
+        { text: `<code>${R * perRow}</code> (<code>break</code> prekida samo unutarnju petlju <code>j</code>)`, ok: true, why: `Točno! Za svaki od ${R} koraka vanjske petlje ispiše se ${perRow} zvjezdica → <code>${R} × ${perRow} = ${R * perRow}</code>.` },
+        { text: `<code>${perRow}</code> (<code>break</code> izlazi iz obje petlje)`, ok: false, why: "<code>break</code> izlazi SAMO iz najbliže (unutarnje) petlje!" },
+        { text: `<code>${R * 4}</code> (preskače samo <code>j == ${stopAt}</code>)`, ok: false, why: "To bi napravio <code>continue;</code>, a ne <code>break;</code>." },
+        { text: `<code>${R * 5}</code>`, ok: false, why: `<code>break</code> ipak zaustavlja unutarnju petlju na <code>j == ${stopAt}</code>.` }
+      ],
+      hints: [
+        "<code>break</code> uvijek prekida samo petlju u kojoj je izravno napisan.",
+        `U svakom prolazu vanjske petlje (ukupno ${R}), unutarnja ispiše ${perRow} zvjezdica pa stane.`,
+        `Ukupno: <code>${R} × ${perRow} = ${R * perRow}</code>.`
+      ]
+    };
+  },
+  factorialInitFill() {
+    return {
+      type: "fill",
+      prompt: "Nadopuni početnu vrijednost varijable <code>umnozak</code> za računanje <code>N! = 1 * 2 * ... * N</code>:",
+      code: `int umnozak = _____;\nfor (int i = 1; i <= N; i++) umnozak *= i;`,
+      accepted: ["1"],
+      placeholder: "0 ili 1?",
+      wrongFeedback: [
+        { match: ["0"], why: "Ako kreneš od <code>0</code>, tada je <code>0 * 1 * 2 * ... = 0</code>! Za množenje početna vrijednost je <code>1</code>." }
+      ],
+      hints: [
+        "Što dobiješ ako u 1. koraku množiš <code>0 * 1</code>?",
+        "Neutralni element za zbrajanje je <code>0</code>, a za množenje?",
+        "Početna vrijednost mora biti <code>1</code>."
+      ]
+    };
+  },
+
+  // --- 3a: 1D Arrays ---
+  arrayIdxMcq(rng) {
+    const n = rng.pick([4, 5, 6, 8]);
+    const list = Array.from({ length: n }, (_, i) => i).join(", ");
+    const oneBased = Array.from({ length: n }, (_, i) => i + 1).join(", ");
+    return {
+      type: "mcq",
+      prompt: `Deklarirano je polje <code>int a[${n}];</code>. Koji su <strong>svi ispravni</strong> indeksi?`,
+      options: [
+        { text: `<code>${list}</code>`, ok: true, why: `Točno! Indeksi uvijek idu od <code>0</code> do <code>n - 1</code> (<code>${n - 1}</code>).` },
+        { text: `<code>${oneBased}</code>`, ok: false, why: `U C++-u indeksi kreću od 0 — <code>a[${n}]</code> je već izvan polja!` },
+        { text: `<code>${list}, ${n}</code>`, ok: false, why: `To bi bilo ${n + 1} elemenata, a polje ima samo ${n}!` },
+        { text: `<code>${Array.from({ length: n - 1 }, (_, i) => i).join(", ")}</code>`, ok: false, why: `Fali zadnji element <code>a[${n - 1}]</code>!` }
+      ],
+      hints: [
+        "Prvi ormarić u C++-u je uvijek <code>[0]</code>.",
+        `Nabroji točno ${n} brojeva počevši od <code>0</code>.`,
+        `Ispravni indeksi: <code>${list}</code>.`
+      ]
+    };
+  },
+  arrayArithTrace(rng) {
+    const a = Array.from({ length: 5 }, () => rng.int(2, 9));
+    const ans = a[0] + a[4];
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Jedan broj)",
+      code: `int p[5] = {${a.join(", ")}};\np[2] = p[0] + p[4];\ncout << p[2];`,
+      accepted: [String(ans)],
+      wrongFeedback: [
+        { match: [String(a[2])], why: `U 2. retku smo prebrisali <code>p[2]</code> zbrojem <code>p[0] + p[4]</code>!` }
+      ],
+      hints: [
+        "Prvi element je <code>p[0]</code>, zadnji je <code>p[4]</code>.",
+        `<code>p[0] = ${a[0]}</code>, <code>p[4] = ${a[4]}</code>.`,
+        `<code>p[2] = ${a[0]} + ${a[4]} = ${ans}</code>.`
+      ]
+    };
+  },
+  negMaxIdxTrace(rng) {
+    const vals = rng.sample([-15, -12, -9, -7, -5, -3, -2], 4);
+    let best = 0;
+    for (let i = 1; i < 4; i++) if (vals[i] > vals[best]) best = i;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Pazi: ispisuje se <code>idx</code>, ne vrijednost!)",
+      code: `int a[4] = {${vals.join(", ")}};\nint idx = 0;\nfor (int i = 1; i < 4; i++) {\n    if (a[i] > a[idx]) idx = i;\n}\ncout << idx;`,
+      accepted: [String(best)],
+      wrongFeedback: [
+        { match: [String(vals[best])], why: `<code>${vals[best]}</code> je najveća VRIJEDNOST, ali kod ispisuje njezin INDEKS <code>idx</code> (brojanje od 0)!` }
+      ],
+      hints: [
+        "Varijabla <code>idx</code> pamti poziciju (indeks) najvećeg broja.",
+        `Najveći među <code>{${vals.join(", ")}}</code> je <code>${vals[best]}</code> (pazi na negativne brojeve!).`,
+        `<code>${vals[best]}</code> se nalazi na indeksu <code>${best}</code>.`
+      ]
+    };
+  },
+  evenCountTrace(rng) {
+    const a = Array.from({ length: 5 }, () => rng.int(1, 14));
+    const c = a.filter(x => x % 2 === 0).length;
+    const sumEven = a.filter(x => x % 2 === 0).reduce((p, x) => p + x, 0);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Jedan broj)",
+      code: `int a[5] = {${a.join(", ")}};\nint c = 0;\nfor (int i = 0; i < 5; i++) {\n    if (a[i] % 2 == 0) c++;\n}\ncout << c;`,
+      accepted: [String(c)],
+      wrongFeedback: [
+        { match: [String(sumEven)], why: "<code>c++</code> BROJI koliko ima parnih brojeva, a ne zbraja ih!" }
+      ],
+      hints: [
+        "<code>a[i] % 2 == 0</code> provjerava je li element paran, a <code>c++</code> broji.",
+        `Provjeri svaki broj u <code>{${a.join(", ")}}</code>: koji su parni?`,
+        `Parnih brojeva ima točno <code>${c}</code>.`
+      ]
+    };
+  },
+  reverseLoopFill() {
+    return {
+      type: "fill",
+      prompt: "Nadopuni <strong>uvjet</strong> u petlji za ispis polja <code>a</code> duljine <code>n</code> unatrag:",
+      code: `for (int i = n - 1; _____; i--) {\n    cout << a[i] << " ";\n}`,
+      accepted: ["i>=0", "i>-1"],
+      placeholder: "npr. i >= 0",
+      wrongFeedback: [
+        { match: ["i>0"], why: "Uz <code>i > 0</code> petlja staje prije 0 i nikad ne ispiše <code>a[0]</code>!" }
+      ],
+      hints: [
+        "Koji je indeks prvog elementa kojeg moramo uključiti?",
+        "<code>i</code> ide unatrag sve do <code>0</code> uključivo.",
+        "Točan uvjet: <code>i >= 0</code>."
+      ]
+    };
+  },
+  maxZeroTrapMcq() {
+    return {
+      type: "mcq",
+      prompt: "Zašto je loše započeti traženje maksimuma s <code>int max_val = 0;</code> umjesto <code>a[0]</code>?",
+      options: [
+        { text: "Jer za polje samih negativnih brojeva (npr. <code>{-5, -12, -3}</code>) krivo vrati <code>0</code>.", ok: true, why: "Točno! Nijedan negativni broj nije > 0, pa bi <code>max_val</code> ostao <code>0</code> iako nula nije u polju." },
+        { text: "Jer <code>0</code> nije cijeli broj.", ok: false, why: "<code>0</code> jest cijeli broj — greška je logička." },
+        { text: "Jer prevoditelj odbija <code>int max_val = 0;</code>.", ok: false, why: "Prevoditelj to prihvaća bez greške." },
+        { text: "Nema razlike, uvijek daje isti rezultat.", ok: false, why: "Za <code>{-5, -12, -3}</code> daje <code>0</code> umjesto <code>-3</code>!" }
+      ],
+      hints: [
+        "Zamisli da su sve temperature ispod nule.",
+        "Ako kreneš s <code>0</code>, hoće li ikad <code>a[i] > 0</code> biti istina?",
+        "Ne — zato uvijek krećemo od prvog elementa <code>a[0]</code>."
+      ]
+    };
+  },
+
+  // --- 3b: Matrices, string, struct ---
+  matrixElemTrace(rng) {
+    const M = [
+      [rng.int(1, 9) * 10, rng.int(1, 9) * 10, rng.int(1, 9) * 10],
+      [rng.int(1, 9) * 10, rng.int(1, 9) * 10, rng.int(1, 9) * 10]
+    ];
+    const ans = M[1][0] + M[0][2];
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Jedan broj)",
+      code: `int M[2][3] = {\n    {${M[0].join(", ")}},\n    {${M[1].join(", ")}}\n};\ncout << M[1][0] + M[0][2];`,
+      accepted: [String(ans)],
+      hints: [
+        "Prvi indeks je REDAK, drugi je STUPAC (oba kreću od 0).",
+        `<code>M[1][0] = ${M[1][0]}</code> (redak 1, stupac 0), <code>M[0][2] = ${M[0][2]}</code> (redak 0, stupac 2).`,
+        `<code>${M[1][0]} + ${M[0][2]} = ${ans}</code>.`
+      ]
+    };
+  },
+  matrixDiagTrace(rng) {
+    const M = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => rng.int(1, 8)));
+    const isSec = rng.pick([true, false]);
+    const sum = isSec ? (M[0][2] + M[1][1] + M[2][0]) : (M[0][0] + M[1][1] + M[2][2]);
+    const other = !isSec ? (M[0][2] + M[1][1] + M[2][0]) : (M[0][0] + M[1][1] + M[2][2]);
+    const expr = isSec ? "M[i][2 - i]" : "M[i][i]";
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod za kvadratnu matricu <code>3 × 3</code>? (Jedan broj)",
+      code: `int M[3][3] = {\n    {${M[0].join(", ")}},\n    {${M[1].join(", ")}},\n    {${M[2].join(", ")}}\n};\nint s = 0;\nfor (int i = 0; i < 3; i++) s += ${expr};\ncout << s;`,
+      accepted: [String(sum)],
+      wrongFeedback: sum !== other ? [
+        { match: [String(other)], why: `Zbrojio si pogrešnu dijagonalu! <code>M[i][i]</code> je glavna, a <code>M[i][2 - i]</code> je sporedna dijagonala.` }
+      ] : [],
+      hints: [
+        `Uvrsti <code>i = 0, 1, 2</code> u <code>${expr}</code>.`,
+        isSec ? `Sporedna dijagonala: <code>${M[0][2]} + ${M[1][1]} + ${M[2][0]}</code>.` : `Glavna dijagonala: <code>${M[0][0]} + ${M[1][1]} + ${M[2][2]}</code>.`,
+        `Zbroj je <code>${sum}</code>.`
+      ]
+    };
+  },
+  stringFirstLastTrace(rng) {
+    const word = rng.pick(["Rijeka", "Zagreb", "Split", "Osijek", "Zadar", "Pula"]);
+    const ans = word[0] + word[word.length - 1];
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod?",
+      code: `string s = "${word}";\ncout << s[0] << s[s.length() - 1];`,
+      accepted: [ans],
+      hints: [
+        "<code>s[0]</code> je prvo slovo, <code>s[s.length() - 1]</code> je zadnje slovo.",
+        `U riječi <code>"${word}"</code> prvo slovo je <code>${word[0]}</code>, zadnje je <code>${word[word.length - 1]}</code>.`,
+        `Ispisuju se spojeno bez razmaka: <code>${ans}</code>.`
+      ]
+    };
+  },
+  structPriceTrace(rng) {
+    const p0 = rng.int(2, 6);
+    const p1 = rng.int(3, 8);
+    const mult = rng.pick([2, 3]);
+    const ans = p0 * mult;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Naziv i broj odvojeni razmakom)",
+      code: `struct Artikl { string naziv; int cijena; };\nArtikl a[2] = { {"Kava", ${p0}}, {"Sok", ${p1}} };\na[1].cijena = a[0].cijena * ${mult};\ncout << a[1].naziv << " " << a[1].cijena;`,
+      accepted: [`Sok ${ans}`],
+      wrongFeedback: [
+        { match: [`Sok ${p1}`], why: `U 3. retku je <code>a[1].cijena</code> promijenjena u <code>${p0} * ${mult} = ${ans}</code>!` }
+      ],
+      hints: [
+        `<code>a[0]</code> je Kava (${p0}), <code>a[1]</code> je Sok (${p1}).`,
+        `Treći redak postavi <code>a[1].cijena = ${p0} * ${mult} = ${ans}</code>.`,
+        `Ispis: <code>Sok ${ans}</code>.`
+      ]
+    };
+  },
+  getlineIgnoreMcq() {
+    return {
+      type: "mcq",
+      prompt: "Želimo učitati broj <code>n</code> pa cijelo ime s razmakom (<code>getline(cin, ime)</code>). Što nedostaje između njih?",
+      code: `int n;\nstring ime;\ncin >> n;\n// <-- STO NEDOSTAJE?\ngetline(cin, ime);`,
+      options: [
+        { text: "<code>cin.ignore();</code>", ok: true, why: "Točno! <code>cin >> n;</code> ostavi nevidljivi Enter (<code>'\\n'</code>) u ulazu, pa bi <code>getline</code> bez <code>cin.ignore();</code> pročitao prazan redak!" },
+        { text: "<code>cout << endl;</code>", ok: false, why: "<code>cout</code> piše na ekran i ne čisti ulaz." },
+        { text: "<code>cin >> ime;</code>", ok: false, why: "To bi pojelo prvu riječ prije <code>getline</code>-a." },
+        { text: "Ništa ne nedostaje.", ok: false, why: "Bez <code>cin.ignore();</code> varijabla <code>ime</code> ostat će prazna <code>\"\"</code>!" }
+      ],
+      hints: [
+        "Što ostane u ulazu nakon što korisnik upiše broj i pritisne Enter?",
+        "Zaostali znak novog retka moramo odbaciti prije <code>getline</code>.",
+        "Treba napisati <code>cin.ignore();</code>."
+      ]
+    };
+  },
+  structAccessFill() {
+    return {
+      type: "fill",
+      prompt: "Imamo <code>struct Student { string ime; int bodovi; };</code> i polje <code>Student grupa[30];</code>. Upiši izraz za <strong>bodove prvog studenta</strong>:",
+      code: `cout << _____ << endl;`,
+      accepted: ["grupa[0].bodovi"],
+      placeholder: "npr. grupa[?].???",
+      wrongFeedback: [
+        { match: ["grupa[1].bodovi"], why: "Indeksi počinju od <code>0</code>! Prvi student je <code>grupa[0]</code>." },
+        { match: ["grupa.bodovi[0]"], why: "Prvo biramo element polja <code>grupa[0]</code>, pa tek onda točkom <code>.bodovi</code>!" }
+      ],
+      hints: [
+        "Prvo izaberi prvog studenta u polju (indeks 0).",
+        "Zatim točkom otvori njegovo polje <code>bodovi</code>.",
+        "Točno: <code>grupa[0].bodovi</code>."
+      ]
+    };
+  },
+
+  // --- 4a: Functions basics ---
+  funcCopyTrace(rng) {
+    const a = rng.int(2, 6);
+    const m = rng.pick([2, 3]);
+    const add = rng.int(1, 4);
+    const b = a * m + add;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj program? (Dva broja odvojena razmakom)",
+      code: `int f(int x) {\n    x = x * ${m};\n    return x + ${add};\n}\nint main() {\n    int a = ${a};\n    int b = f(a);\n    cout << a << " " << b;\n}`,
+      accepted: [`${a} ${b}`],
+      wrongFeedback: [
+        { match: [`${a * m} ${b}`], why: `Parametar <code>int x</code> NEMA <code>&</code> — <code>f()</code> dobije samo kopiju, pa <code>a</code> u <code>main()</code> ostaje <code>${a}</code>!` }
+      ],
+      hints: [
+        "Ima li parametar <code>int x</code> znak <code>&</code>? Nema — dakle samo kopija!",
+        `U <code>f()</code>: <code>x = ${a}*${m} = ${a * m}</code>, vraća <code>${a * m} + ${add} = ${b}</code>. <code>a</code> u <code>main()</code> ostaje <code>${a}</code>.`,
+        `Ispis: <code>${a} ${b}</code>.`
+      ]
+    };
+  },
+  ignoredReturnTrace(rng) {
+    const x = rng.int(5, 15);
+    const k = rng.int(3, 8);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj program? (Pazi: što se događa s povratnom vrijednošću?)",
+      code: `int dodaj(int x) {\n    x = x + ${k};\n    return x;\n}\nint main() {\n    int x = ${x};\n    dodaj(x);\n    cout << x;\n}`,
+      accepted: [String(x)],
+      wrongFeedback: [
+        { match: [String(x + k)], why: `Dvostruka zamka! (1) <code>int x</code> je kopija bez <code>&</code>. (2) Rezultat <code>dodaj(x)</code> nije spremljen (ne piše <code>x = dodaj(x);</code>)!` }
+      ],
+      hints: [
+        "Varijabla <code>x</code> u <code>dodaj</code> je u svojoj sobi, odvojena od <code>x</code> u <code>main()</code>.",
+        "Pogledaj redak <code>dodaj(x);</code> — sprema li se rezultat ikamo?",
+        `Ne! Pa <code>x</code> u <code>main()</code> ostaje <code>${x}</code>.`
+      ]
+    };
+  },
+  earlyReturnLoopMcq(rng) {
+    const n = rng.int(4, 7);
+    const fullSum = (n * (n + 1)) / 2;
+    return {
+      type: "mcq",
+      prompt: `Što vraća ova neispravna funkcija za poziv <code>zbroj(${n})</code>?`,
+      code: `int zbroj(int n) {\n    int s = 0;\n    for (int i = 1; i <= n; i++) {\n        s += i;\n        return s;\n    }\n    return s;\n}`,
+      options: [
+        { text: "<code>1</code>", ok: true, why: "Točno! <code>return s;</code> je UNUTAR petlje, pa već na <code>i = 1</code> odmah prekida funkciju i vraća <code>1</code>!" },
+        { text: `<code>${fullSum}</code>`, ok: false, why: "To bi vratila kad bi <code>return s;</code> stajao ISPOD petlje!" },
+        { text: "<code>0</code>", ok: false, why: "Prije <code>return s;</code> izvrši se <code>s += 1</code>." },
+        { text: `<code>${n}</code>`, ok: false, why: "Petlja nikad ne dođe do drugog prolaza." }
+      ],
+      hints: [
+        "Čim računalo dođe do <code>return</code>, odmah izlazi iz cijele funkcije.",
+        "Gdje se nalazi prvi <code>return s;</code> — unutar ili izvan <code>for</code> petlje?",
+        "Unutar je! Na <code>i = 1</code> izračuna <code>s = 1</code> i odmah vraća <code>1</code>."
+      ]
+    };
+  },
+  returnVsCoutMcq() {
+    return {
+      type: "mcq",
+      prompt: "Koja je ključna razlika između <code>return rez;</code> i <code>cout << rez;</code> unutar funkcije?",
+      options: [
+        { text: "<code>return</code> predaje vrijednost natrag pozivatelju (može se spremiti ili zbrojiti), dok <code>cout</code> samo ispisuje na ekran.", ok: true, why: "Točno! S <code>return</code> možeš pisati <code>double u = f(3) + f(4);</code>." },
+        { text: "<code>return</code> radi samo za <code>int</code>.", ok: false, why: "<code>return</code> radi za bilo koji tip (<code>double</code>, <code>bool</code>, <code>string</code>, <code>struct</code>...)." },
+        { text: "Nema razlike — oboje vraćaju rezultat u <code>main()</code>.", ok: false, why: "<code>cout</code> ne vraća ništa u program." },
+        { text: "<code>return</code> smijemo koristiti samo u <code>main()</code>.", ok: false, why: "Svaka funkcija koja nije <code>void</code> mora imati <code>return</code>." }
+      ],
+      hints: [
+        "Možeš li rezultat naredbe <code>cout</code> spremiti u varijablu?",
+        "<code>cout</code> crta na ekran; <code>return</code> predaje broj natrag pozivatelju.",
+        "Prva opcija je točna."
+      ]
+    };
+  },
+  prototypeFill() {
+    return {
+      type: "fill",
+      prompt: "Funkcija <code>kvadrat</code> je definirana ISPOD <code>main()</code>-a. Napiši njezin <strong>prototip</strong> iznad <code>main()</code>-a:",
+      code: `_____\n\nint main() {\n    cout << kvadrat(2.5);\n}\ndouble kvadrat(double x) { return x * x; }`,
+      accepted: ["double kvadrat(double x);", "double kvadrat(double);"],
+      placeholder: "prototip sa ; na kraju",
+      wrongFeedback: [
+        { match: ["double kvadrat(double x)"], why: "Prototip je naredba najave i mora završiti točkom-zarez <code>;</code>!" }
+      ],
+      hints: [
+        "Prototip je prvi redak definicije funkcije + točka-zarez.",
+        "Pogledaj zaglavlje: <code>double kvadrat(double x)</code>.",
+        "Točno: <code>double kvadrat(double x);</code>"
+      ]
+    };
+  },
+  stepIntoMcq() {
+    return {
+      type: "mcq",
+      prompt: "U VS Code debuggeru stojiš na pozivu funkcije. Koja tipka <strong>ulazi unutra</strong> u funkciju redak po redak?",
+      options: [
+        { text: "<code>F11</code> (Step Into)", ok: true, why: "Točno! <code>F11</code> ulazi u funkciju i prikazuje njezine lokalne varijable i CALL STACK." },
+        { text: "<code>F10</code> (Step Over)", ok: false, why: "<code>F10</code> izvrši cijelu funkciju odjednom bez ulaska." },
+        { text: "<code>F9</code>", ok: false, why: "<code>F9</code> stavlja/miče crvenu točkicu (breakpoint)." },
+        { text: "<code>Shift + F5</code>", ok: false, why: "<code>Shift + F5</code> prekida izvršavanje programa." }
+      ],
+      hints: [
+        "<code>F10</code> je Step Over (preskoči preko).",
+        "Tipka za Step Into (uđi unutra) je odmah pokraj.",
+        "<code>F11</code>!"
+      ]
+    };
+  },
+
+  // --- 4b: References, arrays in functions, overloading, libs ---
+  refVsValTrace(rng) {
+    const x = rng.int(2, 6), y = rng.int(3, 8), k = rng.int(4, 10);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Pazi koji parametar ima <code>&</code>, a koji nema!)",
+      code: `void promijeni(int a, int &b) {\n    a = a + ${k};\n    b = b + ${k};\n}\nint main() {\n    int x = ${x}, y = ${y};\n    promijeni(x, y);\n    cout << x << " " << y;\n}`,
+      accepted: [`${x} ${y + k}`],
+      wrongFeedback: [
+        { match: [`${x + k} ${y + k}`], why: `Samo <code>b</code> ima <code>&</code>! <code>a</code> je fotokopija pa <code>x</code> ostaje <code>${x}</code>.` },
+        { match: [`${x} ${y}`], why: `<code>int &b</code> je referenca na <code>y</code>, pa <code>y</code> stvarno postane <code>${y + k}</code>!` }
+      ],
+      hints: [
+        "Bez <code>&</code> = fotokopija. S <code>&</code> = originalna kutija!",
+        `<code>x</code> ostaje <code>${x}</code>, a <code>y</code> postane <code>${y} + ${k} = ${y + k}</code>.`,
+        `Ispis: <code>${x} ${y + k}</code>.`
+      ]
+    };
+  },
+  refLoopTrace(rng) {
+    const x0 = rng.int(1, 3), y0 = rng.int(2, 4), add = rng.int(2, 3), mult = 2;
+    const x2 = x0 + 2 * add;
+    const y2 = y0 * mult * mult;
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj program? (Dva broja odvojena razmakom)",
+      code: `void korak(int &a, int &b) {\n    a += ${add};\n    b *= ${mult};\n}\nint main() {\n    int x = ${x0}, y = ${y0};\n    for (int i = 0; i < 2; i++) korak(x, y);\n    cout << x << " " << y;\n}`,
+      accepted: [`${x2} ${y2}`],
+      wrongFeedback: [
+        { match: [`${x0 + add} ${y0 * mult}`], why: "Petlja <code>for (int i = 0; i < 2; i++)</code> poziva <code>korak(x, y)</code> DVAPUT, ne jednom!" }
+      ],
+      hints: [
+        "Oba parametra imaju <code>&</code>, a petlja se vrti 2 puta.",
+        `1. poziv: <code>x=${x0 + add}, y=${y0 * mult}</code>. 2. poziv: <code>x=${x2}, y=${y2}</code>.`,
+        `Ispis: <code>${x2} ${y2}</code>.`
+      ]
+    };
+  },
+  arrayInFuncTrace(rng) {
+    const a = [rng.int(1, 5), rng.int(1, 5), rng.int(1, 5)];
+    const k = rng.int(3, 7);
+    return {
+      type: "trace",
+      prompt: "Što ispisuje ovaj kod? (Polje + običan <code>int n</code>!)",
+      code: `void obradi(int p[], int n) {\n    for (int i = 0; i < n; i++) p[i] += ${k};\n    n = 0;\n}\nint main() {\n    int a[3] = {${a.join(", ")}};\n    int n = 3;\n    obradi(a, n);\n    cout << a[0] << " " << n;\n}`,
+      accepted: [`${a[0] + k} 3`],
+      wrongFeedback: [
+        { match: [`${a[0] + k} 0`], why: `Polje <code>p[]</code> se UVIJEK mijenja u originalu (<code>a[0]</code> postane <code>${a[0] + k}</code>), ali <code>int n</code> bez <code>&</code> je kopija — ostaje <code>3</code>!` },
+        { match: [`${a[0]} 3`], why: `C-polja se UVIJEK prosljeđuju kao original, pa <code>p[0] += ${k}</code> stvarno mijenja <code>a[0]</code>!` }
+      ],
+      hints: [
+        "Polja se u C++-u uvijek prosljeđuju kao original, a obični <code>int n</code> (bez <code>&</code>) kao kopija.",
+        `<code>a[0]</code> postane <code>${a[0]} + ${k} = ${a[0] + k}</code>; <code>n</code> u <code>main()</code> ostaje <code>3</code>.`,
+        `Ispis: <code>${a[0] + k} 3</code>.`
+      ]
+    };
+  },
+  swapRefFill() {
+    return {
+      type: "fill",
+      prompt: "Nadopuni parametre funkcije <code>zamijeni</code> tako da STVARNO zamijeni varijable u <code>main()</code>:",
+      code: `void zamijeni(_____) {\n    int temp = a;\n    a = b;\n    b = temp;\n}`,
+      accepted: ["int &a, int &b", "int& a, int& b"],
+      placeholder: "parametri s &",
+      wrongFeedback: [
+        { match: ["int a, int b"], why: "Bez <code>&</code> mijenjaš samo fotokopije, pa u <code>main()</code> sve ostaje isto!" }
+      ],
+      hints: [
+        "Funkcija mora mijenjati originalne varijable <code>a</code> i <code>b</code>.",
+        "Dodaj znak <code>&</code> za prosljeđivanje referencom.",
+        "Točno: <code>int &a, int &b</code>."
+      ]
+    };
+  },
+  overloadingBadMcq() {
+    return {
+      type: "mcq",
+      prompt: "Koji par funkcija predstavlja <strong>NEISPRAVNO</strong> nadjačavanje (<em>overloading</em>)?",
+      options: [
+        { text: "<code>int f(int a)</code> i <code>double f(int a)</code>", ok: true, why: "Točno! Imaju IDENTIČNE parametre <code>(int a)</code>; sam povratni tip nije dovoljan za nadjačavanje!" },
+        { text: "<code>int f(int a)</code> i <code>double f(double a)</code>", ok: false, why: "Ispravno — razlikuju se po tipu parametra." },
+        { text: "<code>int f(int a)</code> i <code>int f(int a, int b)</code>", ok: false, why: "Ispravno — razlikuju se po broju parametara." },
+        { text: "<code>void g(int x)</code> i <code>void g(string s)</code>", ok: false, why: "Ispravno — različit tip parametra." }
+      ],
+      hints: [
+        "Prevoditelj bira funkciju prema <strong>parametrima u zagradi</strong>.",
+        "Koje dvije funkcije imaju identičnu listu parametara?",
+        "<code>int f(int a)</code> i <code>double f(int a)</code>."
+      ]
+    };
+  },
+  constArrayFill() {
+    return {
+      type: "fill",
+      prompt: "Nadopuni ključnu riječ koja sprječava da funkcija <code>ispisi</code> slučajno promijeni elemente polja:",
+      code: `void ispisi(_____ int polje[], int n) {\n    for (int i = 0; i < n; i++) cout << polje[i] << " ";\n}`,
+      accepted: ["const"],
+      placeholder: "ključna riječ",
+      hints: [
+        "Ista riječ kojom označavamo konstante poput <code>const int MAX = 100;</code>.",
+        "Stavlja se ispred tipa elementa polja.",
+        "<code>const</code>."
+      ]
+    };
+  },
+  matrixParamMcq() {
+    return {
+      type: "mcq",
+      prompt: "Kako se u funkciji ispravno piše parametar za 2D matricu maksimalnih dimenzija <code>10 × 10</code>?",
+      options: [
+        { text: "<code>void ispisi(int M[][10], int R, int S)</code>", ok: true, why: "Točno! Prva zagrada može biti prazna, ali DRUGA (broj stupaca) mora biti poznata konstanta!" },
+        { text: "<code>void ispisi(int M[][], int R, int S)</code>", ok: false, why: "Prevoditelj odbija <code>M[][]</code> jer mora znati širinu retka." },
+        { text: "<code>void ispisi(int &M, int R, int S)</code>", ok: false, why: "<code>int &M</code> je referenca na jedan <code>int</code>, ne na matricu." },
+        { text: "<code>void ispisi(int M[R][S], int R, int S)</code>", ok: false, why: "U standardnom C++-u dimenzija polja u parametru ne može biti varijabla <code>R</code> ili <code>S</code>." }
+      ],
+      hints: [
+        "Kod 2D polja u funkciji jedna od dviju uglatih zagrada mora imati upisan broj.",
+        "To je druga zagrada — broj stupaca.",
+        "<code>void ispisi(int M[][10], int R, int S)</code>."
+      ]
+    };
+  },
+  namespaceFill() {
+    return {
+      type: "fill",
+      prompt: "U <code>namespace fizika</code> definirana je funkcija <code>v(double s, double t)</code>. Kako je pozivaš BEZ <code>using namespace fizika;</code>?",
+      code: `double brz = _____(100.0, 10.0);`,
+      accepted: ["fizika::v"],
+      placeholder: "imenik::funkcija",
+      wrongFeedback: [
+        { match: ["fizika.v"], why: "Točka <code>.</code> služi za <code>struct</code>, a za imenik (<code>namespace</code>) koristi se <code>::</code>!" }
+      ],
+      hints: [
+        "Sjeti se kako izgleda <code>std::cout</code>.",
+        "Između imenika i funkcije stoji operator <code>::</code>.",
+        "Točno: <code>fizika::v</code>."
+      ]
+    };
+  },
+
+  // --- 5a: Files, I7 & I8 ---
+  fstreamMcq() {
+    return {
+      type: "mcq",
+      prompt: "Koji tip iz <code>&lt;fstream&gt;</code> služi za <strong>čitanje</strong> iz datoteke, a koji za <strong>pisanje</strong>?",
+      options: [
+        { text: "<code>ifstream</code> za čitanje, <code>ofstream</code> za pisanje", ok: true, why: "Točno! <strong>i</strong> = input (kao <code>cin</code>), <strong>o</strong> = output (kao <code>cout</code>)." },
+        { text: "<code>ofstream</code> za čitanje, <code>ifstream</code> za pisanje", ok: false, why: "Obrnuto! <em>in</em> = ulaz (čitanje), <em>out</em> = izlaz (pisanje)." },
+        { text: "<code>cin</code> za čitanje, <code>ofstream</code> za pisanje", ok: false, why: "<code>cin</code> čita s tipkovnice, ne iz datoteke." },
+        { text: "Za oboje koristimo <code>iostream</code>.", ok: false, why: "Za datoteke treba <code>#include &lt;fstream&gt;</code>." }
+      ],
+      hints: [
+        "Pogledaj prva slova: <strong>i</strong>fstream i <strong>o</strong>fstream.",
+        "i = input, o = output.",
+        "<code>ifstream</code> čita, <code>ofstream</code> piše."
+      ]
+    };
+  },
+  isOpenFill() {
+    return {
+      type: "fill",
+      prompt: "Nadopuni provjeru odmah nakon otvaranja datoteke (ulazi u <code>if</code> ako se NIJE otvorila):",
+      code: `ifstream ulaz("podaci.txt");\nif (_____) {\n    cout << "Greska!" << endl;\n    return 1;\n}`,
+      accepted: ["!ulaz.is_open()", "!ulaz", "ulaz.is_open()==false", "ulaz.fail()"],
+      placeholder: "npr. !ulaz.is_open()",
+      wrongFeedback: [
+        { match: ["ulaz.is_open()"], why: "Bez <code>!</code> bi javio grešku upravo onda kad se datoteka USPJEŠNO otvorila!" }
+      ],
+      hints: [
+        "<code>ulaz.is_open()</code> je <code>true</code> ako je datoteka otvorena.",
+        "Dodaj operator negacije <code>!</code>.",
+        "Točno: <code>!ulaz.is_open()</code> (ili <code>!ulaz</code>)."
+      ]
+    };
+  },
+  ofstreamOverwriteMcq() {
+    return {
+      type: "mcq",
+      prompt: "Što se dogodi sa starim sadržajem datoteke <code>rez.txt</code> kad izvršiš <code>ofstream izlaz(\"rez.txt\");</code>?",
+      options: [
+        { text: "Stari sadržaj se obriše (prebriše novim podacima).", ok: true, why: "Točno! Za dodavanje na kraj bez brisanja koristi se <code>ios::app</code>." },
+        { text: "Novi tekst se automatski doda na kraj.", ok: false, why: "Samo ako eksplicitno dodaš <code>ios::app</code>." },
+        { text: "Program javi grešku jer datoteka već postoji.", ok: false, why: "<code>ofstream</code> ne javlja grešku — tiho je isprazni!" },
+        { text: "Otvori se samo za čitanje.", ok: false, why: "<code>ofstream</code> je izlazni tok (za pisanje)." }
+      ],
+      hints: [
+        "Sjeti se Zamke #1 iz tutorijala 5a.",
+        "Obični <code>ofstream</code> uvijek kreće s praznom datotekom.",
+        "Prebriše stari sadržaj."
+      ]
+    };
+  },
+  compilerFirstErrorMcq() {
+    return {
+      type: "mcq",
+      prompt: "Prevoditelj <code>g++</code> izbaci 15 crvenih grešaka. Što je <strong>najpametniji prvi korak</strong> (Ishod I7)?",
+      options: [
+        { text: "Pročitati PRVU grešku odozgo, provjeriti taj redak i redak iznad njega, popraviti pa opet prevesti.", ok: true, why: "Točno! Jedna zaboravljena <code>;</code> ili <code>}</code> često stvori 10+ lažnih grešaka ispod sebe." },
+        { text: "Popravljati odozdo prema gore.", ok: false, why: "Donje greške su najčešće samo posljedica prve!" },
+        { text: "Obrisati kod i pisati ispočetka.", ok: false, why: "Gotovo uvijek je u pitanju jedna sitnica." },
+        { text: "Pritisnuti <code>F5</code> još jednom.", ok: false, why: "Dok ima <code>error</code> poruka, program se ne može prevesti." }
+      ],
+      hints: [
+        "Zašto jedna zaboravljena <code>;</code> izazove 12 grešaka ispod sebe?",
+        "Uvijek kreni od vrha popisa grešaka.",
+        "Riješi PRVU grešku odozgo pa ponovno prevedi."
+      ]
+    };
+  },
+  edgeCaseMcq() {
+    return {
+      type: "mcq",
+      prompt: "Za funkciju <code>double prosjek(const int a[], int n)</code>, što spada u <strong>rubni slučaj</strong> (Ishod I8)?",
+      options: [
+        { text: "<code>n = 1</code> ili <code>n = 0</code> (opasnost od dijeljenja s 0!) ili svi negativni brojevi.", ok: true, why: "Točno! Rubni slučajevi najčešće otkrivaju skrivene bugove poput <code>suma / 0</code> ili <code>max = 0</code>." },
+        { text: "<code>{10, 20, 30}</code>, <code>n = 3</code>", ok: false, why: "To je uobičajeni ('lijepi') testni primjer." },
+        { text: "<code>{2, 4, 6, 8}</code>, <code>n = 4</code>", ok: false, why: "Standardan ulaz bez graničnih situacija." },
+        { text: "Testiranje nije potrebno ako se kod preveo.", ok: false, why: "Dijeljenje s nulom sruši program tek pri izvođenju!" }
+      ],
+      hints: [
+        "Rubni slučaj = najmanje/najveće granice ili neugodni ulazi.",
+        "Što se dogodi u <code>suma / n</code> ako je <code>n = 0</code>?",
+        "<code>n = 0</code>, <code>n = 1</code> i negativni brojevi su rubni slučajevi."
+      ]
+    };
+  },
+
+  // --- Authentic Merlin / M. Matetić Skripta Ch. 10–14 & Lab 2 generators ---
+  blackBoxMcq() {
+    return {
+      type: "mcq",
+      prompt: "Što znači <strong>proceduralna apstrakcija (načelo crne kutije)</strong> u skripti prof. M. Matetić?",
+      options: [
+        { text: "Programer koji poziva funkciju mora znati ŠTO funkcija radi (ulazi i rezultat), a ne KAKO je iznutra kodirana.", ok: true, why: "Točno! To omogućava da mijenjamo implementaciju tijela funkcije bez mijenjanja ostatka programa." },
+        { text: "Funkcija ne smije imati komentare ni lokalne varijable.", ok: false, why: "Upravo komentari uz deklaraciju opisuju što crna kutija radi!" },
+        { text: "Sve varijable moraju biti globalne kako bi bile vidljive svima.", ok: false, why: "Suprotno: skrivanje informacija koristi lokalne varijable i parametre." },
+        { text: "Funkcija smije imati samo <code>void</code> povratni tip.", ok: false, why: "Crna kutija vrijedi za sve funkcije." }
+      ],
+      hints: [
+        "Skripta pogl. 11: 'skrivanje informacija'.",
+        "Razlikuj ŠTO funkcija radi od KAKO to radi.",
+        "Pozivatelj zna ulaze i izlaz, ne i unutarnji kod."
+      ]
+    };
+  },
+  voidReturnMcq() {
+    return {
+      type: "mcq",
+      prompt: "Što se dogodi ako u <code>void</code> funkciji <strong>ne napišemo</strong> naredbu <code>return</code> na kraju tijela (Skripta, Priprema za kviz)?",
+      options: [
+        { text: "Ništa loše — funkcija se uredno završava na <code>}</code> i vraća tijek izvršavanja pozivatelju.", ok: true, why: "Točno! Kod <code>void</code> funkcija <code>return;</code> je neobavezan (koristi se samo za rani izlaz)." },
+        { text: "Prevoditelj javlja sintaksnu grešku.", ok: false, why: "Greška nastaje samo ako pokušaš vratiti vrijednost (npr. <code>return 5;</code>) iz <code>void</code> funkcije." },
+        { text: "Funkcija vraća 0.", ok: false, why: "<code>void</code> funkcija ne vraća nikakvu vrijednost i ne može se koristiti u izrazu." },
+        { text: "Program ulazi u beskonačnu petlju.", ok: false, why: "Zatvorena vitičasta zagrada uredno završava poziv." }
+      ],
+      hints: [
+        "Vraća li <code>void</code> funkcija neku vrijednost?",
+        "<code>return;</code> u <code>void</code> funkciji je opcija za raniji prekid.",
+        "Uredno se završava na zatvorenoj zagradi <code>}</code>."
+      ]
+    };
+  },
+  refLiteralTrapMcq() {
+    return {
+      type: "mcq",
+      prompt: "Zadana je funkcija <code>void oba_nula(int &amp;a, int &amp;b)</code> iz skripte (pogl. 12). Koji je poziv <strong>NEISPRAVAN</strong>?",
+      options: [
+        { text: "<code>oba_nula(x, 5);</code>", ok: true, why: "Točno! Stvarni parametar za referentni parametar (<code>int &amp;b</code>) MORA biti varijabla, nikad brojčana konstanta poput <code>5</code>!" },
+        { text: "<code>int x = 3, y = 7; oba_nula(x, y);</code>", ok: false, why: "Oba argumenta su <code>int</code> varijable — potpuno ispravno." },
+        { text: "<code>int p[2] = {4, 8}; oba_nula(p[0], p[1]);</code>", ok: false, why: "Elementi polja <code>p[0]</code> i <code>p[1]</code> su <code>int</code> varijable — ispravno!" },
+        { text: "<code>int a = 1; oba_nula(a, a);</code>", ok: false, why: "Dopušteno u C++-u (oba parametra referiraju na istu varijablu <code>a</code>)." }
+      ],
+      hints: [
+        "Referentni parametar mijenja originalnu memorijsku lokaciju.",
+        "Može li funkcija promijeniti broj <code>5</code> u <code>0</code>?",
+        "<code>oba_nula(x, 5)</code> ne prolazi prevođenje."
+      ]
+    };
+  },
+  binarySearchPrereqMcq() {
+    return {
+      type: "mcq",
+      prompt: "Koji je <strong>nužan uvjet</strong> da bi algoritam binarnog pretraživanja (Skripta pogl. 10) radio ispravno?",
+      options: [
+        { text: "Polje mora biti sortirano (uzlazno ili silazno).", ok: true, why: "Točno! Odbacivanje polovice polja usporedbom sa srednjim elementom vrijedi isključivo na sortiranom polju." },
+        { text: "Duljina polja mora biti potencija broja 2.", ok: false, why: "Radi za bilo koju duljinu <code>n &gt;= 1</code>." },
+        { text: "Svi elementi moraju biti različiti od nule.", ok: false, why: "Nula i negativni brojevi sasvim su dopušteni." },
+        { text: "Polje mora biti globalno.", ok: false, why: "Može se proslijediti kao parametar funkciji." }
+      ],
+      hints: [
+        "Zašto binarno pretraživanje smije odbaciti lijevu polovicu kad je <code>traženi &gt; a[mid]</code>?",
+        "Samo ako su svi elementi lijevo manji ili jednaki <code>a[mid]</code>!",
+        "Polje mora biti sortirano."
+      ]
+    };
+  },
+  bubbleSortPassTrace(rng) {
+    const a = rng.int(6, 9), b = rng.int(1, 4), c = rng.int(2, 5);
+    const arr = [a, b, c];
+    // 1st pass of Bubble Sort (ascending):
+    const p = [...arr];
+    if (p[0] > p[1]) [p[0], p[1]] = [p[1], p[0]];
+    if (p[1] > p[2]) [p[1], p[2]] = [p[2], p[1]];
+    const ans = p.join(" ");
+    return {
+      type: "fill",
+      prompt: `Nakon točno <strong>1. prolaza</strong> uzlaznog Bubble Sorta nad poljem <code>{${arr.join(", ")}}</code>, kako izgleda polje (upiši 3 broja odvojena razmakom)?`,
+      code: `int a[3] = {${arr.join(", ")}};\n// 1. prolaz: usporedi (0,1), zatim (1,2)`,
+      accepted: [ans, p.join(","), `{${p.join(", ")}}`],
+      placeholder: "npr. 2 4 8",
+      wrongFeedback: [],
+      hints: [
+        `Korak 1: usporedi <code>${arr[0]}</code> i <code>${arr[1]}</code> (veći ide desno).`,
+        `Korak 2: usporedi novi srednji element i <code>${arr[2]}</code> (najveći ispliva na kraj!).`,
+        `Točan redoslijed nakon 1. prolaza: <code>${ans}</code>.`
+      ]
+    };
+  },
+  fstreamAppendFill() {
+    return {
+      type: "fill",
+      prompt: "Nadopuni drugu zastavicu pri otvaranju datoteke izvještaja (Lab 2 — Loto 7/36) tako da se tekst <strong>nadoda na kraj</strong> bez brisanja postojećeg sadržaja:",
+      code: `ofstream izv(imeDat, _____);`,
+      accepted: ["ios::app", "std::ios::app", "ios_base::app"],
+      placeholder: "npr. ios::...",
+      wrongFeedback: [
+        { match: ["ios::out", "ios::trunc"], why: "<code>ios::out</code> / <code>ios::trunc</code> briše stari sadržaj datoteke!" }
+      ],
+      hints: [
+        "Engleski 'append' = nadodati na kraj.",
+        "Počinje s <code>ios::</code>.",
+        "Točno: <code>ios::app</code>."
+      ]
+    };
+  },
+  eofDoubleReadMcq() {
+    return {
+      type: "mcq",
+      prompt: "Koji je <strong>najsigurniji</strong> način za čitanje svih cijelih brojeva iz datoteke <code>ulaz</code> bez dvostrukog čitanja zadnjeg broja?",
+      options: [
+        { text: "<code>while (ulaz &gt;&gt; x) { ... }</code>", ok: true, why: "Točno! Operator <code>&gt;&gt;</code> vraća tok koji je <code>false</code> čim dođe do kraja datoteke ili greške." },
+        { text: "<code>while (!ulaz.eof()) { ulaz &gt;&gt; x; ... }</code>", ok: false, why: "Česta zamka: <code>eof()</code> postaje <code>true</code> tek nakon neuspjelog čitanja pa zadnji broj obradi dvaput!" },
+        { text: "<code>if (ulaz.is_open()) ulaz &gt;&gt; x;</code>", ok: false, why: "<code>if</code> pročita samo jedan broj." },
+        { text: "<code>for (int i = 0; i &lt; 100; i++) ulaz &gt;&gt; x;</code>", ok: false, why: "Ne znaš unaprijed ima li datoteka točno 100 brojeva." }
+      ],
+      hints: [
+        "Uvjet petlje treba provjeriti je li samo čitanje uspjelo.",
+        "<code>while (!ulaz.eof())</code> ima poznati bug na kraju datoteke.",
+        "Točno: <code>while (ulaz &gt;&gt; x)</code>."
+      ]
+    };
+  }
+};
+
+// ============================================================================
+// QUIZ DEFINITIONS (9 TOPIC QUIZZES + 2 DYNAMIC MASTER MERLIN MOCKS)
+// ============================================================================
+const QUIZ_DEFS = [
+  {
+    id: "q01a", tag: "1a · Osnove", count: 6, minutes: 8,
+    title: "Cjelobrojno dijeljenje i ostatak (/ i %)",
+    desc: "Svaki seed generira nove brojeve za int/int zamku, ljuštenje znamenki i znak =.",
+    generate: rng => [
+      GEN.divDoubleTrap(rng), GEN.assignSnapshot(rng), GEN.smallDivMod(rng),
+      GEN.digitPeelStep(rng), GEN.kineticFill(rng), GEN.divisibleMcq(rng)
+    ]
+  },
+  {
+    id: "q01b", tag: "1b · Grananje", count: 6, minutes: 8,
+    title: "Grananje i logički izrazi (if, else if, switch)",
+    desc: "Novi rasponi, bodovi i switch fallthrough slučajevi na svakom seedu.",
+    generate: rng => [
+      GEN.rangeMcq(rng), GEN.twoIfsTrace(rng), GEN.switchFallthrough(rng),
+      GEN.wrongOrderElseIf(rng), GEN.eqFill(rng), GEN.switchTypeMcq(rng)
+    ]
+  },
+  {
+    id: "q02a", tag: "2a · Petlje", count: 6, minutes: 9,
+    title: "Petlje while i do-while, akumulator i brojač",
+    desc: "Novi brojevi za while korake, zbroj znamenki, do-while granice i beskonačne petlje.",
+    generate: rng => [
+      GEN.whileStepTrace(rng), GEN.whileVsDoWhileMcq(rng), GEN.sumaInsideLoopMcq(rng),
+      GEN.digitSumTrace(rng), GEN.doWhileValidFill(rng), GEN.infiniteLoopMcq(rng)
+    ]
+  },
+  {
+    id: "q02b", tag: "2b · For & ugniježđene", count: 6, minutes: 9,
+    title: "Petlja for, break/continue i ugniježđene petlje",
+    desc: "Nove dimenzije petlji, continue/break točke i zamka točke-zareza.",
+    generate: rng => [
+      GEN.continueTrace(rng), GEN.triangleTrace(rng), GEN.nestedCountMcq(rng),
+      GEN.semicolonForMcq(rng), GEN.factorialInitFill(rng), GEN.innerBreakMcq(rng)
+    ]
+  },
+  {
+    id: "q03a", tag: "3a · 1D Polja", count: 6, minutes: 8,
+    title: "Jednodimenzionalna polja (array)",
+    desc: "Nova polja brojeva, negativni maksimumi, parni brojevi i indeksi 0..n-1.",
+    generate: rng => [
+      GEN.arrayIdxMcq(rng), GEN.arrayArithTrace(rng), GEN.maxZeroTrapMcq(rng),
+      GEN.reverseLoopFill(rng), GEN.negMaxIdxTrace(rng), GEN.evenCountTrace(rng)
+    ]
+  },
+  {
+    id: "q03b", tag: "3b · Matrice & struct", count: 6, minutes: 9,
+    title: "Matrice (2D polja), string i strukture (struct)",
+    desc: "Nove 2D matrice i dijagonale, hrvatski gradovi, getline/ignore i struct cijene.",
+    generate: rng => [
+      GEN.matrixElemTrace(rng), GEN.matrixDiagTrace(rng), GEN.stringFirstLastTrace(rng),
+      GEN.structPriceTrace(rng), GEN.getlineIgnoreMcq(rng), GEN.structAccessFill(rng)
+    ]
+  },
+  {
+    id: "q04a", tag: "4a · Funkcije", count: 6, minutes: 9,
+    title: "Funkcije — osnove, return vs cout i lokalni doseg",
+    desc: "Novi brojevi za kopije argumenata, zanemareni return, prototipove i F11.",
+    generate: rng => [
+      GEN.funcCopyTrace(rng), GEN.earlyReturnLoopMcq(rng), GEN.returnVsCoutMcq(rng),
+      GEN.ignoredReturnTrace(rng), GEN.prototypeFill(rng), GEN.stepIntoMcq(rng)
+    ]
+  },
+  {
+    id: "q04b", tag: "4b · Reference & polja", count: 6, minutes: 10,
+    title: "Reference (&), polja u funkcijama, nadjačavanje",
+    desc: "Novi brojevi za & reference, polja + n, const, 2D parametre i namespace.",
+    generate: rng => [
+      GEN.refVsValTrace(rng), GEN.arrayInFuncTrace(rng), GEN.swapRefFill(rng),
+      GEN.overloadingBadMcq(rng), GEN.constArrayFill(rng), GEN.matrixParamMcq(rng)
+    ]
+  },
+  {
+    id: "q05a", tag: "5a · Datoteke & Lab 2", count: 7, minutes: 10,
+    title: "Datoteke (<fstream>), Lab 2 (ios::app), greške i rubni testovi",
+    desc: "ifstream/ofstream, is_open(), ios::app (Loto 7/36), eof() zamka, greške i rubni testovi.",
+    generate: rng => [
+      GEN.fstreamMcq(rng), GEN.isOpenFill(rng), GEN.ofstreamOverwriteMcq(rng),
+      GEN.fstreamAppendFill(rng), GEN.eofDoubleReadMcq(rng),
+      GEN.compilerFirstErrorMcq(rng), GEN.edgeCaseMcq(rng)
+    ]
+  },
+  {
+    id: "mock1", master: true, tag: "🎯 Master Mock 1", count: 10, minutes: 20,
+    title: "Merlin Simulacija 1: Osnove, petlje, polja i strukture",
+    desc: "10 svježih ispitnih pitanja iz tjedana 1–9. Svaki seed generira novi ispit!",
+    generate: rng => rng.shuffle([
+      GEN.divDoubleTrap(rng), GEN.switchFallthrough(rng), GEN.digitSumTrace(rng),
+      GEN.nestedCountMcq(rng), GEN.rangeMcq(rng), GEN.evenCountTrace(rng),
+      GEN.matrixDiagTrace(rng), GEN.getlineIgnoreMcq(rng), GEN.negMaxIdxTrace(rng),
+      GEN.structPriceTrace(rng)
+    ])
+  },
+  {
+    id: "mock2", master: true, tag: "🎯 Master Mock 2 (11.1. · 14 b)", count: 14, minutes: 25,
+    title: "Merlin Simulacija 2: Drugi kviz teorije (DINP 2026/27 + Skripta)",
+    desc: "14 ispitnih pitanja kalibriranih po skripti prof. M. Matetić (polja, Bubble/Binary, funkcije, &, void, overloading, <fstream>). Svaki seed = novi ispit!",
+    generate: rng => rng.shuffle([
+      GEN.refVsValTrace(rng), GEN.ignoredReturnTrace(rng), GEN.arrayInFuncTrace(rng),
+      GEN.overloadingBadMcq(rng), GEN.constArrayFill(rng), GEN.earlyReturnLoopMcq(rng),
+      GEN.matrixParamMcq(rng), GEN.refLoopTrace(rng), GEN.fstreamAppendFill(rng),
+      GEN.blackBoxMcq(rng), GEN.voidReturnMcq(rng), GEN.refLiteralTrapMcq(rng),
+      GEN.binarySearchPrereqMcq(rng), GEN.bubbleSortPassTrace(rng)
+    ])
+  }
+];
+
+// Init from optional URL ?seed=XXXX
+(function init() {
+  initTheme();
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("seed")) setSeedUI(params.get("seed"));
+    else setSeedUI(activeSeed);
+  } catch (e) { setSeedUI(activeSeed); }
+  renderHome();
+})();
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d9488">
+  <title>Osnove matematike — Tutorijali (UNIRI)</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fffbeb;
+      --accent-green: #16a34a;
+      --accent-green-bg: #f0fdf4;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-height: 64px;
+    }
+    [data-theme="dark"] {
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1324;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent-amber: #fbbf24;
+      --accent-amber-bg: rgba(251, 191, 36, 0.12);
+      --accent-green: #4ade80;
+      --accent-green-bg: rgba(74, 222, 128, 0.12);
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: calc(var(--nav-height) + 24px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Progress banner */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .progress-bar {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #14b8a6);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+    .quick-links {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .pill-link {
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Tutorial cards grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .tut-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.15s;
+      text-align: left;
+      color: inherit;
+    }
+    .tut-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .tut-card.read {
+      border-left: 4px solid var(--accent-green);
+    }
+    .tut-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tut-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .tut-weeks {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tut-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .tut-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .tut-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .read-tag {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    /* Reader view */
+    .reader-view { display: none; }
+    .reader-view.active { display: block; }
+    .list-view.hidden { display: none; }
+
+    .reader-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); border-color: var(--primary); }
+    .btn-done {
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+    }
+
+    .article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .article h1 { font-size: 1.45rem; margin-bottom: 12px; color: var(--primary); line-height: 1.3; }
+    .article h2 { font-size: 1.18rem; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--primary-soft); }
+    .article h3 { font-size: 1.02rem; margin: 16px 0 8px; color: var(--primary); }
+    .article p { margin: 10px 0; }
+    .article ul, .article ol { margin: 8px 0 12px 22px; }
+    .article li { margin: 5px 0; }
+    .article hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .article blockquote {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+    .article blockquote.callout-tip {
+      background: var(--accent-green-bg);
+      border-left-color: var(--accent-green);
+    }
+    .article blockquote.callout-lab {
+      background: rgba(37, 99, 235, 0.09);
+      border-left-color: #2563eb;
+    }
+    [data-theme="dark"] .article blockquote.callout-lab {
+      background: rgba(59, 130, 246, 0.14);
+      border-left-color: #60a5fa;
+    }
+    .article blockquote.callout-practice {
+      background: var(--accent-amber-bg);
+      border-left-color: var(--accent-amber);
+    }
+    .article blockquote.callout-warn {
+      background: rgba(220, 38, 38, 0.08);
+      border-left-color: #dc2626;
+    }
+    [data-theme="dark"] .article blockquote.callout-warn {
+      background: rgba(248, 113, 113, 0.14);
+      border-left-color: #f87171;
+    }
+    .article a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .article a.lab-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      margin: 2px 2px;
+    }
+    .article a.lab-cta:hover { background: var(--primary-dark); }
+    .article figure.visual-fig {
+      margin: 18px auto;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 640px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .article figure.visual-fig svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+    .article figure.visual-fig figcaption {
+      margin-top: 9px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .article code {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .article pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .article pre code { background: none; padding: 0; }
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    .article table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .article th, .article td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .article th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    .article details {
+      background: var(--accent-amber-bg);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+    .article summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent-amber);
+      list-style: none;
+    }
+    .article summary::before { content: "▸ "; }
+    .article details[open] summary::before { content: "▾ "; }
+    .article details > *:not(summary) { margin-top: 8px; }
+    .article .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+    .reader-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-item .nav-ic { font-size: 1.25rem; line-height: 1; }
+    .nav-item.active {
+      color: var(--primary);
+      position: relative;
+    }
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 42%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--primary);
+    }
+
+    @media (max-width: 520px) {
+      .article { padding: 16px 14px; }
+      .article h1 { font-size: 1.28rem; }
+    }
+  </style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">OM</div>
+      <div class="brand-text">
+        <h1>Osnove matematike</h1>
+        <p>UNIRI Fizika · 1. semestar (prof. V. Labinac)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Promijeni temu">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="listView" class="list-view">
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>📚 Napredak kroz lekcije</span>
+          <span id="progressText">0 / 7 pročitano</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="quick-links">
+          <a class="pill-link" href="https://www.phy.uniri.hr/~vlabinac/om.html" target="_blank" rel="noopener">🔗 Stari kolokviji (prof. Labinac)</a>
+          <a class="pill-link" href="./interaktivno.html">🔬 Otvori Laboratorij</a>
+          <a class="pill-link" href="./kolokvij_simulacija.html">🎯 Simulator kolokvija</a>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="readerView" class="reader-view">
+      <div class="reader-bar">
+        <button id="backBtn" class="btn btn-outline" type="button">← Sve lekcije</button>
+        <button id="markReadBtn" class="btn" type="button">✓ Označi pročitano</button>
+      </div>
+      <article id="articleBody" class="article"></article>
+      <div class="reader-footer">
+        <button id="prevTutBtn" class="btn btn-outline" type="button">← Prethodna</button>
+        <button id="nextTutBtn" class="btn" type="button">Sljedeća →</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Glavna navigacija">
+    <a class="nav-item active" href="./index.html"><span class="nav-ic">📚</span><span>Tutorijali</span></a>
+    <a class="nav-item" href="./interaktivno.html"><span class="nav-ic">🔬</span><span>Laboratorij</span></a>
+    <a class="nav-item" href="./kvizovi.html"><span class="nav-ic">❓</span><span>Kvizovi</span></a>
+    <a class="nav-item" href="./kolokvij_simulacija.html"><span class="nav-ic">🎯</span><span>Kolokvij &amp; Formula</span></a>
+  </nav>
+
+  <script src="./tutorials_data.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      const READ_KEY = 'om_read_tutorials';
+      const THEME_KEY = 'om_theme';
+      const tutorials = Array.isArray(window.OM_TUTORIALS) ? window.OM_TUTORIALS : [];
+
+      let readSet = new Set(JSON.parse(window.__safeStore.getItem(READ_KEY) || '[]'));
+      let currentIdx = -1;
+
+      const themeToggle = document.getElementById('themeToggle');
+      const listView = document.getElementById('listView');
+      const readerView = document.getElementById('readerView');
+      const cardsGrid = document.getElementById('cardsGrid');
+      const articleBody = document.getElementById('articleBody');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const markReadBtn = document.getElementById('markReadBtn');
+      const prevTutBtn = document.getElementById('prevTutBtn');
+      const nextTutBtn = document.getElementById('nextTutBtn');
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        themeToggle.textContent = t === 'dark' ? '☀️' : '🌙';
+        window.__safeStore.setItem(THEME_KEY, t);
+      }
+      applyTheme(window.__safeStore.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      themeToggle.addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      function saveRead() {
+        window.__safeStore.setItem(READ_KEY, JSON.stringify([...readSet]));
+      }
+
+      // Safe Markdown -> HTML parser that protects LaTeX math ($...$, $$...$$) and <details> blocks
+      function renderMarkdown(md) {
+        const mathStore = [];
+        const holdMath = (match) => {
+          const idx = mathStore.push(match) - 1;
+          return `@@MATH_${idx}@@`;
+        };
+
+        let text = md.replace(/\r\n/g, '\n');
+        // Protect display math first, then inline math
+        text = text.replace(/\$\$[\s\S]*?\$\$/g, holdMath);
+        text = text.replace(/(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$/g, holdMath);
+
+        // Protect fenced code blocks
+        const codeStore = [];
+        text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const esc = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const idx = codeStore.push(`<pre><code>${esc}</code></pre>`) - 1;
+          return `\n@@CODE_${idx}@@\n`;
+        });
+
+        // Protect raw <figure class="visual-fig">...</figure> blocks (SVG diagrams + figcaptions)
+        const figStore = [];
+        text = text.replace(/<figure\s+class="visual-fig">[\s\S]*?<\/figure>/gi, (match) => {
+          const idx = figStore.push(match) - 1;
+          return `\n@@FIG_${idx}@@\n`;
+        });
+
+        // Parse inline formatting
+        function inlineFmt(s) {
+          return s
+            .replace(/`([^`]+)`/g, (_, c) => `<code>${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`)
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+            .replace(/\[([^\]]+)\]\((\.\/[^)]+)\)/g, (_, label, href) => {
+              const cls = href.includes('interaktivno') ? ' class="lab-cta"' : '';
+              return `<a${cls} href="${href}">${label}</a>`;
+            })
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+        }
+
+        const lines = text.split('\n');
+        let html = [];
+        let inUl = false, inOl = false, inTable = false, tableRows = [];
+
+        function closeLists() {
+          if (inUl) { html.push('</ul>'); inUl = false; }
+          if (inOl) { html.push('</ol>'); inOl = false; }
+        }
+        function flushTable() {
+          if (!inTable) return;
+          if (tableRows.length >= 2) {
+            const headers = tableRows[0];
+            const body = tableRows.slice(2);
+            let t = '<div class="table-wrap"><table><thead><tr>' +
+              headers.map(c => `<th>${inlineFmt(c)}</th>`).join('') +
+              '</tr></thead><tbody>' +
+              body.map(r => '<tr>' + r.map(c => `<td>${inlineFmt(c)}</td>`).join('') + '</tr>').join('') +
+              '</tbody></table></div>';
+            html.push(t);
+          }
+          inTable = false;
+          tableRows = [];
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const raw = lines[i];
+          const trimmed = raw.trim();
+
+          if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+            closeLists();
+            inTable = true;
+            const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+            tableRows.push(cells);
+            continue;
+          } else {
+            flushTable();
+          }
+
+          if (!trimmed) {
+            closeLists();
+            continue;
+          }
+
+          // Pass through <details>, </details>, <summary>...</summary>
+          if (/^<\/?(details|summary)[\s>]/i.test(trimmed)) {
+            closeLists();
+            html.push(trimmed);
+            continue;
+          }
+
+          if (/^@@(?:CODE|FIG)_\d+@@$/.test(trimmed)) {
+            closeLists();
+            html.push(trimmed);
+            continue;
+          }
+
+          if (/^---+$/.test(trimmed)) {
+            closeLists();
+            html.push('<hr>');
+            continue;
+          }
+
+          const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+          if (hMatch) {
+            closeLists();
+            const lvl = hMatch[1].length;
+            html.push(`<h${lvl}>${inlineFmt(hMatch[2])}</h${lvl}>`);
+            continue;
+          }
+
+          if (trimmed.startsWith('>')) {
+            closeLists();
+            let qLines = [trimmed.replace(/^>\s?/, '')];
+            while (i + 1 < lines.length && lines[i + 1].trim().startsWith('>')) {
+              i++;
+              qLines.push(lines[i].trim().replace(/^>\s?/, ''));
+            }
+            const joined = qLines.join('<br>');
+            let cls = '';
+            if (/^\s*(?:\*\*)?\s*💡/.test(qLines[0])) cls = ' class="callout-tip"';
+            else if (/^\s*(?:\*\*)?\s*(?:📐|🔬)/.test(qLines[0])) cls = ' class="callout-lab"';
+            else if (/^\s*(?:\*\*)?\s*✋/.test(qLines[0])) cls = ' class="callout-practice"';
+            else if (/^\s*(?:\*\*)?\s*⚠️/.test(qLines[0])) cls = ' class="callout-warn"';
+            html.push(`<blockquote${cls}>${inlineFmt(joined)}</blockquote>`);
+            continue;
+          }
+
+          const ulMatch = raw.match(/^\s*[-*]\s+(.+)$/);
+          if (ulMatch) {
+            if (inOl) { html.push('</ol>'); inOl = false; }
+            if (!inUl) { html.push('<ul>'); inUl = true; }
+            html.push(`<li>${inlineFmt(ulMatch[1])}</li>`);
+            continue;
+          }
+
+          const olMatch = raw.match(/^\s*\d+\.\s+(.+)$/);
+          if (olMatch) {
+            if (inUl) { html.push('</ul>'); inUl = false; }
+            if (!inOl) { html.push('<ol>'); inOl = true; }
+            html.push(`<li>${inlineFmt(olMatch[1])}</li>`);
+            continue;
+          }
+
+          closeLists();
+          html.push(`<p>${inlineFmt(trimmed)}</p>`);
+        }
+        closeLists();
+        flushTable();
+
+        let out = html.join('\n');
+        out = out.replace(/@@FIG_(\d+)@@/g, (_, idx) => figStore[Number(idx)]);
+        out = out.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeStore[Number(idx)]);
+        out = out.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathStore[Number(idx)]);
+        return out;
+      }
+
+      function renderMath(el) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      }
+
+      function updateProgress() {
+        const total = tutorials.length;
+        const done = tutorials.filter(t => readSet.has(t.id)).length;
+        progressText.textContent = `${done} / ${total} pročitano`;
+        progressFill.style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
+      }
+
+      function renderList() {
+        updateProgress();
+        cardsGrid.innerHTML = '';
+        tutorials.forEach((tut, idx) => {
+          const isRead = readSet.has(tut.id);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'tut-card' + (isRead ? ' read' : '');
+          card.innerHTML = `
+            <div class="tut-top">
+              <span class="tut-badge">${tut.icon || '📘'} ${tut.badge}</span>
+              <span class="tut-weeks">${tut.weeks}</span>
+            </div>
+            <div class="tut-title">${tut.title}</div>
+            <div class="tut-sub">${tut.subtitle || ''}</div>
+            <div class="tut-foot">
+              <span>⏱ ~${tut.readMinutes} min</span>
+              <span>${isRead ? '<span class="read-tag">✓ Pročitano</span>' : 'Otvori →'}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openTutorial(idx));
+          cardsGrid.appendChild(card);
+        });
+      }
+
+      function updateMarkBtn() {
+        const tut = tutorials[currentIdx];
+        if (!tut) return;
+        const isRead = readSet.has(tut.id);
+        markReadBtn.textContent = isRead ? '✓ Pročitano (poništi)' : '✓ Označi pročitano';
+        markReadBtn.className = isRead ? 'btn btn-done' : 'btn';
+      }
+
+      function openTutorial(idx) {
+        if (idx < 0 || idx >= tutorials.length) return;
+        currentIdx = idx;
+        const tut = tutorials[idx];
+        articleBody.innerHTML = renderMarkdown(tut.content);
+        renderMath(articleBody);
+        updateMarkBtn();
+        prevTutBtn.disabled = idx === 0;
+        prevTutBtn.style.opacity = idx === 0 ? '0.45' : '1';
+        nextTutBtn.disabled = idx === tutorials.length - 1;
+        nextTutBtn.style.opacity = idx === tutorials.length - 1 ? '0.45' : '1';
+
+        listView.classList.add('hidden');
+        readerView.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        history.replaceState(null, '', '#' + tut.id);
+      }
+
+      function closeReader() {
+        readerView.classList.remove('active');
+        listView.classList.remove('hidden');
+        renderList();
+        history.replaceState(null, '', window.location.pathname);
+      }
+
+      document.getElementById('backBtn').addEventListener('click', closeReader);
+      markReadBtn.addEventListener('click', () => {
+        const tut = tutorials[currentIdx];
+        if (!tut) return;
+        if (readSet.has(tut.id)) readSet.delete(tut.id);
+        else readSet.add(tut.id);
+        saveRead();
+        updateMarkBtn();
+        updateProgress();
+      });
+      prevTutBtn.addEventListener('click', () => openTutorial(currentIdx - 1));
+      nextTutBtn.addEventListener('click', () => openTutorial(currentIdx + 1));
+
+      renderList();
+
+      // Re-render KaTeX once deferred scripts finish loading
+      window.addEventListener('load', () => {
+        if (readerView.classList.contains('active')) renderMath(articleBody);
+        const hashId = window.location.hash.replace('#', '');
+        if (hashId) {
+          const found = tutorials.findIndex(t => t.id === hashId);
+          if (found >= 0) openTutorial(found);
+        }
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

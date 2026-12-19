@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Linearna algebra I — Kolokvij &amp; Usmeni</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-h: 64px;
+    }
+    [data-theme="dark"] {
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      padding-bottom: calc(var(--nav-h) + 20px);
+    }
+    header {
+      position: sticky; top: 0; z-index: 30; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #4f46e5, #6d28d9);
+      color: #fff; font-weight: 800; font-size: 0.85rem; padding: 6px 9px; border-radius: 10px;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; }
+    .brand-sub { font-size: 0.75rem; color: var(--text-muted); }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: 0.9rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 8px; border-radius: 12px; font-weight: 700; font-size: 0.83rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .variant-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .variant-lbl { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); margin-right: 4px; }
+    .v-pill {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .v-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .score-badge {
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 800; padding: 6px 12px; border-radius: 99px; font-size: 0.92rem;
+    }
+    .task-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .task-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .task-title { font-weight: 800; font-size: 1rem; color: var(--primary); }
+    .pts-pill {
+      background: var(--warn-soft); color: var(--warn);
+      font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    }
+    .task-visual {
+      margin: 12px auto 4px;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .task-visual svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+    .tier-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tier-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .tier-btn.open { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .tier-box {
+      display: none; margin-top: 10px; padding: 11px 13px; border-radius: 10px;
+      background: var(--surface-2); border-left: 4px solid var(--primary); font-size: 0.9rem;
+      overflow-x: auto;
+    }
+    .tier-box.show { display: block; }
+    .rubric {
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+    .rubric label {
+      display: flex; align-items: center; gap: 8px; margin: 5px 0; cursor: pointer;
+    }
+    .rubric input[type="checkbox"] { accent-color: var(--success); width: 17px; height: 17px; }
+
+    /* Usmeni flashcards */
+    .usmeni-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .u-stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; text-align: center;
+    }
+    .u-stat strong { display: block; font-size: 1.25rem; }
+    .u-stat span { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .u-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .u-card.st-know { border-left: 5px solid var(--success); }
+    .u-card.st-rev { border-left: 5px solid var(--warn); }
+    .u-card.st-no { border-left: 5px solid var(--danger); }
+    .u-cat { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; }
+    .u-q { font-weight: 700; font-size: 1rem; margin: 4px 0 10px; }
+    .u-ans {
+      display: none; padding: 12px; border-radius: 10px; background: var(--surface-2);
+      margin: 10px 0; font-size: 0.9rem; overflow-x: auto;
+    }
+    .u-ans.show { display: block; }
+    .u-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 9px;
+      padding: 7px 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .st-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .st-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .st-btn.active-know { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .st-btn.active-rev { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+    .st-btn.active-no { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      text-decoration: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 0.72rem; font-weight: 600; padding: 4px 2px;
+    }
+    .nav-item .nav-ic { font-size: 1.25rem; line-height: 1.2; }
+    .nav-item.active { color: var(--primary); background: var(--primary-soft); }
+  </style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">LA1</div>
+      <div>
+        <div class="brand-title">🎯 Kolokvij &amp; Usmeni ispit</div>
+        <div class="brand-sub">2 × 30 bodova kolokvij + 16 usmenih kartica</div>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Promijeni temu">🌙</button>
+  </header>
+
+  <main class="container">
+    <div class="mode-tabs">
+      <button class="tab-btn active" data-tab="k1Panel">📝 1. kolokvij (30 b)</button>
+      <button class="tab-btn" data-tab="k2Panel">📝 2. kolokvij (30 b)</button>
+      <button class="tab-btn" data-tab="usmeniPanel">🎓 Usmeni (22)</button>
+    </div>
+
+    <section id="k1Panel" class="panel active"></section>
+    <section id="k2Panel" class="panel"></section>
+    <section id="usmeniPanel" class="panel"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Glavna navigacija">
+    <a class="nav-item" href="./index.html"><span class="nav-ic">📚</span><span>Tutorijali</span></a>
+    <a class="nav-item" href="./interaktivno.html"><span class="nav-ic">🔬</span><span>Laboratorij</span></a>
+    <a class="nav-item" href="./kvizovi.html"><span class="nav-ic">❓</span><span>Kvizovi</span></a>
+    <a class="nav-item active" href="./kolokvij_simulacija.html"><span class="nav-ic">🎯</span><span>Kolokvij &amp; Usmeni</span></a>
+  </nav>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+      window.__safeStore.setItem('la1_theme', t);
+    }
+    applyTheme(window.__safeStore.getItem('la1_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    function renderMath(el) {
+      if (typeof window.renderMathInElement === 'function') {
+        window.renderMathInElement(el, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false
+        });
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById(b.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ---------------- KOLOKVIJI DATA ----------------
+    const KOLOKVIJI = {
+      k1: {
+        title: 'Simulacija 1. kolokvija (7.12.2026.) — 30 bodova',
+        subtitle: 'Gradivo: Grupe, homomorfizmi, polja, vektori/ravnina, vektorski prostori, linearni operatori.',
+        tasks: [
+          {
+            id: 'k1_t1', title: '1. zadatak: Grupa i inverz', pts: 6,
+            prompt: 'Na skupu $G = \\mathbb{R} \\setminus \\{2\\}$ definirana je operacija $a \\circ b = a + b - \\frac{1}{2}ab$. Pokaži da je $(G, \\circ)$ Abelova grupa i riješi jednadžbu $4 \\circ x = 1$.',
+            tiers: [
+              'Trebaš provjeriti 5 svojstava: zatvorenost ($a \\circ b \\neq 2$), asocijativnost, komutativnost, neutralni element $e$ i inverz $a^{-1} \\in G$.',
+              'Za zatvorenost pretpostavi $a + b - \\frac{1}{2}ab = 2$ i faktoriziraj: $(a-2)(b-2) = 0$. Za neutralni rješavaj $a + e - \\frac{1}{2}ae = a$.',
+              'Zamka: nemoj zaboraviti dokazati da je $a^{-1} \\neq 2$! I kod jednadžbe $4 \\circ x = 1$ možeš ili izravno uvrstiti u formulu ili pomnožiti s $4^{-1}$.',
+              '1) Zatvorenost: $a+b-\\frac{1}{2}ab=2 \\iff 2a+2b-ab-4=0 \\iff -(a-2)(b-2)=0$, nemoguće jer $a,b\\neq 2$. ✓<br>2) Asocijativnost i komutativnost: oba izraza daju $a+b+c-\\frac{1}{2}(ab+ac+bc)+\\frac{1}{4}abc$. ✓<br>3) Neutralni: $e(1-\\frac{1}{2}a)=0 \\implies e=0 \\in G$. ✓<br>4) Inverz: $a+x-\\frac{1}{2}ax=0 \\implies x=\\frac{2a}{a-2} \\in G$ (jer $\\frac{2a}{a-2}=2 \\implies 0=-4$, nemoguće). ✓<br>5) Jednadžba: $4 + x - 2x = 1 \\implies x = 3$.'
+            ],
+            rubric: [
+              { label: 'Dokazana zatvorenost ($a \\circ b \\neq 2$)', pts: 1.5 },
+              { label: 'Dokazana asocijativnost i komutativnost', pts: 1.5 },
+              { label: 'Nađen neutralni $e=0$ i inverz $a^{-1} = \\frac{2a}{a-2} \\in G$', pts: 2 },
+              { label: 'Točno riješena jednadžba $x = 3$', pts: 1 }
+            ]
+          },
+          {
+            id: 'k1_t2', title: '2. zadatak: Ravnina i površina trokuta u $\\mathbb{R}^3$', pts: 6,
+            prompt: 'Zadane su točke $A(1, -1, 2)$, $B(2, 1, 1)$ i $C(0, 2, 3)$. Odredi jednadžbu ravnine koja prolazi tim točkama, površinu trokuta $\\triangle ABC$ i udaljenost ishodišta $O(0,0,0)$ od te ravnine.',
+            svg: '<svg viewBox="0 0 480 185" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="185" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="240" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">Geometrijska skica: ravnina (A, B, C), normala n = AB × AC i udaljenost d</text><polygon points="75,148 345,148 415,88 145,88" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/><polygon points="150,134 295,134 218,98" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/><line x1="150" y1="134" x2="295" y2="134" stroke="#4f46e5" stroke-width="2.6"/><line x1="150" y1="134" x2="218" y2="98" stroke="#0ea5e9" stroke-width="2.6"/><line x1="150" y1="134" x2="150" y2="38" stroke="#ef4444" stroke-width="2.8"/><path d="M 150 122 L 162 122 L 162 134" fill="none" stroke="#ef4444" stroke-width="1.5"/><circle cx="150" cy="134" r="4" fill="#1e293b"/><text x="134" y="140" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#1e293b">A</text><circle cx="295" cy="134" r="4" fill="#4f46e5"/><text x="303" y="139" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#4f46e5">B</text><circle cx="218" cy="98" r="4" fill="#0ea5e9"/><text x="225" y="96" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#0284c7">C</text><text x="160" y="50" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">n = AB × AC</text><text x="225" y="126" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#92400e">P = ½|n|</text><circle cx="370" cy="42" r="4.5" fill="#10b981"/><text x="380" y="46" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#059669">O(0,0,0)</text><line x1="370" y1="42" x2="370" y2="112" stroke="#10b981" stroke-width="2" stroke-dasharray="4,3"/><text x="380" y="80" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#059669">d</text></svg>',
+            tiers: [
+              'Napravi dva vektora iz točke $A$: $\\overrightarrow{AB}$ i $\\overrightarrow{AC}$. Njihov vektorski produkt je normala ravnine $\\vec{n}$.',
+              '$\\overrightarrow{AB} = (1, 2, -1)$, $\\overrightarrow{AC} = (-1, 3, 1)$. Površina trokuta je $\\frac{1}{2}|\\vec{n}|$, a udaljenost točke $(0,0,0)$ od $Ax+By+Cz+D=0$ je $\\frac{|D|}{\\sqrt{A^2+B^2+C^2}}$.',
+              'Zamka: pazi na predznak srednje komponente $\\vec{j}$ kod vektorskog produkta! Uvijek provjeri $\\vec{n}\\cdot\\overrightarrow{AB}=0$.',
+              '$\\vec{n} = \\overrightarrow{AB} \\times \\overrightarrow{AC} = (2 - (-3),\\ -(1 - 1),\\ 3 - (-2)) = (5, 0, 5)$.<br>Jednadžba ravnine kroz $A(1,-1,2)$: $5(x-1) + 0(y+1) + 5(z-2) = 0 \\implies x + z - 3 = 0$.<br>Površina: $P = \\frac{1}{2}|\\vec{n}| = \\frac{1}{2}\\sqrt{25+0+25} = \\frac{5\\sqrt{2}}{2}$.<br>Udaljenost od $(0,0,0)$: $d = \\frac{|-3|}{\\sqrt{1^2+0^2+1^2}} = \\frac{3}{\\sqrt{2}} = \\frac{3\\sqrt{2}}{2}$.'
+            ],
+            rubric: [
+              { label: 'Točan vektorski produkt $\\vec{n} = (5,0,5)$', pts: 2 },
+              { label: 'Točna jednadžba ravnine $x + z - 3 = 0$', pts: 1.5 },
+              { label: 'Točna površina $P = \\frac{5\\sqrt{2}}{2}$', pts: 1.5 },
+              { label: 'Točna udaljenost $d = \\frac{3\\sqrt{2}}{2}$', pts: 1 }
+            ]
+          },
+          {
+            id: 'k1_t3', title: '3. zadatak: Potprostor, baza i dimenzija', pts: 6,
+            prompt: 'Pokaži da je $W = \\{(x, y, z, w) \\in \\mathbb{R}^4 : x - y + 2z = 0,\\ y + z - w = 0\\}$ potprostor od $\\mathbb{R}^4$, te odredi jednu bazu i dimenziju od $W$.',
+            tiers: [
+              'Primijeni kriterij potprostora (3 uvjeta: $0 \\in W$, zatvorenost na $+$ i množenje skalarom), zatim izrazi vezane varijable preko slobodnih.',
+              'Iz jednadžbi: $x = y - 2z$ i $w = y + z$. Slobodne varijable su $y = s$ i $z = t$.',
+              'Zamka: na kraju moraš kratko opravdati zašto su dobiveni bazni vektori linearno nezavisni (npr. nisu proporcionalni).',
+              '1) $0=(0,0,0,0)\\in W$, i za $u,v\\in W, \\alpha\\in\\mathbb{R}$ homogene jednadžbe čuvaju zbroj i skalar $\\implies W \\le \\mathbb{R}^4$.<br>2) $(x,y,z,w) = (s - 2t, s, t, s + t) = s(1,1,0,1) + t(-2,0,1,1)$.<br>3) Vektori $b_1=(1,1,0,1)$ i $b_2=(-2,0,1,1)$ razapinju $W$ i nisu proporcionalni $\\implies$ baza $B=(b_1,b_2)$, $\\dim W = 2$.'
+            ],
+            rubric: [
+              { label: 'Provjerena sva 3 uvjeta potprostora', pts: 2 },
+              { label: 'Ispravno parametriziran opći vektor iz $W$', pts: 2 },
+              { label: 'Navedena baza, opravdana nezavisnost i $\\dim W = 2$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k1_t4', title: '4. zadatak: Linearni operator, jezgra i slika', pts: 6,
+            prompt: 'Zadan je operator $A : \\mathbb{R}^3 \\to \\mathbb{R}^3$, $A(x,y,z) = (x+y+z,\\ x-y+3z,\\ 2x+4z)$. Odredi $\\ker A$, $\\operatorname{Im} A$, njihove baze i dimenzije, te klasificiraj $A$ (monomorfizam/epimorfizam/izomorfizam).',
+            svg: '<svg viewBox="0 0 460 148" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="148" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="230" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">Provjera: dim(ker A) + dim(Im A) = dim(ℝ³) = 3</text><ellipse cx="105" cy="84" rx="82" ry="48" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="105" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#312e81">Domena ℝ³</text><ellipse cx="105" cy="98" rx="54" ry="22" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/><text x="105" y="102" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#991b1b">ker(A) → 0</text><ellipse cx="355" cy="84" rx="82" ry="48" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/><text x="355" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#334155">Kodomena ℝ³</text><ellipse cx="355" cy="92" rx="58" ry="28" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/><text x="355" y="90" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#065f46">Im(A)</text><text x="355" y="105" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#047857">stupci od [A]</text><path d="M 162 62 Q 230 42 296 72" fill="none" stroke="#10b981" stroke-width="2.2"/><text x="230" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#059669">A</text><path d="M 160 100 Q 235 122 308 106" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3"/></svg>',
+            tiers: [
+              'Složi matricu $[A]$ u kanonskoj bazi (slike $e_1,e_2,e_3$ u stupce!). Jezgra su rješenja $[A]v=0$, a slika je razapeta stupcima.',
+              'Matrica je $[A] = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & -1 & 3 \\\\ 2 & 0 & 4 \\end{pmatrix}$. Primijeti da je 3. redak jednak zbroju 1. i 2. retka!',
+              'Zamka: uvijek provjeri teorem o rangu i defektu: $\\dim\\ker A + \\dim\\operatorname{Im} A$ mora biti $3$!',
+              'Gauss na $[A]$: $R_2 \\leftarrow R_2 - R_1$, $R_3 \\leftarrow R_3 - 2R_1$ daje $(1,1,1)$, $(0,-2,2)$, $(0,-2,2) \\to (0,0,0)$.<br>1) $\\ker A$: $-2y+2z=0 \\implies y=z=t$, $x=-2t$. Baza: $\\{(-2,1,1)\\}$, $\\dim\\ker A = 1$.<br>2) $\\operatorname{Im} A$: 1. i 2. stupac su pivotni $\\implies$ baza $\\{(1,1,2), (1,-1,0)\\}$, $\\dim\\operatorname{Im} A = 2$.<br>3) Nije monomorfizam ($\\dim\\ker A = 1 \\neq 0$), nije epimorfizam ($\\dim\\operatorname{Im} A = 2 \\neq 3$), nije izomorfizam.'
+            ],
+            rubric: [
+              { label: 'Ispravna matrica $[A]$', pts: 1 },
+              { label: 'Točna baza i dimenzija za $\\ker A$ ($\\dim=1$)', pts: 2 },
+              { label: 'Točna baza i dimenzija za $\\operatorname{Im} A$ ($\\dim=2$)', pts: 2 },
+              { label: 'Ispravna klasifikacija (ni mono, ni epi, ni izo)', pts: 1 }
+            ]
+          },
+          {
+            id: 'k1_t5', title: '5. zadatak: Polje $\\mathbb{Z}_5$ i kompleksni brojevi', pts: 6,
+            prompt: '(a) U polju $\\mathbb{Z}_5$ riješi jednadžbu $3x + 2 = 1$.<br>(b) U $\\mathbb{C}$ izračunaj $z = \\frac{(2+i)(1-3i)}{1+i}$ i odredi $|z|$.',
+            tiers: [
+              '(a) Oduzmi $2$ u $\\mathbb{Z}_5$, pa pomnoži s $3^{-1}$ u $\\mathbb{Z}_5$. (b) Prvo pomnoži zagrade u brojniku, zatim racionaliziraj nazivnik s $1-i$.',
+              '(a) $1 - 2 = -1 \\equiv 4 \\pmod 5$, a $3 \\cdot 2 = 6 \\equiv 1 \\pmod 5 \\implies 3^{-1} = 2$. (b) $(2+i)(1-3i) = 2 - 6i + i - 3i^2 = 5 - 5i$.',
+              'Zamka: pazi da $i^2 = -1$, pa je $-3i^2 = +3$! Za modul $|z|$ možeš koristiti i $|z| = \\frac{|2+i||1-3i|}{|1+i|}$ kao brzu provjeru.',
+              '(a) $3x \\equiv 4 \\pmod 5 \\implies x = 2 \\cdot 4 = 8 \\equiv 3 \\pmod 5$. (Provjera: $3\\cdot 3+2 = 11 \\equiv 1$ ✓)<br>(b) $z = \\frac{5 - 5i}{1 + i} = \\frac{5(1-i)(1-i)}{2} = \\frac{5(1 - 2i + i^2)}{2} = \\frac{5(-2i)}{2} = -5i$.<br>Modul: $|z| = |-5i| = 5$.'
+            ],
+            rubric: [
+              { label: '(a) Nađen $3^{-1}=2$ i rješenje $x = 3$ u $\\mathbb{Z}_5$', pts: 2.5 },
+              { label: '(b) Točan brojnik $5-5i$ i rezultat $z = -5i$', pts: 2.5 },
+              { label: '(b) Točan modul $|z| = 5$', pts: 1 }
+            ]
+          }
+        ]
+      },
+      k2: {
+        title: 'Simulacija 2. kolokvija (25.1.2027.) — 30 bodova',
+        subtitle: 'Gradivo: Matrice, determinante, rang, sustavi s parametrom, inverz, promjena baze i slične matrice.',
+        tasks: [
+          {
+            id: 'k2_t1', title: '1. zadatak: Inverz i matrična jednadžba', pts: 6,
+            prompt: 'Zadane su matrice $A = \\begin{pmatrix} 1 & 0 & 2 \\\\ 0 & 1 & -1 \\\\ 1 & 1 & 2 \\end{pmatrix}$ i $B = \\begin{pmatrix} 1 \\\\ 2 \\\\ 3 \\end{pmatrix}$. Odredi $A^{-1}$ Gauss–Jordanovim postupkom i riješi jednadžbu $AX = B$.',
+            tiers: [
+              'Složi proširenu matricu $[A \\mid I_3]$ i operacijama redaka svedi lijevu stranu na $I_3$. Zatim izračunaj $X = A^{-1}B$.',
+              'Prvi korak: $R_3 \\leftarrow R_3 - R_1$, zatim $R_3 \\leftarrow R_3 - R_2$. Na $(3,3)$ dobit ćeš pivot $+1$!',
+              'Zamka: na kraju OBAVEZNO provjeri $A \\cdot X = B$ (traje 10 sekundi i jamči pune bodove!).',
+              '$R_3 \\leftarrow R_3 - R_1 - R_2$ daje treći redak $[0, 0, 1 \\mid -1, -1, 1]$.<br>Eliminacija iznad pivota: $R_1 \\leftarrow R_1 - 2R_3$, $R_2 \\leftarrow R_2 + R_3$ daje:<br>$A^{-1} = \\begin{pmatrix} 3 & 2 & -2 \\\\ -1 & 0 & 1 \\\\ -1 & -1 & 1 \\end{pmatrix}$.<br>$X = A^{-1} B = \\begin{pmatrix} 3+4-6 \\\\ -1+0+3 \\\\ -1-2+3 \\end{pmatrix} = \\begin{pmatrix} 1 \\\\ 2 \\\\ 0 \\end{pmatrix}$.'
+            ],
+            rubric: [
+              { label: 'Ispravni Gauss–Jordan koraci do $I_3$', pts: 3 },
+              { label: 'Točna matrica $A^{-1}$', pts: 1.5 },
+              { label: 'Točno rješenje $X = (1, 2, 0)^T$', pts: 1.5 }
+            ]
+          },
+          {
+            id: 'k2_t2', title: '2. zadatak: Determinanta $4\\times 4$ i svojstva', pts: 6,
+            prompt: '(a) Izračunaj $D = \\begin{vmatrix} 1 & 1 & 2 & 0 \\\\ 2 & 3 & 4 & 1 \\\\ -1 & 0 & 1 & 2 \\\\ 0 & 1 & 0 & 1 \\end{vmatrix}$.<br>(b) Ako je $\\det(M) = -2$ za $3\\times 3$ matricu $M$, izračunaj $\\det(3 M^T M^{-1} M^2)$.',
+            tiers: [
+              '(a) Iskoristi elementarne operacije u 1. stupcu da dobiješ nule ispod $a_{11}=1$, pa razvij po 1. stupcu. (b) Koristi $\\det(\\alpha X) = \\alpha^3 \\det(X)$ i multiplikativnost.',
+              '(a) $R_2 \\leftarrow R_2 - 2R_1$, $R_3 \\leftarrow R_3 + R_1$ daje $3\\times 3$ determinantu $\\begin{vmatrix} 1 & 0 & 1 \\\\ 1 & 3 & 2 \\\\ 1 & 0 & 1 \\end{vmatrix}$!',
+              'Zamka u (a): pogledaj 1. i 3. redak dobivene $3\\times 3$ matrice — potpuno su jednaki! U (b) ne zaboravi $3^3 = 27$.',
+              '(a) Nakon $R_2-2R_1$ i $R_3+R_1$ dobivamo $\\begin{vmatrix} 1 & 0 & 1 \\\\ 1 & 3 & 2 \\\\ 1 & 0 & 1 \\end{vmatrix} = 0$ jer su 1. i 3. redak jednaki!<br>(b) $\\det(3 M^T M^{-1} M^2) = 3^3 \\det(M^T) \\det(M^{-1}) \\det(M)^2 = 27 \\cdot (-2) \\cdot \\frac{1}{-2} \\cdot (-2)^2 = 27 \\cdot 4 = 108$.'
+            ],
+            rubric: [
+              { label: '(a) Ispravna redukcija i zaključak $D = 0$', pts: 3.5 },
+              { label: '(b) Primjena $3^3$ i svojstava $\\det \\implies 108$', pts: 2.5 }
+            ]
+          },
+          {
+            id: 'k2_t3', title: '3. zadatak: Sustav s parametrom (Kronecker–Capelli)', pts: 6,
+            prompt: 'Raspravi rješivost sustava u ovisnosti o parametru $a \\in \\mathbb{R}$ i riješi ga u slučaju beskonačno mnogo rješenja:<br>$\\begin{cases} x + y + z = 2 \\\\ 2x + 3y + az = 5 \\\\ x + 2y + (a-1)z = a \\end{cases}$',
+            tiers: [
+              'Svedi proširenu matricu $[A \\mid b]$ Gaussovom eliminacijom do stepenastog oblika, zatim usporedi $r(A)$ i $r([A \\mid b])$.',
+              '$R_2 \\leftarrow R_2 - 2R_1$, $R_3 \\leftarrow R_3 - R_1$, zatim $R_3 \\leftarrow R_3 - R_2$. Dobit ćeš redak $[0, 0, 0 \\mid a - 3]$!',
+              'Zamka: pazi na sva tri slučaja! Ovdje 3. stupac u 3. retku postane $0$ za SVAKI $a$, pa jedinstvenog rješenja uopće NEMA!',
+              'Nakon eliminacije: $\\left(\\begin{array}{ccc|c} 1 & 1 & 1 & 2 \\\\ 0 & 1 & a-2 & 1 \\\\ 0 & 0 & 0 & a-3 \\end{array}\\right)$.<br>• Za $a \\neq 3$: $r(A) = 2 < r([A\\mid b]) = 3 \\implies$ **nema rješenja**.<br>• Za $a = 3$: $r(A) = r([A\\mid b]) = 2 < 3 \\implies$ **beskonačno mnogo rješenja**: $z = t$, $y = 1 - t$, $x = 2 - (1-t) - t = 1$, tj. $(1, 1-t, t)$, $t \\in \\mathbb{R}$.'
+            ],
+            rubric: [
+              { label: 'Točan stepenasti oblik proširene matrice', pts: 2.5 },
+              { label: 'Ispravna rasprava za $a \\neq 3$ i $a = 3$', pts: 2 },
+              { label: 'Točno opće rješenje $(1, 1-t, t)$', pts: 1.5 }
+            ]
+          },
+          {
+            id: 'k2_t4', title: '4. zadatak: Promjena baze i slične matrice', pts: 6,
+            prompt: 'Operator $A : \\mathbb{R}^2 \\to \\mathbb{R}^2$ u kanonskoj bazi ima matricu $[A]_E = \\begin{pmatrix} 4 & -2 \\\\ 1 & 1 \\end{pmatrix}$. Odredi matricu $[A]_{B\'}$ u novoj bazi $B\' = ((2, 1), (1, 1))$.',
+            svg: '<svg viewBox="0 0 460 152" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="152" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="230" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">Komutativni kvadrat: [A]_B\' = P⁻¹ · [A]_E · P</text><rect x="38" y="32" width="110" height="32" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/><text x="93" y="53" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#065f46">[v]_B\'</text><rect x="312" y="32" width="110" height="32" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/><text x="367" y="53" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#065f46">[A(v)]_B\'</text><rect x="38" y="108" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="93" y="129" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#312e81">[v]_E</text><rect x="312" y="108" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="367" y="129" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#312e81">[A(v)]_E</text><line x1="152" y1="48" x2="306" y2="48" stroke="#10b981" stroke-width="2.4"/><text x="230" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#059669">[A]_B\' = P⁻¹ [A]_E P</text><line x1="93" y1="66" x2="93" y2="105" stroke="#4f46e5" stroke-width="2.2"/><text x="80" y="90" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#4f46e5">P ↓</text><line x1="152" y1="124" x2="306" y2="124" stroke="#0ea5e9" stroke-width="2.4"/><text x="230" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#0284c7">[A]_E →</text><line x1="367" y1="105" x2="367" y2="66" stroke="#4f46e5" stroke-width="2.2"/><text x="378" y="90" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#4f46e5">↑ P⁻¹</text></svg>',
+            tiers: [
+              'Složi nove bazne vektore u STUPCE matrice prijelaza $P$, izračunaj $P^{-1}$ i primijeni $[A]_{B\'} = P^{-1}[A]_E P$.',
+              '$P = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$, $\\det(P) = 1$, pa je $P^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$.',
+              'Zamka: pazi na redoslijed $P^{-1} A P$! Na kraju provjeri trag ($4+1=5$) i determinantu ($4+2=6$).',
+              '$[A]_E P = \\begin{pmatrix} 4 & -2 \\\\ 1 & 1 \\end{pmatrix}\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} = \\begin{pmatrix} 6 & 2 \\\\ 3 & 2 \\end{pmatrix}$.<br>$[A]_{B\'} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}\\begin{pmatrix} 6 & 2 \\\\ 3 & 2 \\end{pmatrix} = \\begin{pmatrix} 3 & 0 \\\\ 0 & 2 \\end{pmatrix}$.<br>Provjera: $\\operatorname{tr} = 3+2 = 5$ ✓, $\\det = 3\\cdot 2 = 6$ ✓!'
+            ],
+            rubric: [
+              { label: 'Točna matrica prijelaza $P$ (stupci!)', pts: 1.5 },
+              { label: 'Točan inverz $P^{-1}$', pts: 1.5 },
+              { label: 'Točan produkt $[A]_{B\'} = \\operatorname{diag}(3, 2)$', pts: 3 }
+            ]
+          },
+          {
+            id: 'k2_t5', title: '5. zadatak: Cramerovo pravilo i adjungirana matrica', pts: 6,
+            prompt: 'Za matricu $A = \\begin{pmatrix} 1 & 2 & 0 \\\\ 0 & 1 & 1 \\\\ 2 & 0 & 1 \\end{pmatrix}$ odredi $\\det(A)$, $\\operatorname{adj}(A)$, te pomoću Cramerovog pravila samo nepoznanicu $z$ u sustavu $Ax = (3, 2, 1)^T$.',
+            tiers: [
+              'Izračunaj $\\det(A)$ i svih 9 kofaktora $A_{ij} = (-1)^{i+j}M_{ij}$, pa ih **transponiraj** za $\\operatorname{adj}(A)$. Za $z$ zamijeni 3. stupac s $b$.',
+              '$\\det(A) = 1(1-0) - 2(0-2) = 5$. Za $z$: $\\det(A_3) = \\begin{vmatrix} 1 & 2 & 3 \\\\ 0 & 1 & 2 \\\\ 2 & 0 & 1 \\end{vmatrix}$.',
+              'Zamka: najčešća greška je zaboraviti TRANSPONIRATI matricu kofaktora pri pisanju $\\operatorname{adj}(A)$!',
+              '$\\det(A) = 5$. Matrica kofaktora je $\\begin{pmatrix} 1 & 2 & -2 \\\\ -2 & 1 & 4 \\\\ 2 & -1 & 1 \\end{pmatrix}$, pa transponiranjem:<br>$\\operatorname{adj}(A) = \\begin{pmatrix} 1 & -2 & 2 \\\\ 2 & 1 & -1 \\\\ -2 & 4 & 1 \\end{pmatrix}$.<br>$\\det(A_3) = 1(1-0) - 2(0-4) + 3(0-2) = 1 + 8 - 6 = 3 \\implies z = \\frac{3}{5}$.'
+            ],
+            rubric: [
+              { label: 'Točna $\\det(A) = 5$', pts: 1 },
+              { label: 'Točna $\\operatorname{adj}(A)$ (uključujući transponiranje!)', pts: 3 },
+              { label: 'Točno $z = \\frac{3}{5}$ po Crameru', pts: 2 }
+            ]
+          }
+        ]
+      },
+      k1_2425: {
+        title: 'UNIRI 1. kolokvij — 2024./2025. (Grupa A · 30 bodova)',
+        subtitle: 'Pravi UNIRI ispit (Merlin arhiva): grupe/polja, homomorfizam, vektori, pravci/ravnina, promjena baze u V³.',
+        tasks: [
+          {
+            id: 'k1_2425_t1', title: '1. zadatak: Grupa (S, +₂) i polinomi P₁(F)', pts: 8,
+            prompt: 'a) (3 b) Na skupu $S = \\{(x,y) \\mid x,y \\in \\{0,1\\}\\}$ definirano je $+_2$ (zbrajanje po koordinatama mod 2). Ispitajte je li $(S,+_2)$ Abelova grupa te odredite red grupe i red svih elemenata.<br>b) (5 b) Ispitajte je li $(P_1(F), +, \\cdot)$ prsten, tijelo, polje, gdje je $P_1(F)$ skup polinoma stupnja $\\le 1$ nad poljem $F$.',
+            tiers: [
+              'Za a) provjeri zatvorenost, asocijativnost, neutralni $(0,0)$, inverze (svaki je sam sebi inverz!) i komutativnost. Za b) pazi na zatvorenost množenja!',
+              'U b): pomnoži dva polinoma stupnja 1, npr. $p(t)=t$ i $q(t)=t$: koliki je stupanj umnoška $p(t)\\cdot q(t)$?',
+              'Zamka u b): studenti automatski krenu provjeravati prsten bez da vide da $t \\cdot t = t^2 \\notin P_1(F)$ — množenje uopće NIJE binarna operacija na $P_1(F)$!',
+              'a) $(S,+_2) \\cong \\mathbb{Z}_2 \\times \\mathbb{Z}_2$ (Kleinova 4-grupa): zatvorena, asocijativna, komutativna, neutralni $e=(0,0)$, svaki $x$ ima inverz $x^{-1}=x$. Red grupe $|S|=4$; $\\operatorname{ord}(0,0)=1$, a $\\operatorname{ord}(1,0)=\\operatorname{ord}(0,1)=\\operatorname{ord}(1,1)=2$.<br>b) $(P_1(F), +, \\cdot)$ NIJE prsten (pa ni tijelo ni polje) jer množenje nije zatvoreno na $P_1(F)$: npr. $t \\in P_1(F)$, ali $t \\cdot t = t^2 \\notin P_1(F)$.'
+            ],
+            rubric: [
+              { label: 'Dokazano da je $(S,+_2)$ Abelova grupa', pts: 2 },
+              { label: 'Točan red grupe ($4$) i redovi elemenata ($1, 2, 2, 2$)', pts: 1 },
+              { label: 'Uočeno i dokazano da množenje nije zatvoreno u $P_1(F)$ ($t^2 \\notin P_1(F)$)', pts: 5 }
+            ]
+          },
+          {
+            id: 'k1_2425_t2', title: '2. zadatak: Homomorfizam det-tipa A → ℝ\\{0}', pts: 5,
+            prompt: 'Dana je grupa $(A, \\star)$, $A = \\{(a,b,c,d)\\in\\mathbb{R}^4 \\mid ad\\neq bc\\}$ s operacijom $(a_1,a_2,a_3,a_4)\\star(b_1,b_2,b_3,b_4) = (a_1b_1+a_2b_3,\\, a_1b_2+a_2b_4,\\, a_3b_1+a_4b_3,\\, a_3b_2+a_4b_4)$ i $(\\mathbb{R}\\setminus\\{0\\},\\cdot)$. Ispitajte je li $f(x,y,z,w)=xw-yz$ homomorfizam. Navedite barem 2 elementa iz $\\ker f$ i ispitajte je li monomorfizam, epimorfizam, izomorfizam.',
+            tiers: [
+              'Prepoznaj da je $(A,\\star)$ zapravo grupa regularnih $2\\times 2$ matrica $GL_2(\\mathbb{R})$, a $f$ je determinanta!',
+              'Provjeri $f((a_1,a_2,a_3,a_4)\\star(b_1,b_2,b_3,b_4)) = (a_1a_4-a_2a_3)(b_1b_4-b_2b_3)$ raspisom (ili preko $\\det(XY)=\\det X\\det Y$).',
+              'Neutralni element u $(\\mathbb{R}\\setminus\\{0\\}, \\cdot)$ je $1$, NE $0$! Zato je $\\ker f = \\{(x,y,z,w) : xw-yz = 1\\}$.',
+              'Raspisom se dobiva $f(u\\star v) = f(u)\\cdot f(v)$, pa $f$ JEST homomorfizam.<br>Elementi u $\\ker f$ ($xw-yz=1$): npr. $(1,0,0,1)$ i $(1,1,0,1)$ (ili $(-1,0,0,-1)$).<br>• Nije monomorfizam jer $|\\ker f| > 1$.<br>• JEST epimorfizam jer za svaki $r\\in\\mathbb{R}\\setminus\\{0\\}$ vrijedi $f(r,0,0,1)=r$.<br>• Nije izomorfizam (nije injekcija).'
+            ],
+            rubric: [
+              { label: 'Dokazano $f(u\\star v) = f(u)f(v)$', pts: 2 },
+              { label: 'Dva ispravna elementa u $\\ker f$ ($xw-yz=1$)', pts: 1.5 },
+              { label: 'Točno: epimorfizam DA, monomorfizam/izomorfizam NE', pts: 1.5 }
+            ]
+          },
+          {
+            id: 'k1_2425_t3', title: '3. zadatak: Vektori i kut u ℝ³', pts: 5,
+            prompt: 'Dane su točke $A(0,4,-1)$ i $B(1,4,1)$.<br>a) (1 b) Zadajte točke $C, D$ tako da $\\overrightarrow{AB}$ i $\\overrightarrow{CD}$ budu različite orijentirane dužine, a isti vektor.<br>b) (2 b) Odredite dva linearno nezavisna vektora $\\vec{v}_1, \\vec{v}_2 \\perp \\overrightarrow{AB}$.<br>c) (2 b) Odredite mjeru kuta između $\\overrightarrow{AB}$ i $\\vec{u}=(3,0,1)$.',
+            tiers: [
+              '$\\overrightarrow{AB} = B - A = (1, 0, 2)$. Za a) samo pomakni $A$ i $B$ za isti vektor (npr. $C(0,0,0), D(1,0,2)$).',
+              'Za b) rješavaj $(x,y,z)\\cdot(1,0,2) = x + 2z = 0$ i odaberi dva nekolinearna rješenja. Za c) koristi $\\cos\\varphi = \\frac{\\overrightarrow{AB}\\cdot\\vec{u}}{|\\overrightarrow{AB}||\\vec{u}|}$.',
+              'Zamka: u b) obavezno provjeri da $\\vec{v}_1$ i $\\vec{v}_2$ nisu proporcionalni (npr. $(0,1,0)$ i $(-2,0,1)$)!',
+              'a) $\\overrightarrow{AB}=(1,0,2)$. Npr. $C(0,0,0)$ i $D(1,0,2)$: različite dužine, isti vektor.<br>b) $x+2z=0 \\implies$ npr. $\\vec{v}_1=(0,1,0)$ i $\\vec{v}_2=(-2,0,1)$ (očito linearno nezavisni).<br>c) $\\overrightarrow{AB}\\cdot(3,0,1)=3+0+2=5$, $|\\overrightarrow{AB}|=\\sqrt{5}$, $|(3,0,1)|=\\sqrt{10}$.<br>$\\cos\\varphi = \\frac{5}{\\sqrt{50}} = \\frac{\\sqrt{2}}{2} \\implies \\varphi = 45^\\circ = \\frac{\\pi}{4}$.'
+            ],
+            rubric: [
+              { label: 'Ispravne točke $C, D$', pts: 1 },
+              { label: 'Dva linearno nezavisna okomita vektora', pts: 2 },
+              { label: 'Točan kut $\\varphi = 45^\\circ$ ($\\pi/4$)', pts: 2 }
+            ]
+          },
+          {
+            id: 'k1_2425_t4', title: '4. zadatak: Položaj pravaca i ravnina', pts: 6,
+            prompt: 'Dani su pravci $p: \\frac{x-2}{1} = \\frac{y}{0} = \\frac{z+1}{1}$ i $q: \\frac{x-2}{1} = \\frac{y+1}{1} = \\frac{z}{2}$.<br>a) (2 b) Odredite međusobni položaj pravaca $p$ i $q$.<br>b) (4 b) Odredite ravninu $\\pi$ koja sadrži pravac $p$ i paralelna je s pravcem $q$.',
+            tiers: [
+              'Očitaj točke i vektore smjera: $P(2,0,-1),\\; \\vec{v}_p=(1,0,1)$ i $Q(2,-1,0),\\; \\vec{v}_q=(1,1,2)$.',
+              'Provjeri kolinearnost $\\vec{v}_p, \\vec{v}_q$, zatim mješoviti produkt $(\\overrightarrow{PQ}, \\vec{v}_p, \\vec{v}_q)$. Ako je $\\neq 0$, pravci su mimoilazni!',
+              'Normala tražene ravnine je $\\vec{n} = \\vec{v}_p \\times \\vec{v}_q$, a ravnina prolazi točkom $P(2,0,-1)$ (NE točkom $Q$!).',
+              'a) $\\overrightarrow{PQ} = (0,-1,1)$, $\\vec{n} = \\vec{v}_p \\times \\vec{v}_q = (-1,-1,1) \\neq \\vec{0}$ (nisu paralelni). Mješoviti produkt $\\overrightarrow{PQ}\\cdot\\vec{n} = 0 + 1 + 1 = 2 \\neq 0 \\implies$ pravci su <strong>mimoilazni</strong>.<br>b) Normala $\\vec{n} = (-1,-1,1)$ (ili $(1,1,-1)$), točka $P(2,0,-1)$:<br>$1(x-2) + 1(y-0) - 1(z+1) = 0 \\implies x + y - z - 3 = 0$.'
+            ],
+            rubric: [
+              { label: 'Dokazano da su pravci mimoilazni (mješoviti produkt $=2\\neq 0$)', pts: 2 },
+              { label: 'Točna normala $\\vec{n} = (-1,-1,1)$', pts: 2 },
+              { label: 'Točna jednadžba ravnine $x + y - z - 3 = 0$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k1_2425_t5', title: '5. zadatak: Baze u V³ i promjena koordinata', pts: 6,
+            prompt: 'Dokažite da su $B_1 = \\{\\vec{i}+\\vec{j},\\; \\vec{i}+\\vec{k},\\; -\\vec{j}-\\vec{k}\\}$ i $B_2 = \\{\\vec{i}-\\vec{j},\\; \\vec{k}+\\vec{i},\\; \\vec{i}\\}$ baze prostora $V^3$. Odredite koordinate vektora koji u bazi $B_1$ ima koordinate $(2, 1, -1)$ u bazi $B_2$.',
+            tiers: [
+              'Tri vektora u $V^3$ čine bazu $\\iff$ determinanta matrice njihovih koordinata (ili mješoviti produkt) nije $0$.',
+              'Prvo izračunaj vektor u standardnoj bazi: $\\vec{v} = 2(\\vec{i}+\\vec{j}) + 1(\\vec{i}+\\vec{k}) - 1(-\\vec{j}-\\vec{k})$, pa riješi $\\vec{v} = \\alpha(\\vec{i}-\\vec{j}) + \\beta(\\vec{i}+\\vec{k}) + \\gamma\\vec{i}$.',
+              'Zamka: pazi na redoslijed vektora u $B_2$: 1. je $(1,-1,0)$, 2. je $(1,0,1)$, 3. je $(1,0,0)$!',
+              '$\\det B_1 = \\begin{vmatrix}1&1&0\\\\1&0&-1\\\\0&1&-1\\end{vmatrix} = 2 \\neq 0$ i $\\det B_2 = \\begin{vmatrix}1&1&1\\\\-1&0&0\\\\0&1&0\\end{vmatrix} = -1 \\neq 0 \\implies$ oba skupa su baze.<br>U standardnoj bazi: $\\vec{v} = 2(1,1,0)+(1,0,1)-(0,-1,-1) = (3,3,2)$.<br>Sustav za $B_2$: $\\alpha+\\beta+\\gamma = 3$, $-\\alpha = 3$, $\\beta = 2 \\implies \\alpha = -3,\\; \\beta = 2,\\; \\gamma = 4$.<br>Dakle $[\\vec{v}]_{B_2} = (-3, 2, 4)$.'
+            ],
+            rubric: [
+              { label: 'Dokazano da su $B_1$ i $B_2$ baze ($\\det = 2$ i $-1$)', pts: 2 },
+              { label: 'Točan zapis u standardnoj bazi $\\vec{v} = (3, 3, 2)$', pts: 2 },
+              { label: 'Točne koordinate u $B_2$: $(-3, 2, 4)$', pts: 2 }
+            ]
+          }
+        ]
+      },
+      k1_2526: {
+        title: 'UNIRI 1. kolokvij — 2025./2026. (30 bodova)',
+        subtitle: 'Pravi UNIRI ispit (Merlin arhiva): produkt grupa & ℤₙ, izomorfizam & red, vektori, osna simetrija u ℝ³, S∩T i S+T u ℝ⁴.',
+        tasks: [
+          {
+            id: 'k1_2526_t1', title: '1. zadatak: Produkt grupa i prsteni ℤ₃, ℤ₆', pts: 5,
+            prompt: 'a) (2 b) Za Abelovu grupu $(G,\\star)$ i grupu $(S,\\triangle)$ ispitajte je li $A=S\\times G$ s $(a_1,b_1)+(a_2,b_2)=(a_1\\triangle a_2, b_1\\star b_2)$ grupa i je li komutativna.<br>b) (3 b) Ispitajte je li $(\\mathbb{Z}_n, +_n, \\cdot_n)$ prsten/tijelo/polje za $n=3$ i $n=6$.',
+            tiers: [
+              'U a) sva grupovna svojstva idu po koordinatama! Pazi na komutativnost: $G$ jest Abelova, ali za $S$ to NIJE zadano!',
+              'U b) $\\mathbb{Z}_n$ je uvijek komutativan prsten s jedinicom; polje (i tijelo) je $\\iff n$ je prost.',
+              'Zamka u a): nemoj napisati da je $A$ Abelova — ako $S$ nije Abelova, nije ni $A$!',
+              'a) JEST grupa: neutralni $(e_S, e_G)$, inverz $(a^{-1}, b^{-1})$, asocijativnost po koordinatama. NIJE nužno komutativna jer $(S,\\triangle)$ nije nužno Abelova (komutativna je $\\iff S$ je Abelova).<br>b) $n=3$ (prost): prsten, tijelo i polje (inverzi: $1^{-1}=1, 2^{-1}=2$).<br>$n=6$ (složen): komutativan prsten s jedinicom, ali NIJE tijelo ni polje (djelitelji nule: $2\\cdot 3 \\equiv 0 \\pmod 6$, elementi $2,3,4$ nemaju inverz).'
+            ],
+            rubric: [
+              { label: 'Dokazano da je $A$ grupa + ispravan zaključak o komutativnosti', pts: 2 },
+              { label: 'Točna klasifikacija za $\\mathbb{Z}_3$ (polje) i $\\mathbb{Z}_6$ (samo prsten)', pts: 3 }
+            ]
+          },
+          {
+            id: 'k1_2526_t2', title: '2. zadatak: Red elementa pod izomorfizmom i ℤ₄ vs ℤ₂×ℤ₂', pts: 6,
+            prompt: 'a) (3 b) Ako je $f: G \\to H$ izomorfizam konačnih grupa i $\\operatorname{ord}(a)=n$, dokažite da je $\\operatorname{ord}(f(a))=n$.<br>b) (3 b) Odredite redove grupa i svih elemenata u $(\\mathbb{Z}_4, +_4)$ i $(\\mathbb{Z}_2\\times\\mathbb{Z}_2, +_2)$. Jesu li izomorfne?',
+            tiers: [
+              'Za a) trebaš pokazati dva koraka: (1) $(f(a))^n = e_H$, i (2) nijedan manji $1\\le k < n$ ne daje $(f(a))^k = e_H$ (tu koristiš injektivnost $f$!).',
+              'Za b) izračunaj red svakog od 4 elementa u obje grupe i usporedi pomoću a).',
+              'Zamka u a): pokazati samo $f(a)^n = f(a^n) = f(e_G) = e_H$ nije dovoljno — to daje samo $\\operatorname{ord}(f(a)) \\mid n$!',
+              'a) $(f(a))^n = f(a^n) = f(e_G) = e_H$. Ako je $(f(a))^k = e_H$ za $1\\le k\\le n$, onda $f(a^k)=f(e_G)$. Zbog injektivnosti $f$, $a^k = e_G$, pa po minimalnosti reda $k \\ge n \\implies \\operatorname{ord}(f(a))=n$.<br>b) Obje grupe imaju red $4$. U $\\mathbb{Z}_4$: redovi su $\\operatorname{ord}(0)=1, \\operatorname{ord}(2)=2, \\operatorname{ord}(1)=\\operatorname{ord}(3)=4$. U $\\mathbb{Z}_2\\times\\mathbb{Z}_2$: $\\operatorname{ord}(0,0)=1$, ostala 3 elementa imaju red $2$. Budući da $\\mathbb{Z}_4$ ima element reda $4$, a $\\mathbb{Z}_2\\times\\mathbb{Z}_2$ nema, po a) NISU izomorfne!'
+            ],
+            rubric: [
+              { label: 'Potpun dokaz u a) (uključujući minimalnost putem injektivnosti)', pts: 3 },
+              { label: 'Točni redovi elemenata + zaključak da nisu izomorfne', pts: 3 }
+            ]
+          },
+          {
+            id: 'k1_2526_t3', title: '3. zadatak: Jedinični vektor, sinus kuta i površina', pts: 6,
+            prompt: 'Dan je vektor $\\vec{a}=\\vec{i}-\\vec{j}+\\vec{k}$.<br>a) (1.5 b) Zadajte različite točke $A,B,C,D$ da je $\\overrightarrow{AB}=\\vec{a}$ i $\\overrightarrow{CD}=-\\vec{a}$. Jesu li jedinstvene?<br>b) (1.5 b) Zadajte jedinični $\\vec{b}$ takav da je $\\vec{a}\\cdot\\vec{b}=1$. Koliko ih ima?<br>c) (1.5 b) Odredite $\\sin\\angle(\\vec{a},\\vec{b})$. d) (1.5 b) Odredite površinu paralelograma razapetog s $\\vec{a}$ i $\\vec{b}$.',
+            tiers: [
+              'Za b) najlakši jedinični vektor je koordinatni, npr. $\\vec{b}=(1,0,0)$! Provjeri $|\\vec{b}|=1$ i $\\vec{a}\\cdot\\vec{b}=1$.',
+              'Za c) koristi $\\cos\\varphi = \\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}||\\vec{b}|} = \\frac{1}{\\sqrt{3}}$, pa $\\sin\\varphi = \\sqrt{1-\\cos^2\\varphi}$. Za d) $P = |\\vec{a}||\\vec{b}|\\sin\\varphi$.',
+              'Pazi na oba dodatna pitanja: točke NISU jedinstvene (beskonačno mnogo), i vektora $\\vec{b}$ ima beskonačno mnogo (tvore stožac oko $\\vec{a}$)!',
+              'a) Npr. $A(0,0,0), B(1,-1,1), C(2,0,0), D(1,1,-1)$. Nisu jedinstvene (beskonačno mnogo).<br>b) Npr. $\\vec{b}=(1,0,0)$ (ili $(0,-1,0)$ ili $(0,0,1)$). Ima ih beskonačno mnogo (kružnica jediničnih vektora pod stalnim kutom prema $\\vec{a}$).<br>c) $|\\vec{a}|=\\sqrt{3}, |\\vec{b}|=1 \\implies \\cos\\varphi = \\frac{1}{\\sqrt{3}} \\implies \\sin\\varphi = \\sqrt{1 - \\frac{1}{3}} = \\sqrt{\\frac{2}{3}}$.<br>d) $P = |\\vec{a}||\\vec{b}|\\sin\\varphi = \\sqrt{3}\\cdot 1\\cdot\\sqrt{\\frac{2}{3}} = \\sqrt{2}$.'
+            ],
+            rubric: [
+              { label: 'Ispravne točke $A,B,C,D$ + nisu jedinstvene', pts: 1.5 },
+              { label: 'Jedinični $\\vec{b}$ + beskonačno mnogo rješenja', pts: 1.5 },
+              { label: 'Točan $\\sin\\varphi = \\sqrt{2/3}$', pts: 1.5 },
+              { label: 'Točna površina $P = \\sqrt{2}$', pts: 1.5 }
+            ]
+          },
+          {
+            id: 'k1_2526_t4', title: '4. zadatak: Položaj pravca i ravnine + osna simetrija u ℝ³', pts: 6,
+            prompt: 'Dani su pravac $p: \\frac{x-1}{0} = \\frac{y}{1} = \\frac{z-1}{1}$ i ravnina $\\pi: x+y+z=2$.<br>a) (2 b) Odredite odnos $p$ i $\\pi$.<br>b) (4 b) Odredite točku $S$ osnosimetričnu točki $T(0,1,4)$ s obzirom na pravac $p$.',
+            tiers: [
+              'Parametarski zapis pravca $p$: $x=1,\\; y=t,\\; z=1+t$. Uvrsti u $\\pi$ za a).',
+              'Za b) nađi ortogonalnu projekciju $H \\in p$ točke $T$ iz uvjeta $\\overrightarrow{TH}\\cdot\\vec{v}_p = 0$, pa $S = 2H - T$!',
+              'Zamka: $H$ je polovište dužine $TS$, dakle $H = \\frac{T+S}{2} \\implies S = 2H - T$ (nemoj zamijeniti $T$ i $H$)!',
+              'a) Uvrštavanjem $p$ u $\\pi$: $1 + t + (1+t) = 2 \\implies 2t = 0 \\implies t = 0$. Pravac <strong>probada</strong> ravninu u točki $P(1,0,1)$.<br>b) $H(1, t, 1+t)$, $\\overrightarrow{TH} = (1, t-1, t-3)$, $\\vec{v}_p = (0,1,1)$.<br>$\\overrightarrow{TH}\\cdot\\vec{v}_p = (t-1)+(t-3) = 2t-4 = 0 \\implies t = 2 \\implies H(1,2,3)$.<br>Simetrična točka: $S = 2H - T = (2,4,6) - (0,1,4) = (2, 3, 2)$.'
+            ],
+            rubric: [
+              { label: 'Pravac probada ravninu u $P(1,0,1)$', pts: 2 },
+              { label: 'Točna projekcija $H(1,2,3)$ ($t=2$)', pts: 2 },
+              { label: 'Točna simetrična točka $S(2,3,2)$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k1_2526_t5', title: '5. zadatak: Potprostori S, T, S∩T, S+T u ℝ⁴', pts: 7,
+            prompt: 'a) (2 b) Definirajte bazu vektorskog prostora i sumu $S+T$.<br>b) (5 b) Zadani su $S=\\{(a,b,c,d)\\in\\mathbb{R}^4 \\mid a+b-c=0\\}$ i $T=\\{(a,b,c,d)\\in\\mathbb{R}^4 \\mid a-b-c+d=0,\\; d-a=0\\}$. Odredite baze i dimenzije za $S, T, S\\cap T, S+T$. Odredite $x\\in\\mathbb{R}$ tako da $A(2,1,x,2)\\in S\\cap T$ i koordinate od $A$ u bazama $B_S$ i $B_T$.',
+            tiers: [
+              'Iz jednadžbe za $S$: $c=a+b$ (3 slobodna parametra $a,b,d \\implies \\dim S = 3$). Iz $T$: $d=a$ i $c=2a-b$ (2 slobodna parametra $\\implies \\dim T = 2$).',
+              'Za $S\\cap T$ izjednači $c$: $a+b = 2a-b \\implies a = 2b$, pa je $c=3b, d=2b$. Zatim Grassmann: $\\dim(S+T) = 3 + 2 - 1 = 4 \\implies S+T = \\mathbb{R}^4$!',
+              'Za točku $A(2,1,x,2)$: provjeri oba uvjeta $2+1-x=0$ i $2-1-x+2=0 \\implies x=3$.',
+              'a) Baza: linearno nezavisan skup koji razapinje $V$. Suma: $S+T = \\{s+t \\mid s\\in S, t\\in T\\}$.<br>b) • $B_S = \\{(1,0,1,0),(0,1,1,0),(0,0,0,1)\\}$, $\\dim S = 3$.<br>• $B_T = \\{(1,0,2,1),(0,1,-1,0)\\}$, $\\dim T = 2$.<br>• $S\\cap T$: $(2b, b, 3b, 2b) \\implies B_{S\\cap T} = \\{(2,1,3,2)\\}$, $\\dim(S\\cap T)=1$.<br>• $\\dim(S+T) = 3+2-1 = 4 \\implies S+T = \\mathbb{R}^4$ (baza: standardna baza $E_4$).<br>• $A(2,1,x,2) \\in S\\cap T \\implies x = 3$. Koordinate: $[A]_{B_S} = (2, 1, 2)$, $[A]_{B_T} = (2, 1)$.'
+            ],
+            rubric: [
+              { label: 'Ispravne definicije baze i sume $S+T$', pts: 2 },
+              { label: 'Točne baze i dimenzije za $S$ (3), $T$ (2), $S\\cap T$ (1), $S+T$ (4)', pts: 3 },
+              { label: 'Točno $x=3$ i koordinate $[A]_{B_S}=(2,1,2)$, $[A]_{B_T}=(2,1)$', pts: 2 }
+            ]
+          }
+        ]
+      },
+      k2_2425: {
+        title: 'UNIRI 2. kolokvij — 2024./2025. (Grupa B · 30 bodova)',
+        subtitle: 'Pravi UNIRI ispit (Merlin arhiva): L∩[M], n×n determinanta, f: M₂→ℝ³ s tr, matrična jednadžba + 4×4 rang(λ), prijelaz T i T⁻¹.',
+        tasks: [
+          {
+            id: 'k2_2425_t1', title: '1. zadatak: Potprostor M i presjek L ∩ [M]', pts: 5,
+            prompt: 'Zadani su $L=[\\{(1,0,1),(1,1,-1)\\}]$ i $M=\\{\\alpha(0,1,1)+\\beta(-1,0,1) \\mid \\alpha,\\beta\\in\\mathbb{R}\\}$.<br>a) (2 b) Ispitajte je li $M \\le \\mathbb{R}^3$ i odredite $[M]$.<br>b) (3 b) Odredite $L\\cap [M]$ te bazu i dimenziju od $L\\cap [M]$.',
+            tiers: [
+              'Primijeti da je $M$ po definiciji skup svih linearnih kombinacija vektora $(0,1,1)$ i $(-1,0,1)$ — dakle $M = [M]$ jest potprostor!',
+              'Za $L\\cap M$ izjednači $c_1(1,0,1)+c_2(1,1,-1) = \\alpha(0,1,1)+\\beta(-1,0,1)$ i riješi homogeni sustav.',
+              'Brza provjera: i $L$ i $M$ su 2D ravnine kroz ishodište u $\\mathbb{R}^3$ (nisu paralelne), pa njihov presjek mora biti 1D pravac!',
+              'a) $M$ JEST potprostor od $\\mathbb{R}^3$ (linearna ljuska dvaju vektora), pa je $[M]=M$.<br>b) Sustav: $c_1+c_2=-\\beta$, $c_2=\\alpha$, $c_1-c_2=\\alpha+\\beta$. Uvrštavanjem $\\alpha=c_2, \\beta=-c_1-c_2$ u 3. jednadžbu: $c_1-c_2 = c_2 - c_1 - c_2 \\implies c_2 = 2c_1$.<br>Vektori presjeka: $c_1(1,0,1) + 2c_1(1,1,-1) = c_1(3, 2, -1)$.<br>Baza: $\\{(3,2,-1)\\}$, $\\dim(L\\cap[M]) = 1$.'
+            ],
+            rubric: [
+              { label: 'Dokazano $M \\le \\mathbb{R}^3$ i $[M]=M$', pts: 2 },
+              { label: 'Točan presjek, baza $\\{(3,2,-1)\\}$ i $\\dim = 1$', pts: 3 }
+            ]
+          },
+          {
+            id: 'k2_2425_t2', title: '2. zadatak: n×n determinanta i svojstva', pts: 4,
+            prompt: 'Zadane su $A \\in M_n(\\mathbb{R})$ s dijagonalom $(2, 3, 4, \\dots, n, n+1)$ i svim vandijagonalnim elementima jednakim $2$, te $B \\in M_x(\\mathbb{R})$ (sve jedinice). Odredite $x$ da $A$ i $B$ budu ulančane te izračunajte $\\det(A)$, $\\det(A^2)$, $\\det(B)$ i $\\det(A\\cdot B^T)$.',
+            tiers: [
+              'Za ulančanost $A\\cdot B$ broj stupaca $A$ ($n$) mora biti jednak broju redaka $B$ ($x$), dakle $x = n$.',
+              'Za $\\det(A)$: oduzmi 1. redak od svih ostalih redaka ($R_i \\leftarrow R_i - R_1$ za $i=2,\\dots,n$)! Dobivaš gornjetrokutastu matricu!',
+              'Pazi na slučaj $n=1$ vs $n\\ge 2$ za $\\det(B)$! Za $n\\ge 2$ matrica $B$ ima jednake retke pa je $\\det(B)=0$.',
+              'Ulančane za $x = n$.<br>Oduzimanjem $R_1$ od $R_2,\\dots,R_n$ dobivamo gornjetrokutastu matricu s dijagonalom $(2, 1, 2, 3, \\dots, n-1)$:<br>• $\\det(A) = 2 \\cdot 1 \\cdot 2 \\cdots (n-1) = 2(n-1)!$.<br>• $\\det(A^2) = (\\det A)^2 = 4\\big((n-1)!\\big)^2$.<br>• Za $n\\ge 2$: $B$ ima identične retke $\\implies \\det(B) = 0$ i $\\det(A B^T) = \\det(A)\\det(B) = 0$ (za $n=1$: $\\det B=1, \\det(AB^T)=2$).'
+            ],
+            rubric: [
+              { label: 'Točno $x=n$ i $\\det(A) = 2(n-1)!$', pts: 2 },
+              { label: 'Točno $\\det(A^2), \\det(B)=0, \\det(AB^T)=0$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k2_2425_t3', title: '3. zadatak: Operator f : M₂(ℝ) → ℝ³ s tragom tr', pts: 6,
+            prompt: 'Zadano je $f\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix} = \\left(a+2b+c+d,\\; -2a+b-c,\\; \\operatorname{tr}\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\right)$.<br>a) (2 b) Ispitajte linearnost. b) (2 b) Odredite baze $\\ker f, \\operatorname{Im} f$ te $r(f), d(f)$.<br>c) (2 b) Odredite matrični prikaz $F_{(B_1,B_2)}$ za standardnu $B_1$ i $B_2=\\{(2,0,0),(0,-1,0),(0,0,-2)\\}$.',
+            tiers: [
+              'Prisjeti se: $\\operatorname{tr}\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix} = a + d$ (linearna funkcija!).',
+              'Zapiši matricu u standardnim bazama $M = \\begin{pmatrix}1&2&1&1\\\\-2&1&-1&0\\\\1&0&0&1\\end{pmatrix}$, odredi rang i jezgru, pa za $B_2$ podijeli 1. redak s $2$, 2. s $-1$, 3. s $-2$!',
+              'Zamka: stupci od $F_{(B_1,B_2)}$ su koordinate slika $f(e_j)$ u bazi $B_2$, tj. $F_{(B_1,B_2)} = B_2^{-1} M$!',
+              'a) $f$ JEST linearan jer su sve 3 komponente homogene linearne kombinacije od $a,b,c,d$ ($\\operatorname{tr}=a+d$).<br>b) Sustav $M[a,b,c,d]^T=0$ daje $a=-d, b=-\\frac{2}{3}d, c=\\frac{4}{3}d$. Baza $\\ker f = \\left\\{\\begin{pmatrix}-3&-2\\\\4&3\\end{pmatrix}\\right\\}$, $d(f)=1$, $r(f)=4-1=3$, pa je $\\operatorname{Im} f = \\mathbb{R}^3$ (standardna baza).<br>c) $F_{(B_1,B_2)} = \\operatorname{diag}(\\frac{1}{2},-1,-\\frac{1}{2})\\,M = \\begin{pmatrix}1/2&1&1/2&1/2\\\\2&-1&1&0\\\\-1/2&0&0&-1/2\\end{pmatrix}$.'
+            ],
+            rubric: [
+              { label: 'Dokazana linearnost ($\\operatorname{tr} = a+d$)', pts: 2 },
+              { label: 'Točne baze $\\ker f, \\operatorname{Im} f$ te $r(f)=3, d(f)=1$', pts: 2 },
+              { label: 'Točna matrica $F_{(B_1,B_2)}$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k2_2425_t4', title: '4. zadatak: Matrična jednadžba i 4×4 rang(λ)', pts: 6,
+            prompt: 'a) (2 b) Izrazite $X$ iz $(A+I)\\cdot X\\cdot (A\\cdot B)^T = C$.<br>b) (4 b) Za koje $\\lambda\\in\\mathbb{R}$ matrica $M = \\begin{pmatrix}3-\\lambda&-2&1&7\\\\2&-1-\\lambda&-7&4\\\\0&0&2-\\lambda&4\\\\0&0&-1&-2-\\lambda\\end{pmatrix}$ ima maksimalan rang? Odredite rang za sve $\\lambda$ za koje nije maksimalan.',
+            tiers: [
+              'U a) množi slijeva s $(A+I)^{-1}$, a zdesna s $((AB)^T)^{-1} = (B^T A^T)^{-1} = (A^T)^{-1}(B^T)^{-1}$ (uz pretpostavku regularnosti!).',
+              'U b) uoči da je $M$ <strong>blok-gornjetrokutasta</strong>! Njezina determinanta je umnožak determinanti dvaju $2\\times 2$ blokova na dijagonali!',
+              'Uvijek posebno uvrsti svaku nultočku $\\lambda$ u cijelu $4\\times 4$ matricu $M$ — pazi na gornji desni blok koji može podići rang!',
+              'a) Uz uvjet da su $A+I, A, B$ regularne: $X = (A+I)^{-1} C ((AB)^T)^{-1} = (A+I)^{-1} C (A^{-1})^T (B^{-1})^T$.<br>b) $\\det M = \\big((3-\\lambda)(-1-\\lambda)+4\\big)\\big((2-\\lambda)(-2-\\lambda)+4\\big) = (\\lambda^2-2\\lambda+1)(\\lambda^2) = \\lambda^2(\\lambda-1)^2$.<br>• Maksimalan rang $r(M)=4$ za $\\lambda \\in \\mathbb{R}\\setminus\\{0, 1\\}$.<br>• Za $\\lambda = 0$: gornji $2\\times 2$ blok je regularan, donja dva retka su proporcionalna $\\implies r(M) = 3$.<br>• Za $\\lambda = 1$: donji $2\\times 2$ blok je regularan, gornja dva retka nisu proporcionalna zbog desnog bloka, ali $\\det=0$ i postoji regularan $3\\times 3$ poddeterminanta $\\implies r(M) = 3$.'
+            ],
+            rubric: [
+              { label: 'Točan izraz za $X$ + uvjeti regularnosti', pts: 2 },
+              { label: 'Točna faktorizacija $\\det M = \\lambda^2(\\lambda-1)^2$', pts: 2 },
+              { label: 'Točan rang $r=4$ ($\\lambda\\neq 0,1$) i $r=3$ za $\\lambda=0$ i $\\lambda=1$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k2_2425_t5', title: '5. zadatak: Matrica prijelaza T, T⁻¹ i koordinate', pts: 9,
+            prompt: 'Dane su baze $\\mathcal{B}_1=\\{(0,-1,1),(1,0,1),(1,-1,0)\\}$ i $\\mathcal{B}_2=\\{(1,0,1),(1,1,-4),(0,0,-2)\\}$.<br>a) (5 b) Odredite matricu prijelaza $T$ iz $\\mathcal{B}_1$ u $\\mathcal{B}_2$ i $T^{-1}$.<br>b) (2 b) Odredite $[x]_{\\mathcal{B}_2}$ ako je $[x]_{\\mathcal{B}_1}=(1,-1,0)^T$.<br>c) (2 b) Odredite zapis vektora $x$ u standardnoj bazi.',
+            tiers: [
+              'Stupci matrice $T = T_{\\mathcal{B}_1\\to\\mathcal{B}_2}$ su koordinate vektora nove baze $\\mathcal{B}_2$ u staroj bazi $\\mathcal{B}_1$, tj. $T = B_1^{-1} B_2$.',
+              'Za $[x]_{\\mathcal{B}_2}$ vrijedi $[x]_{\\mathcal{B}_2} = T^{-1}[x]_{\\mathcal{B}_1}$, a za standardnu bazu izravno $x = 1\\cdot(0,-1,1) - 1\\cdot(1,0,1) = (-1,-1,0)$!',
+              'Uvijek napravi brzu provjeru: $T\\cdot T^{-1} = I_3$ i $B_2 [x]_{\\mathcal{B}_2} = x$!',
+              'a) $T = B_1^{-1}B_2 = \\begin{pmatrix}0&-3&-1\\\\1&-1&-1\\\\0&2&1\\end{pmatrix}$, $\\quad T^{-1} = B_2^{-1}B_1 = \\begin{pmatrix}1&1&2\\\\-1&0&-1\\\\2&0&3\\end{pmatrix}$.<br>b) $[x]_{\\mathcal{B}_2} = T^{-1}\\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix} = \\begin{pmatrix}0\\\\-1\\\\2\\end{pmatrix}$.<br>c) $x = 1\\cdot(0,-1,1) - 1\\cdot(1,0,1) = (-1, -1, 0)$ (provjera u $\\mathcal{B}_2$: $-1(1,1,-4)+2(0,0,-2)=(-1,-1,0)$ ✓).'
+            ],
+            rubric: [
+              { label: 'Točna matrica prijelaza $T$', pts: 2.5 },
+              { label: 'Točan inverz $T^{-1}$', pts: 2.5 },
+              { label: 'Točan $[x]_{\\mathcal{B}_2} = (0,-1,2)^T$', pts: 2 },
+              { label: 'Točan standardni zapis $x = (-1,-1,0)$', pts: 2 }
+            ]
+          }
+        ]
+      },
+      k2_2526: {
+        title: 'UNIRI 2. kolokvij — 2025./2026. (30 bodova)',
+        subtitle: 'Pravi UNIRI ispit (Merlin arhiva): F_(B1,B2) za P₂→M₂, 6×6 determinante + trik B+D, matrična jednadžba, rang(a) + inverz, promjena baze.',
+        tasks: [
+          {
+            id: 'k2_2526_t1', title: '1. zadatak: Operator f : P₂(ℝ) → M₂(ℝ) preko matrice', pts: 8,
+            prompt: 'Dan je linearni operator $f:\\mathcal{P}_2(\\mathbb{R})\\to M_2(\\mathbb{R})$ matricom $F_{(B_1,B_2)}=\\begin{pmatrix}0&1&0\\\\-\\frac{1}{2}&0&1\\\\-1&0&-1\\\\0&-1&1\\end{pmatrix}$ za $B_1=\\{t^2,1,t\\}$ i $B_2=\\{e_1,2e_3,-e_2,e_4\\}$ ($e_1=E_{11},e_2=E_{12},e_3=E_{21},e_4=E_{22}$).<br>a) Odredite $f(2+t-4t^2)$ i je li to regularna matrica.<br>b) Odredite $\\ker f, \\operatorname{Im} f, r(f), d(f)$ i ispitajte injektivnost/surjektivnost/bijektivnost.',
+            tiers: [
+              'PAŽNJA na redoslijed u $B_1 = \\{t^2, 1, t\\}$! Koordinate polinoma $2+t-4t^2 = -4\\cdot t^2 + 2\\cdot 1 + 1\\cdot t$ su $(-4, 2, 1)^T$!',
+              'Izračunaj $[f(p)]_{B_2} = F_{(B_1,B_2)}(-4,2,1)^T = (2, 3, 3, -1)^T$, pa sastavi matricu kao $2e_1 + 3(2e_3) + 3(-e_2) - 1\\cdot e_4$!',
+              'Za b) izračunaj rang matrice $F$: ima 3 stupca i rang 3, pa je $d(f)=0$ (injekcija!), ali kodomena $M_2(\\mathbb{R})$ ima dimenziju 4!',
+              'a) $[f(p)]_{B_2} = (2, 3, 3, -1)^T \\implies f(2+t-4t^2) = \\begin{pmatrix}2&-3\\\\6&-1\\end{pmatrix}$. Kako je $\\det = -2 - (-18) = 16 \\neq 0$, matrica JEST regularna.<br>b) $r(F) = 3 \\implies r(f) = 3$, $d(f) = 3 - 3 = 0$, $\\ker f = \\{0\\}$. Baza $\\operatorname{Im} f$: slike 3 stupca u $B_2$, tj. $\\left\\{\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix},\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix},\\begin{pmatrix}0&1\\\\2&1\\end{pmatrix}\\right\\}$.<br>Dakle $f$ JEST injekcija, ali NIJE surjekcija ($r(f)=3<4$) pa ni bijekcija.'
+            ],
+            rubric: [
+              { label: 'Ispravne koordinate u $B_1$: $(-4,2,1)^T$ i matrica $\\begin{pmatrix}2&-3\\\\6&-1\\end{pmatrix}$', pts: 3 },
+              { label: 'Dokazana regularnost ($\\det = 16 \\neq 0$)', pts: 1 },
+              { label: 'Točno $\\ker f=\\{0\\}$, $r(f)=3, d(f)=0$, baza $\\operatorname{Im} f$ i injekcija DA / surjekcija NE', pts: 4 }
+            ]
+          },
+          {
+            id: 'k2_2526_t2', title: '2. zadatak: 6×6 determinante (trik B+D) i matrična jednadžba', pts: 8,
+            prompt: 'a) Dane su $6\\times 6$ matrice $D_{ij} = |i-j|$ i $B = I_6 + E_{23}+E_{24}+E_{25}+E_{26}$ (jedinična kojoj su u 2. retku od 2. stupca nadalje jedinice). Izračunajte $\\det(B), \\det(D), \\det(-D), \\det(B+D), \\det(D^2)$.<br>b) Izrazite $C$ iz $(C+A)^2 = [(C+A)^{-1}\\cdot C^{-1}]^{-1} + B$.',
+            tiers: [
+              'U a): $B$ je gornjetrokutasta s 1 na dijagonali. Za $B+D$ usporedi 1. i 2. redak — identični su! Za $D$ oduzimaj uzastopne retke ($R_i \\leftarrow R_i - R_{i-1}$).',
+              'U b): iskoristi $(XY)^{-1} = Y^{-1}X^{-1}$ pa je $[(C+A)^{-1}C^{-1}]^{-1} = C(C+A)$! Prebaci na lijevu stranu i izluči zdesna $(C+A)$!',
+              'Zamka kod $\\det(-D)$: $D$ je $6\\times 6$ (paran red!), pa je $\\det(-D) = (-1)^6\\det(D) = +\\det(D) = -80$ (NE $+80$)!',
+              'a) • $\\det(B) = 1$ (gornjetrokutasta).<br>• Redne operacije na $D$ ($R_k \\leftarrow R_k - R_{k-1}$ odozdo, pa stupci) daju $\\det(D) = -5 \\cdot 2^4 = -80$.<br>• $\\det(-D) = (-1)^6(-80) = -80$.<br>• U $B+D$ su 1. i 2. redak jednaki $(1,1,2,3,4,5) \\implies \\det(B+D) = 0$!<br>• $\\det(D^2) = (-80)^2 = 6400$.<br>b) $(C+A)^2 - C(C+A) = B \\implies ((C+A)-C)(C+A) = B \\implies A(C+A) = B \\implies C = A^{-1}B - A$ (uz regularnost $A, C, C+A$).'
+            ],
+            rubric: [
+              { label: 'Točno $\\det(B)=1, \\det(B+D)=0, \\det(D)=-80, \\det(-D)=-80, \\det(D^2)=6400$', pts: 5 },
+              { label: 'Točno riješena matrična jednadžba $C = A^{-1}B - A$', pts: 3 }
+            ]
+          },
+          {
+            id: 'k2_2526_t3', title: '3. zadatak: Rang u ovisnosti o a i inverz', pts: 6,
+            prompt: 'Dana je $A = \\begin{pmatrix}2a-1&a&1\\\\a&a&1\\\\1&1&a\\end{pmatrix}$. Odredite rang matrice $A$ za sve $a\\in\\mathbb{R}$ i odredite $A^{-1}$ za sve $a\\in\\{-1,0,1\\}$ za koje postoji.',
+            tiers: [
+              'Izračunaj $\\det(A)$ (npr. prvo $R_1 \\leftarrow R_1 - R_2$, dobivaš $(a-1, 0, 0)$ u 1. retku — odmah izlučiš $(a-1)$!).',
+              '$\\det(A) = (a-1)(a^2-1) = (a-1)^2(a+1)$. Dakle za $a\\in\\{-1,0,1\\}$ inverz postoji SAMO za $a=0$!',
+              'Provjeri oba kritična slučaja posebno: za $a=1$ svi retci su $(1,1,1)$ ($r=1$!), a za $a=-1$ imaš dva nezavisna retka ($r=2$)!',
+              '$\\det(A) = (a-1)^2(a+1)$.<br>• $a \\neq \\pm 1$: $r(A) = 3$.<br>• $a = -1$: $A = \\begin{pmatrix}-3&-1&1\\\\-1&-1&1\\\\1&1&-1\\end{pmatrix} \\implies r(A) = 2$.<br>• $a = 1$: sve jedinice $\\implies r(A) = 1$.<br>• Od $a\\in\\{-1,0,1\\}$ inverz postoji samo za $a=0$: $A(0)=\\begin{pmatrix}-1&0&1\\\\0&0&1\\\\1&1&0\\end{pmatrix}$, $A(0)^{-1} = \\begin{pmatrix}-1&1&0\\\\1&-1&1\\\\0&1&0\\end{pmatrix}$.'
+            ],
+            rubric: [
+              { label: 'Točna determinanta $\\det A = (a-1)^2(a+1)$', pts: 2 },
+              { label: 'Točna diskusija ranga ($r=3$, $a=-1\\to 2$, $a=1\\to 1$)', pts: 2 },
+              { label: 'Točan inverz za $a=0$', pts: 2 }
+            ]
+          },
+          {
+            id: 'k2_2526_t4', title: '4. zadatak: Promjena baze i zamke s T_(B₁→B₂)', pts: 8,
+            prompt: 'U $\\mathbb{R}^3$ dane su baze $B_1=\\{(-1,1,0),(0,0,\\frac{1}{2}),(0,-1,0)\\}$ i $B_2=\\{(0,1,0),(4,0,0),(0,0,1)\\}$.<br>a) Ako su $(0,1,1), (2,0,0), (1,1,-1)$ zapisani u $B_2$, odredite njihov zapis u $B_1$.<br>b) Odredite $T_{B_1\\to B_2}\\cdot T_{B_2\\to B_1}$ i odaberite točne tvrdnje između: (1) $[x]_{B_1}=T_{B_1\\to B_2}[x]_{B_2}$, (2) $[x]_{B_1}=(T_{B_1\\to B_2})^{-1}[x]_{B_2}$, (3) $[x]_{B_1}=T_{B_2\\to B_1}[x]_{B_2}$, (4) $[x]_{B_1}=(T_{B_2\\to B_1})^{-1}[x]_{B_2}$.<br>c) Provjerite jednu točnu tvrdnju na konkretnom primjeru.',
+            tiers: [
+              'Nađi matricu prijelaza $T_{B_1\\to B_2} = B_1^{-1}B_2$ — njezini stupci su vektori baze $B_2$ izraženi u bazi $B_1$!',
+              'Za koordinate vrijedi suprotan smjer strelice: $[x]_{B_1} = T_{B_1\\to B_2}[x]_{B_2} = (T_{B_2\\to B_1})^{-1}[x]_{B_2}$!',
+              'Pazi: TOČNE su DVE tvrdnje — (1) i (4)! Mnogi zaokruže samo (1) i izgube pola bodova.',
+              'a) $T_{B_1\\to B_2} = \\begin{pmatrix}0&-4&0\\\\0&0&2\\\\-1&-4&0\\end{pmatrix}$. Množenjem s danim vektorima:<br>• $(0,1,1)_{B_2} \\mapsto (-4, 2, -4)_{B_1}$<br>• $(2,0,0)_{B_2} \\mapsto (0, 0, -2)_{B_1}$<br>• $(1,1,-1)_{B_2} \\mapsto (-4, -2, -5)_{B_1}$.<br>b) $T_{B_1\\to B_2}\\cdot T_{B_2\\to B_1} = I_3$. Točne tvrdnje su <strong>(1) i (4)</strong>.<br>c) Provjera za $[x]_{B_2}=(0,1,1)^T$: $x_E = 4e_1 + e_3 = (4,0,1)$, a $-4(-1,1,0)+2(0,0,\\frac{1}{2})-4(0,-1,0) = (4,0,1)$ ✓.'
+            ],
+            rubric: [
+              { label: 'Točna matrica $T_{B_1\\to B_2}$ i sva 3 vektora u $B_1$', pts: 4 },
+              { label: 'Točno $I_3$ i zaokružene OBJE točne tvrdnje (1) i (4)', pts: 2.5 },
+              { label: 'Ispravna konkretna provjera', pts: 1.5 }
+            ]
+          }
+        ]
+      }
+    };
+
+    const KOL_VARIANTS = {
+      k1: [
+        { key: 'k1', label: 'Simulacija (Mock)' },
+        { key: 'k1_2425', label: 'UNIRI 2024/25' },
+        { key: 'k1_2526', label: 'UNIRI 2025/26' }
+      ],
+      k2: [
+        { key: 'k2', label: 'Simulacija (Mock)' },
+        { key: 'k2_2425', label: 'UNIRI 2024/25' },
+        { key: 'k2_2526', label: 'UNIRI 2025/26' }
+      ]
+    };
+    const activeVariant = { k1: 'k1', k2: 'k2_2526' };
+
+    const RUBRIC_KEY = 'la1_kolokvij_rubric';
+    function getRubricState() {
+      try { return JSON.parse(window.__safeStore.getItem(RUBRIC_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function setRubricState(st) {
+      window.__safeStore.setItem(RUBRIC_KEY, JSON.stringify(st));
+    }
+
+    function renderKolokvij(groupKey, containerId) {
+      const key = activeVariant[groupKey] || groupKey;
+      const k = KOLOKVIJI[key];
+      const container = document.getElementById(containerId);
+      const st = getRubricState();
+      const variants = KOL_VARIANTS[groupKey] || [];
+
+      function calcTotal() {
+        let sum = 0;
+        k.tasks.forEach((t) => {
+          t.rubric.forEach((r, idx) => {
+            if (st[`${t.id}_r${idx}`]) sum += r.pts;
+          });
+        });
+        return Math.round(sum * 10) / 10;
+      }
+
+      container.innerHTML = `
+        <div class="variant-bar">
+          <span class="variant-lbl">📂 Izvor ispita:</span>
+          ${variants.map((v) => `<button class="v-pill ${v.key === key ? 'active' : ''}" data-v="${v.key}">${v.label}</button>`).join('')}
+        </div>
+        <div class="banner">
+          <div>
+            <div style="font-weight:800; font-size:1.05rem;">${k.title}</div>
+            <div style="font-size:0.83rem; color:var(--text-muted);">${k.subtitle}</div>
+          </div>
+          <div class="score-badge" id="score_${key}">Samoprocjena: ${calcTotal()} / 30 b</div>
+        </div>
+        ${k.tasks.map((t) => `
+          <div class="task-card">
+            <div class="task-head">
+              <div class="task-title">${t.title}</div>
+              <span class="pts-pill">${t.pts} bodova</span>
+            </div>
+            <div>${t.prompt}</div>
+            ${t.svg ? `<div class="task-visual">${t.svg}</div>` : ''}
+            <div class="tier-btns">
+              <button class="tier-btn" data-target="${t.id}_0">1. Ideja / Teorem</button>
+              <button class="tier-btn" data-target="${t.id}_1">2. Postavka</button>
+              <button class="tier-btn" data-target="${t.id}_2">3. Zamke</button>
+              <button class="tier-btn" data-target="${t.id}_3">4. Potpuno rješenje</button>
+            </div>
+            ${t.tiers.map((txt, i) => `<div id="${t.id}_${i}" class="tier-box">${txt}</div>`).join('')}
+            <div class="rubric">
+              <strong>Bodovna rubrika (označi što si sam točno riješio na papiru):</strong>
+              ${t.rubric.map((r, idx) => {
+                const cid = `${t.id}_r${idx}`;
+                return `<label><input type="checkbox" data-cid="${cid}" ${st[cid] ? 'checked' : ''} /> <span>${r.label} <strong>(+${r.pts} b)</strong></span></label>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+
+      container.querySelectorAll('.v-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeVariant[groupKey] = btn.dataset.v;
+          renderKolokvij(groupKey, containerId);
+        });
+      });
+
+      container.querySelectorAll('.tier-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const box = document.getElementById(btn.dataset.target);
+          box.classList.toggle('show');
+          btn.classList.toggle('open');
+        });
+      });
+
+      container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          st[cb.dataset.cid] = cb.checked;
+          setRubricState(st);
+          document.getElementById(`score_${key}`).textContent = `Samoprocjena: ${calcTotal()} / 30 b`;
+        });
+      });
+
+      renderMath(container);
+    }
+
+    // ---------------- USMENI ISPIT SIMULATOR (22 KARTICE) ----------------
+    const USMENI_CARDS = [
+      { id: 'u01', cat: 'Grupe', q: 'Definiraj grupu i Abelovu grupu. Daj po jedan primjer i protuprimjer.', a: 'Uređeni par $(G,\\circ)$ je <strong>grupa</strong> ako je $\\circ$ asocijativna binarna operacija na $G$, postoji neutralni element $e\\in G$ ($a\\circ e=e\\circ a=a$) i svaki $a\\in G$ ima inverz $a^{-1}\\in G$ ($a\\circ a^{-1}=a^{-1}\\circ a=e$). Ako je $a\\circ b=b\\circ a$, grupa je <strong>Abelova</strong>.<br><em>Primjer:</em> $(\\mathbb{Z},+)$. <em>Protuprimjer:</em> $(\\mathbb{Z},\\cdot)$ ($2$ nema inverz).' },
+      { id: 'u02', cat: 'Grupe • Dokaz', q: 'Dokaži jedinstvenost neutralnog elementa i pravilo $(a\\circ b)^{-1} = b^{-1}\\circ a^{-1}$.', a: '1) Ako su $e_1, e_2$ neutralni: $e_1 = e_1 \\circ e_2 = e_2$.<br>2) $(a\\circ b)\\circ(b^{-1}\\circ a^{-1}) = a\\circ(b\\circ b^{-1})\\circ a^{-1} = a\\circ e\\circ a^{-1} = e$ (i analogno slijeva). Po jedinstvenosti inverza slijedi tvrdnja.' },
+      { id: 'u03', cat: 'Homomorfizmi • Dokaz', q: 'Definiraj homomorfizam grupa $f: G \\to H$ i dokaži $f(e_G) = e_H$ te $f$ monomorfizam $\\iff \\ker f = \\{e_G\\}$.', a: '$f(a\\circ b) = f(a)*f(b)$.<br>• $f(e_G)=f(e_G\\circ e_G)=f(e_G)*f(e_G) \\implies e_H = f(e_G)$.<br>• Ako $\\ker f = \\{e_G\\}$ i $f(a)=f(b)$, tada $f(a\\circ b^{-1}) = f(a)*(f(b))^{-1} = e_H \\implies a\\circ b^{-1}\\in\\ker f = \\{e_G\\} \\implies a=b$.' },
+      { id: 'u04', cat: 'Polja • Dokaz', q: 'Definiraj polje $(F,+,\\cdot)$ i dokaži da polje nema djelitelja nule.', a: '$(F,+)$ je Abelova grupa (neutralni $0$), $(F\\setminus\\{0\\},\\cdot)$ je Abelova grupa (neutralni $1\\neq 0$), i vrijedi distributivnost.<br><strong>Dokaz:</strong> Neka je $ab=0$ i $a\\neq 0$. Postoji $a^{-1}$, pa $b = 1\\cdot b = (a^{-1}a)b = a^{-1}(ab) = a^{-1}\\cdot 0 = 0$.' },
+      { id: 'u05', cat: 'Vektori u R³', q: 'Navedi geometrijsko značenje skalarnog, vektorskog i mješovitog produkta u $\\mathbb{R}^3$.', a: '• $\\vec{a}\\cdot\\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\varphi$ ($0 \\iff \\vec{a}\\perp\\vec{b}$).<br>• $|\\vec{a}\\times\\vec{b}| = |\\vec{a}||\\vec{b}|\\sin\\varphi$ = površina paralelograma ($\\vec{0} \\iff \\vec{a}\\parallel\\vec{b}$).<br>• $|(\\vec{a}\\times\\vec{b})\\cdot\\vec{c}|$ = volumen paralelepipeda ($0 \\iff$ komplanarni).' },
+      { id: 'u06', cat: 'Vektorski prostori', q: 'Navedi kriterij za vektorski potprostor $W \\le V$ i primjer skupa koji sadrži $0$, ali nije potprostor.', a: 'Neprazan $W\\subseteq V$ je potprostor $\\iff$ 1) $0\\in W$, 2) $\\forall u,v\\in W, u+v\\in W$, 3) $\\forall \\alpha\\in F, u\\in W, \\alpha u\\in W$.<br><em>Protuprimjer:</em> $W = \\{(x,y)\\in\\mathbb{R}^2 : xy=0\\}$ (nije zatvoren na zbrajanje).' },
+      { id: 'u07', cat: 'Baza i dimenzija', q: 'Definiraj linearnu nezavisnost i bazu vektorskog prostora $V$.', a: 'Vektori $v_1,\\dots,v_k$ su <strong>linearno nezavisni</strong> ako $\\sum \\alpha_i v_i = 0 \\implies \\alpha_1=\\dots=\\alpha_k=0$.<br>Uređeni skup $B$ je <strong>baza</strong> ako je linearno nezavisan i razapinje $V$ ($L(B)=V$).' },
+      { id: 'u08', cat: 'Baza • Dokaz', q: 'Dokaži da svaki vektor $v\\in V$ ima jedinstvene koordinate u bazi $B=(e_1,\\dots,e_n)$.', a: 'Postojanje slijedi iz $L(B)=V$. Za jedinstvenost pretpostavimo $v = \\sum \\alpha_i e_i = \\sum \\beta_i e_i$. Oduzimanjem dobivamo $\\sum (\\alpha_i - \\beta_i)e_i = 0$. Zbog linearne nezavisnosti baze $B$, $\\alpha_i - \\beta_i = 0 \\implies \\alpha_i = \\beta_i$ za sve $i$.' },
+      { id: 'u09', cat: 'Baza i dimenzija', q: 'Iskaži Steinitzov teorem zamjene i njegovu glavnu posljedicu za dimenziju.', a: 'Ako je $\\{v_1,\\dots,v_m\\}$ linearno nezavisan, a $\\{w_1,\\dots,w_n\\}$ razapinje $V$, onda je $m \\le n$ i može se $m$ vektora $w_i$ zamijeniti vektorima $v_j$ da skup i dalje razapinje $V$.<br><strong>Posljedica:</strong> Sve baze konačnodimenzionalnog prostora $V$ imaju isti broj elemenata ($= \\dim V$).' },
+      { id: 'u10', cat: 'Linearni operatori', q: 'Definiraj linearni operator $A: V \\to W$ i dokaži da je $\\ker A$ potprostor od $V$.', a: '$A(u+v)=A(u)+A(v)$ i $A(\\alpha v)=\\alpha A(v)$.<br><strong>Dokaz za $\\ker A$:</strong> 1) $A(0_V)=0_W \\implies 0_V\\in\\ker A$. 2) Ako $u,v\\in\\ker A$, onda $A(u+v)=A(u)+A(v)=0+0=0 \\implies u+v\\in\\ker A$. 3) $A(\\alpha u)=\\alpha A(u)=\\alpha\\cdot 0=0 \\implies \\alpha u\\in\\ker A$.' },
+      { id: 'u11', cat: 'Linearni operatori', q: 'Iskaži Teorem o rangu i defektu i njegovu posljedicu za $A: V \\to V$ ($\\dim V < \\infty$).', a: 'Za konačnodimenzionalan $V$ i linearan $A: V \\to W$ vrijedi: $\\dim V = \\dim \\ker A + \\dim \\operatorname{Im} A$.<br><strong>Posljedica za $A:V\\to V$:</strong> $A$ je monomorfizam $\\iff$ $A$ je epimorfizam $\\iff$ $A$ je izomorfizam.' },
+      { id: 'u12', cat: 'Sustavi jednadžbi', q: 'Iskaži Kronecker–Capellijev teorem za sustav $Ax = b$.', a: 'Sustav $Ax=b$ s $n$ nepoznanica ima rješenje $\\iff r(A) = r([A\\mid b])$.<br>• $r(A) = r([A\\mid b]) = n \\implies$ jedinstveno rješenje.<br>• $r(A) = r([A\\mid b]) = r < n \\implies$ beskonačno mnogo rješenja ($n-r$ parametara).' },
+      { id: 'u13', cat: 'Determinante', q: 'Navedi barem 5 svojstava determinante i dokaži $\\det(A^{-1}) = \\frac{1}{\\det(A)}$.', a: '1) $\\det(A^T)=\\det(A)$, 2) zamjena redaka mijenja predznak, 3) $\\det(\\alpha A) = \\alpha^n\\det(A)$, 4) $R_i \\leftarrow R_i + \\lambda R_j$ čuva $\\det$, 5) $\\det(AB)=\\det(A)\\det(B)$.<br><strong>Dokaz:</strong> $1 = \\det(I_n) = \\det(AA^{-1}) = \\det(A)\\det(A^{-1}) \\implies \\det(A^{-1}) = \\frac{1}{\\det(A)}$.' },
+      { id: 'u14', cat: 'Inverz i Cramer', q: 'Kako glasi formula za $A^{-1}$ preko adjungirane matrice i kad vrijedi Cramerovo pravilo?', a: '$A^{-1} = \\frac{1}{\\det(A)}\\operatorname{adj}(A)$ (za $\\det(A)\\neq 0$), gdje je $\\operatorname{adj}(A) = [A_{ij}]^T$ transponirana matrica kofaktora.<br>Cramerovo pravilo vrijedi za kvadratni sustav $Ax=b$ s $\\det(A)\\neq 0$: $x_k = \\frac{\\det(A_k)}{\\det(A)}$.' },
+      { id: 'u15', cat: 'Promjena baze', q: 'Što je matrica prijelaza $P$ iz baze $B$ u bazu $B\'$, i kako se transformiraju $[v]$ i $[A]$?', a: 'Stupci od $P$ su koordinate <strong>novih</strong> baznih vektora $e\'_j$ u <strong>staroj</strong> bazi $B$. $P$ je uvijek regularna.<br>• Koordinate: $[v]_B = P[v]_{B\'}$ (tj. $[v]_{B\'} = P^{-1}[v]_B$).<br>• Operator: $[A]_{B\'} = P^{-1}[A]_B P$.' },
+      { id: 'u16', cat: 'Slične matrice • Dokaz', q: 'Definiraj slične matrice i dokaži da je sličnost relacija ekvivalencije te da čuva determinantu.', a: '$A \\sim B \\iff \\exists P$ regularna takva da $B = P^{-1}AP$.<br>• Refleksivnost: $P=I$. Simetričnost: $A = (P^{-1})^{-1}BP^{-1}$. Tranzitivnost: $C = Q^{-1}(P^{-1}AP)Q = (PQ)^{-1}A(PQ)$.<br>• Determinanta: $\\det(P^{-1}AP) = \\det(P^{-1})\\det(A)\\det(P) = \\det(A)$.' },
+      { id: 'u17', cat: 'Teorijski 2 • Dokaz', q: 'Definiraj ekvivalentne i regularne matrice te dokaži $A\\tilde{A} = \\tilde{A}A = (\\det A)I_3$ (UNIRI 2. kol. 2022/23).', a: '• <strong>Ekvivalentne matrice</strong> $A\\sim B$: mogu se jedna iz druge dobiti konačnim nizom elementarnih transformacija (ekvivalentno: $\\exists P,Q$ regularne da je $B=PAQ$).<br>• <strong>Regularna matrica:</strong> $A\\in M_n(F)$ za koju postoji $A^{-1}$ (ekvivalentno $\\det A\\neq 0$).<br>• <strong>Dokaz:</strong> $(A\\tilde{A})_{ij} = \\sum_{k=1}^3 a_{ik}(\\tilde{A})_{kj} = \\sum_{k=1}^3 a_{ik}A_{jk}$. Za $i=j$ to je Laplaceov razvoj $\\det A$; za $i\\neq j$ to je determinanta matrice s dva jednaka retka $= 0$. Dakle $A\\tilde{A}=(\\det A)I_3$.' },
+      { id: 'u18', cat: 'Teorijski 2 • Dokaz', q: 'Dokaži $(AB)^T = B^T A^T$ i $(BC)^* = C^* B^*$ (UNIRI 2. test 2023/24).', a: 'Neka $A\\in M_{mn}, B\\in M_{np}$. Oba izraza su tipa $p\\times m$. Element na mjestu $(i,j)$:<br>$((AB)^T)_{ij} = (AB)_{ji} = \\sum_{k=1}^n a_{jk}b_{ki} = \\sum_{k=1}^n (B^T)_{ik}(A^T)_{kj} = (B^T A^T)_{ij}$.<br>Za $(BC)^*$: konjugiranje i transponiranje daju $((BC)^*)_{ij} = \\overline{(BC)_{ji}} = \\sum_k \\overline{b_{jk}}\\,\\overline{c_{ki}} = \\sum_k (C^*)_{ik}(B^*)_{kj} = (C^*B^*)_{ij}$.' },
+      { id: 'u19', cat: 'Teorijski 2 • Grassmann', q: 'Ako su $f_1, f_2 \\in \\operatorname{Hom}(\\mathbb{R}^5,\\mathbb{R})$ nenul-operatori s $\\ker f_1 \\neq \\ker f_2$, dokaži $\\dim(\\ker f_1 \\cap \\ker f_2) = 3$ (UNIRI 2. test 2025/26).', a: 'Budući da je $f_i \\neq 0$ i $\\dim\\mathbb{R}=1$, vrijedi $r(f_i)=1$, pa po teoremu o rangu i defektu $\\dim\\ker f_1 = \\dim\\ker f_2 = 5-1 = 4$. Kako je $\\ker f_1 \\neq \\ker f_2$, njihov zbroj strogo sadrži $\\ker f_1$ (dim 4) unutar $\\mathbb{R}^5$, pa je $\\dim(\\ker f_1 + \\ker f_2)=5$. Po Grassmannovoj formuli: $\\dim(\\ker f_1\\cap\\ker f_2) = 4+4-5 = 3$.' },
+      { id: 'u20', cat: 'Teorijski 2 • Kompozicija', q: 'Dokaži $r(g\\circ f) \\le \\min\\{r(f), r(g)\\}$ i uvjet kada je $r(g\\circ f) = r(f)$ (M. Butorac).', a: '1) $\\operatorname{Im}(g\\circ f) = g(\\operatorname{Im} f) \\subseteq \\operatorname{Im} g \\implies r(g\\circ f) \\le r(g)$.<br>2) $\\ker f \\subseteq \\ker(g\\circ f) \\implies d(f) \\le d(g\\circ f)$, pa $r(g\\circ f) = \\dim U - d(g\\circ f) \\le \\dim U - d(f) = r(f)$.<br>3) Jednakost $r(g\\circ f)=r(f) \\iff g|_{\\operatorname{Im} f}$ je injekcija $\\iff \\operatorname{Im}(f)\\cap\\ker(g) = \\{\\Theta_V\\}$.' },
+      { id: 'u21', cat: 'Teorijski 1 • Dokaz', q: 'Definiraj kvocijentnu grupu $G/H$ i dokaži da je $G/H$ Abelova ako je $G$ Abelova (UNIRI 1. test).', a: 'Za normalnu podgrupu $H \\trianglelefteq G$, skup susjednih klasa $G/H = \\{aH \\mid a\\in G\\}$ s operacijom $(aH)(bH) = (ab)H$ je kvocijentna grupa.<br>Ako je $G$ Abelova ($ab=ba$): $(aH)(bH) = (ab)H = (ba)H = (bH)(aH)$, pa je i $G/H$ Abelova.' },
+      { id: 'u22', cat: 'Kolokvij 1 • Dokaz', q: 'Dokaži da izomorfizam grupa $f: G \\to H$ čuva red elementa (UNIRI 1. kol. 2025/26).', a: 'Neka $\\operatorname{ord}(a)=n$. Tada $(f(a))^n = f(a^n) = f(e_G) = e_H$. Ako za neki $1\\le k\\le n$ vrijedi $(f(a))^k = e_H$, tada $f(a^k) = f(e_G)$, pa zbog injektivnosti $f$ slijedi $a^k = e_G$, odakle $k\\ge n$. Dakle $\\operatorname{ord}(f(a)) = n$.' }
+    ];
+
+    const USMENI_KEY = 'la1_usmeni_state';
+    function getUsmeniState() {
+      try { return JSON.parse(window.__safeStore.getItem(USMENI_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveUsmeniState(st) {
+      window.__safeStore.setItem(USMENI_KEY, JSON.stringify(st));
+    }
+
+    function renderUsmeni() {
+      const panel = document.getElementById('usmeniPanel');
+      const st = getUsmeniState();
+      const cKnow = USMENI_CARDS.filter((c) => st[c.id] === 'know').length;
+      const cRev = USMENI_CARDS.filter((c) => st[c.id] === 'rev').length;
+      const cNo = USMENI_CARDS.length - cKnow - cRev;
+
+      panel.innerHTML = `
+        <div class="banner">
+          <div>
+            <div style="font-weight:800; font-size:1.05rem;">🎓 Simulator završnog USMENOG ispita (30 bodova, prag 15)</div>
+            <div style="font-size:0.83rem; color:var(--text-muted);">Prvo naglas reci definiciju ili skicu dokaza, pa tek onda klikni „Prikaži odgovor”.</div>
+          </div>
+        </div>
+        <div class="usmeni-stats">
+          <div class="u-stat"><strong style="color:var(--success);">${cKnow}</strong><span>Znam sigurno</span></div>
+          <div class="u-stat"><strong style="color:var(--warn);">${cRev}</strong><span>Ponoviti</span></div>
+          <div class="u-stat"><strong style="color:var(--danger);">${cNo}</strong><span>Ne znam / Novo</span></div>
+        </div>
+        ${USMENI_CARDS.map((c, idx) => {
+          const cur = st[c.id] || 'no';
+          return `
+            <div class="u-card st-${cur}">
+              <div class="u-cat">#${idx + 1} • ${c.cat}</div>
+              <div class="u-q">${c.q}</div>
+              <div id="ans_${c.id}" class="u-ans">${c.a}</div>
+              <div class="u-controls">
+                <button class="btn" data-flip="${c.id}">👁️ Prikaži / Sakrij odgovor</button>
+                <div class="st-group">
+                  <button class="st-btn ${cur === 'know' ? 'active-know' : ''}" data-set="${c.id}:know">✓ Znam</button>
+                  <button class="st-btn ${cur === 'rev' ? 'active-rev' : ''}" data-set="${c.id}:rev">↻ Ponoviti</button>
+                  <button class="st-btn ${cur === 'no' ? 'active-no' : ''}" data-set="${c.id}:no">✗ Ne znam</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+
+      panel.querySelectorAll('[data-flip]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.getElementById('ans_' + b.dataset.flip).classList.toggle('show');
+        });
+      });
+
+      panel.querySelectorAll('[data-set]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [id, val] = b.dataset.set.split(':');
+          st[id] = val;
+          saveUsmeniState(st);
+          renderUsmeni();
+        });
+      });
+
+      renderMath(panel);
+    }
+
+    function initAll() {
+      renderKolokvij('k1', 'k1Panel');
+      renderKolokvij('k2', 'k2Panel');
+      renderUsmeni();
+    }
+
+    window.addEventListener('load', initAll);
+    initAll();
+  </script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

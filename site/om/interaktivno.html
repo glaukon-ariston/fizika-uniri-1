@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d9488">
+  <title>Osnove matematike — Laboratorij (UNIRI)</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-height: 64px;
+    }
+    [data-theme="dark"] {
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1324;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: calc(var(--nav-height) + 24px);
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff; font-weight: 800; display: grid; place-items: center;
+    }
+    .brand h1 { font-size: 1rem; font-weight: 700; }
+    .brand p { font-size: 0.74rem; color: var(--text-muted); }
+    .icon-btn {
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 11px; font-size: 0.85rem; cursor: pointer;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px 16px; }
+
+    .lab-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .lab-tab {
+      background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 8px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .lab-tab.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 1.08rem; margin-bottom: 4px; color: var(--primary); }
+    .card .desc { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 12px; }
+
+    .canvas-box {
+      width: 100%; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      margin-bottom: 12px;
+    }
+    canvas { display: block; width: 100%; height: 320px; }
+
+    .controls-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;
+      margin-bottom: 12px;
+    }
+    .ctrl {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .ctrl label {
+      display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .ctrl input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .ctrl select {
+      width: 100%; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.86rem; font-weight: 600;
+    }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    }
+    .metric {
+      background: var(--primary-soft); border: 1px solid rgba(13, 148, 136, 0.28);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .metric .m-lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .metric .m-val { font-size: 1rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    .formula-bar {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; margin-top: 10px; font-size: 0.92rem; overflow-x: auto;
+    }
+    .badge-regime {
+      display: inline-block; padding: 3px 10px; border-radius: 99px;
+      font-size: 0.76rem; font-weight: 700; margin-left: 6px;
+      background: var(--primary); color: #fff;
+    }
+    .preset-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .preset-btn {
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 99px; padding: 5px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 600;
+    }
+    .nav-item .nav-ic { font-size: 1.25rem; line-height: 1; }
+    .nav-item.active { color: var(--primary); position: relative; }
+    .nav-item.active::before {
+      content: ""; position: absolute; top: 0; width: 42%; height: 3px;
+      border-radius: 0 0 4px 4px; background: var(--primary);
+    }
+  </style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">OM</div>
+      <div>
+        <h1>Matematički laboratorij</h1>
+        <p>Interaktivni grafovi: Integrali, Oscilator i Taylor</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" type="button" aria-label="Promijeni temu">🌙</button>
+  </header>
+
+  <main class="container">
+    <div class="lab-tabs" role="tablist">
+      <button class="lab-tab active" data-tab="riemann" type="button">∫ Integrali &amp; Derivacije</button>
+      <button class="lab-tab" data-tab="ode" type="button">🌊 Oscilator (DJ 2. reda)</button>
+      <button class="lab-tab" data-tab="taylor" type="button">∞ Taylorov red</button>
+    </div>
+
+    <!-- PANEL 1: RIEMANN & DERIVATIVE -->
+    <section id="panel-riemann" class="panel active">
+      <div class="card">
+        <h2>Riemannove sume, određeni integral i tangenta</h2>
+        <p class="desc">Odaberi funkciju, pomiči granice $[a, b]$ i broj podintervala $n$ da vidiš kako pravokutnici konvergiraju prema točnom integralu $\int_a^b f(x)\,dx$, te pomiči točku tangente $x_0$ za nagib $f'(x_0)$.</p>
+        <div class="canvas-box"><canvas id="cvRiemann"></canvas></div>
+
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label for="rFunc">Funkcija $f(x)$</label>
+            <select id="rFunc">
+              <option value="sin">sin(x)</option>
+              <option value="x2">x²</option>
+              <option value="gauss">exp(-x² / 2) — Gaussova</option>
+              <option value="cubic">0.25·x³ - 0.8·x + 1</option>
+              <option value="lorentz">2 / (1 + x²)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label for="rMethod">Metoda sume</label>
+            <select id="rMethod">
+              <option value="mid">Srednja točka (najtočnija)</option>
+              <option value="left">Lijeva Riemannova suma</option>
+              <option value="right">Desna Riemannova suma</option>
+              <option value="trap">Trapezna formula</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label><span>Donja granica $a$</span><span id="valA">0.0</span></label>
+            <input id="rA" type="range" min="-3" max="2.5" step="0.1" value="0">
+          </div>
+          <div class="ctrl">
+            <label><span>Gornja granica $b$</span><span id="valB">3.1</span></label>
+            <input id="rB" type="range" min="-2.5" max="4" step="0.1" value="3.1">
+          </div>
+          <div class="ctrl">
+            <label><span>Broj podintervala $n$</span><span id="valN">8</span></label>
+            <input id="rN" type="range" min="2" max="80" step="1" value="8">
+          </div>
+          <div class="ctrl">
+            <label><span>Točka tangente $x_0$</span><span id="valX0">1.0</span></label>
+            <input id="rX0" type="range" min="-3" max="4" step="0.05" value="1">
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Numerički integral ($S_n$)</div><div class="m-val" id="mNum">—</div></div>
+          <div class="metric"><div class="m-lbl">Točni integral ($\int_a^b f\,dx$)</div><div class="m-val" id="mExact">—</div></div>
+          <div class="metric"><div class="m-lbl">Apsolutna greška</div><div class="m-val" id="mErr">—</div></div>
+          <div class="metric"><div class="m-lbl">Derivacija $f'(x_0)$ (tangenta)</div><div class="m-val" id="mDeriv">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: 2ND ORDER ODE -->
+    <section id="panel-ode" class="panel">
+      <div class="card">
+        <h2>Prigušeni harmonijski oscilator <span id="regimeBadge" class="badge-regime">Podkritično</span></h2>
+        <p class="desc">Jednadžba $y'' + 2\zeta\omega_0 y' + \omega_0^2 y = 0$. Tirkizna krivulja je položaj $y(t)$, narančasta je brzina $y'(t)$, a isprekidana je ovojnica $\pm A e^{-\zeta\omega_0 t}$.</p>
+        <div class="preset-row">
+          <button class="preset-btn" data-z="0" data-w="2.5" data-y0="2" data-v0="0" type="button">Slobodni ($\zeta = 0$)</button>
+          <button class="preset-btn" data-z="0.18" data-w="3.0" data-y0="2" data-v0="0" type="button">Podkritično ($\zeta = 0.18$)</button>
+          <button class="preset-btn" data-z="1.0" data-w="2.0" data-y0="2" data-v0="0" type="button">Kritično ($\zeta = 1$)</button>
+          <button class="preset-btn" data-z="1.8" data-w="2.0" data-y0="2" data-v0="0" type="button">Nadkritično ($\zeta = 1.8$)</button>
+        </div>
+
+        <div class="canvas-box"><canvas id="cvOde"></canvas></div>
+
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label><span>Faktor prigušenja $\zeta$</span><span id="valZeta">0.20</span></label>
+            <input id="oZeta" type="range" min="0" max="2.5" step="0.02" value="0.20">
+          </div>
+          <div class="ctrl">
+            <label><span>Vlastita frekvencija $\omega_0$</span><span id="valOmega">2.5</span></label>
+            <input id="oOmega" type="range" min="0.5" max="5" step="0.1" value="2.5">
+          </div>
+          <div class="ctrl">
+            <label><span>Početni položaj $y(0)$</span><span id="valY0">2.0</span></label>
+            <input id="oY0" type="range" min="-2.5" max="2.5" step="0.1" value="2.0">
+          </div>
+          <div class="ctrl">
+            <label><span>Početna brzina $y'(0)$</span><span id="valV0">0.0</span></label>
+            <input id="oV0" type="range" min="-4" max="4" step="0.2" value="0">
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Karakteristični korijeni $r_{1,2}$</div><div class="m-val" id="mRoots">—</div></div>
+          <div class="metric"><div class="m-lbl">Prigušena frekvencija $\omega_d$</div><div class="m-val" id="mWd">—</div></div>
+          <div class="metric"><div class="m-lbl">Vrijeme relaksacije $\tau = 1/(\zeta\omega_0)$</div><div class="m-val" id="mTau">—</div></div>
+        </div>
+        <div class="formula-bar" id="odeFormula"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: TAYLOR APPROXIMATION -->
+    <section id="panel-taylor" class="panel">
+      <div class="card">
+        <h2>Taylorov i Maclaurinov red u praksi</h2>
+        <p class="desc">Usporedi točnu funkciju $f(x)$ (tirkizno) i njezin Maclaurinov polinom $P_N(x)$ stupnja $N$ (ljubičasto). Pogledaj koliko je točna fizikalna aproksimacija malih kutova $\sin x \approx x$!</p>
+        <div class="canvas-box"><canvas id="cvTaylor"></canvas></div>
+
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label for="tFunc">Funkcija $f(x)$</label>
+            <select id="tFunc">
+              <option value="sin">sin(x)</option>
+              <option value="cos">cos(x)</option>
+              <option value="exp">e^x</option>
+              <option value="ln1p">ln(1 + x)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label><span>Stupanj polinoma $N$</span><span id="valDeg">3</span></label>
+            <input id="tDeg" type="range" min="1" max="9" step="1" value="3">
+          </div>
+          <div class="ctrl">
+            <label><span>Probna točka $x_0$</span><span id="valTX0">0.50</span></label>
+            <input id="tX0" type="range" min="-3.5" max="3.5" step="0.05" value="0.5">
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="m-lbl">Točno $f(x_0)$</div><div class="m-val" id="mTExact">—</div></div>
+          <div class="metric"><div class="m-lbl">Polinom $P_N(x_0)$</div><div class="m-val" id="mTPoly">—</div></div>
+          <div class="metric"><div class="m-lbl">Greška $|f - P_N|$</div><div class="m-val" id="mTErr">—</div></div>
+        </div>
+        <div class="formula-bar" id="taylorFormula"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Glavna navigacija">
+    <a class="nav-item" href="./index.html"><span class="nav-ic">📚</span><span>Tutorijali</span></a>
+    <a class="nav-item active" href="./interaktivno.html"><span class="nav-ic">🔬</span><span>Laboratorij</span></a>
+    <a class="nav-item" href="./kvizovi.html"><span class="nav-ic">❓</span><span>Kvizovi</span></a>
+    <a class="nav-item" href="./kolokvij_simulacija.html"><span class="nav-ic">🎯</span><span>Kolokvij &amp; Formula</span></a>
+  </nav>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      const THEME_KEY = 'om_theme';
+      const themeToggle = document.getElementById('themeToggle');
+      function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+      function applyTheme(t, skipDraw) {
+        document.documentElement.setAttribute('data-theme', t);
+        themeToggle.textContent = t === 'dark' ? '☀️' : '🌙';
+        window.__safeStore.setItem(THEME_KEY, t);
+        if (!skipDraw) drawAll();
+      }
+      applyTheme(window.__safeStore.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), true);
+      themeToggle.addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark'));
+
+      function renderMath(el) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(el, {
+            delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+            throwOnError: false
+          });
+        }
+      }
+
+      // Tabs
+      document.querySelectorAll('.lab-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+          drawAll();
+        });
+      });
+
+      function prepCanvas(cv) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = cv.clientWidth || 640;
+        const h = cv.clientHeight || 320;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
+        }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawAxes(ctx, w, h, xMin, xMax, yMin, yMax) {
+        const dark = isDark();
+        ctx.fillStyle = dark ? '#0b1324' : '#f8fafc';
+        ctx.fillRect(0, 0, w, h);
+
+        const toX = x => ((x - xMin) / (xMax - xMin)) * w;
+        const toY = y => h - ((y - yMin) / (yMax - yMin)) * h;
+
+        ctx.strokeStyle = dark ? '#1e293b' : '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+          const px = toX(x);
+          ctx.moveTo(px, 0); ctx.lineTo(px, h);
+        }
+        for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+          const py = toY(y);
+          ctx.moveTo(0, py); ctx.lineTo(w, py);
+        }
+        ctx.stroke();
+
+        // Main axes
+        ctx.strokeStyle = dark ? '#64748b' : '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (yMin <= 0 && yMax >= 0) {
+          ctx.moveTo(0, toY(0)); ctx.lineTo(w, toY(0));
+        }
+        if (xMin <= 0 && xMax >= 0) {
+          ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), h);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+        ctx.font = '11px system-ui, sans-serif';
+        for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+          if (x === 0) continue;
+          ctx.fillText(String(x), toX(x) + 3, Math.min(h - 6, Math.max(14, toY(0) + 14)));
+        }
+        return { toX, toY };
+      }
+
+      // ================= MODULE 1: RIEMANN & DERIVATIVE =================
+      const rFuncs = {
+        sin: {
+          f: x => Math.sin(x),
+          df: x => Math.cos(x),
+          exact: (a, b) => -Math.cos(b) + Math.cos(a),
+          yRange: [-1.6, 1.8]
+        },
+        x2: {
+          f: x => 0.35 * x * x,
+          df: x => 0.7 * x,
+          exact: (a, b) => (0.35 / 3) * (b ** 3 - a ** 3),
+          yRange: [-0.8, 5.5]
+        },
+        gauss: {
+          f: x => Math.exp(-0.5 * x * x),
+          df: x => -x * Math.exp(-0.5 * x * x),
+          exact: (a, b) => simpson(x => Math.exp(-0.5 * x * x), a, b, 200),
+          yRange: [-0.3, 1.35]
+        },
+        cubic: {
+          f: x => 0.25 * x ** 3 - 0.8 * x + 1,
+          df: x => 0.75 * x * x - 0.8,
+          exact: (a, b) => (0.0625 * b ** 4 - 0.4 * b ** 2 + b) - (0.0625 * a ** 4 - 0.4 * a ** 2 + a),
+          yRange: [-3.5, 4.5]
+        },
+        lorentz: {
+          f: x => 2 / (1 + x * x),
+          df: x => -4 * x / ((1 + x * x) ** 2),
+          exact: (a, b) => 2 * (Math.atan(b) - Math.atan(a)),
+          yRange: [-0.4, 2.5]
+        }
+      };
+
+      function simpson(fn, a, b, n) {
+        const h = (b - a) / n;
+        let s = fn(a) + fn(b);
+        for (let i = 1; i < n; i++) s += (i % 2 === 0 ? 2 : 4) * fn(a + i * h);
+        return (s * h) / 3;
+      }
+
+      function drawRiemann() {
+        const cv = document.getElementById('cvRiemann');
+        if (!cv.offsetParent) return;
+        const { ctx, w, h } = prepCanvas(cv);
+        const key = document.getElementById('rFunc').value;
+        const method = document.getElementById('rMethod').value;
+        let a = parseFloat(document.getElementById('rA').value);
+        let b = parseFloat(document.getElementById('rB').value);
+        if (a > b) { const tmp = a; a = b; b = tmp; }
+        const n = parseInt(document.getElementById('rN').value, 10);
+        const x0 = parseFloat(document.getElementById('rX0').value);
+
+        document.getElementById('valA').textContent = a.toFixed(1);
+        document.getElementById('valB').textContent = b.toFixed(1);
+        document.getElementById('valN').textContent = String(n);
+        document.getElementById('valX0').textContent = x0.toFixed(2);
+
+        const spec = rFuncs[key];
+        const xMin = -3.5, xMax = 4.5;
+        const [yMin, yMax] = spec.yRange;
+        const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+        // Draw Riemann rectangles or trapezoids
+        const dx = (b - a) / n;
+        let sum = 0;
+        const y0Px = toY(0);
+        for (let i = 0; i < n; i++) {
+          const xL = a + i * dx;
+          const xR = xL + dx;
+          if (method === 'trap') {
+            const yL = spec.f(xL), yR = spec.f(xR);
+            sum += 0.5 * (yL + yR) * dx;
+            ctx.fillStyle = (yL + yR >= 0) ? 'rgba(13, 148, 136, 0.28)' : 'rgba(239, 68, 68, 0.25)';
+            ctx.strokeStyle = 'rgba(13, 148, 136, 0.75)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(toX(xL), y0Px);
+            ctx.lineTo(toX(xL), toY(yL));
+            ctx.lineTo(toX(xR), toY(yR));
+            ctx.lineTo(toX(xR), y0Px);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            const xm = method === 'left' ? xL : method === 'right' ? xR : (xL + xR) / 2;
+            const yv = spec.f(xm);
+            sum += yv * dx;
+            const px = toX(xL), pw = toX(xR) - px;
+            const py = toY(yv);
+            ctx.fillStyle = yv >= 0 ? 'rgba(13, 148, 136, 0.28)' : 'rgba(239, 68, 68, 0.25)';
+            ctx.strokeStyle = 'rgba(13, 148, 136, 0.75)';
+            ctx.lineWidth = 1;
+            ctx.fillRect(px, Math.min(py, y0Px), pw, Math.abs(y0Px - py));
+            ctx.strokeRect(px, Math.min(py, y0Px), pw, Math.abs(y0Px - py));
+          }
+        }
+
+        // Draw function curve
+        ctx.strokeStyle = isDark() ? '#2dd4bf' : '#0f766e';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const x = xMin + (px / w) * (xMax - xMin);
+          const y = spec.f(x);
+          const py = toY(y);
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Draw tangent line at x0
+        const fx0 = spec.f(x0);
+        const dfx0 = spec.df(x0);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        const tx1 = x0 - 1.4, tx2 = x0 + 1.4;
+        ctx.moveTo(toX(tx1), toY(fx0 + dfx0 * (tx1 - x0)));
+        ctx.lineTo(toX(tx2), toY(fx0 + dfx0 * (tx2 - x0)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(toX(x0), toY(fx0), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const exact = spec.exact(a, b);
+        const err = Math.abs(exact - sum);
+        document.getElementById('mNum').textContent = sum.toFixed(4);
+        document.getElementById('mExact').textContent = exact.toFixed(4);
+        document.getElementById('mErr').textContent = err.toFixed(4);
+        document.getElementById('mDeriv').textContent = dfx0.toFixed(3);
+      }
+
+      ['rFunc', 'rMethod', 'rA', 'rB', 'rN', 'rX0'].forEach(id =>
+        document.getElementById(id).addEventListener('input', drawRiemann)
+      );
+
+      // ================= MODULE 2: 2ND ORDER ODE =================
+      function solveOdePoint(t, zeta, w0, y0, v0) {
+        if (Math.abs(zeta - 1) < 1e-3) {
+          const c1 = y0;
+          const c2 = v0 + w0 * y0;
+          const e = Math.exp(-w0 * t);
+          return { y: (c1 + c2 * t) * e, dy: (c2 - w0 * (c1 + c2 * t)) * e };
+        } else if (zeta < 1) {
+          const wd = w0 * Math.sqrt(1 - zeta * zeta);
+          const a = zeta * w0;
+          const c1 = y0;
+          const c2 = (v0 + a * y0) / wd;
+          const e = Math.exp(-a * t);
+          const cs = Math.cos(wd * t), sn = Math.sin(wd * t);
+          const y = e * (c1 * cs + c2 * sn);
+          const dy = e * ((-a * c1 + wd * c2) * cs + (-a * c2 - wd * c1) * sn);
+          const amp = Math.hypot(c1, c2);
+          return { y, dy, env: amp * e };
+        } else {
+          const s = w0 * Math.sqrt(zeta * zeta - 1);
+          const r1 = -zeta * w0 + s;
+          const r2 = -zeta * w0 - s;
+          const c1 = (v0 - r2 * y0) / (r1 - r2);
+          const c2 = y0 - c1;
+          const e1 = Math.exp(r1 * t), e2 = Math.exp(r2 * t);
+          return { y: c1 * e1 + c2 * e2, dy: c1 * r1 * e1 + c2 * r2 * e2 };
+        }
+      }
+
+      function drawOde() {
+        const cv = document.getElementById('cvOde');
+        if (!cv.offsetParent) return;
+        const { ctx, w, h } = prepCanvas(cv);
+        const zeta = parseFloat(document.getElementById('oZeta').value);
+        const w0 = parseFloat(document.getElementById('oOmega').value);
+        const y0 = parseFloat(document.getElementById('oY0').value);
+        const v0 = parseFloat(document.getElementById('oV0').value);
+
+        document.getElementById('valZeta').textContent = zeta.toFixed(2);
+        document.getElementById('valOmega').textContent = w0.toFixed(1);
+        document.getElementById('valY0').textContent = y0.toFixed(1);
+        document.getElementById('valV0').textContent = v0.toFixed(1);
+
+        const tMin = 0, tMax = 10, yMin = -4.5, yMax = 4.5;
+        const { toX, toY } = drawAxes(ctx, w, h, tMin, tMax, yMin, yMax);
+
+        // Envelope if underdamped
+        if (zeta > 0 && zeta < 0.999) {
+          ctx.strokeStyle = isDark() ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 5]);
+          for (const sign of [1, -1]) {
+            ctx.beginPath();
+            for (let px = 0; px <= w; px += 3) {
+              const t = (px / w) * tMax;
+              const p = solveOdePoint(t, zeta, w0, y0, v0);
+              const py = toY(sign * p.env);
+              if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+
+        // Velocity y'(t)
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const t = (px / w) * tMax;
+          const p = solveOdePoint(t, zeta, w0, y0, v0);
+          const py = toY(Math.max(yMin - 1, Math.min(yMax + 1, p.dy)));
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Position y(t)
+        ctx.strokeStyle = isDark() ? '#2dd4bf' : '#0d9488';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const t = (px / w) * tMax;
+          const p = solveOdePoint(t, zeta, w0, y0, v0);
+          const py = toY(Math.max(yMin - 1, Math.min(yMax + 1, p.y)));
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Update metrics & regime
+        const badge = document.getElementById('regimeBadge');
+        const a = zeta * w0;
+        let rootsTxt = '', wdTxt = '—', formulaHtml = '';
+        if (zeta === 0) {
+          badge.textContent = 'Slobodni harmonijski (ζ = 0)';
+          rootsTxt = `± ${w0.toFixed(2)}i`;
+          wdTxt = `${w0.toFixed(2)} rad/s`;
+          formulaHtml = `Opći oblik: $y(t) = C_1\\cos(${w0.toFixed(1)}t) + C_2\\sin(${w0.toFixed(1)}t)$`;
+        } else if (Math.abs(zeta - 1) < 1e-3) {
+          badge.textContent = 'Kritično prigušenje (ζ = 1)';
+          rootsTxt = `r₁ = r₂ = -${w0.toFixed(2)}`;
+          formulaHtml = `Dvostruki korijen ($D=0$): $y(t) = (C_1 + C_2 t)e^{-${w0.toFixed(1)}t}$`;
+        } else if (zeta < 1) {
+          const wd = w0 * Math.sqrt(1 - zeta * zeta);
+          badge.textContent = 'Podkritično titranje (ζ < 1)';
+          rootsTxt = `-${a.toFixed(2)} ± ${wd.toFixed(2)}i`;
+          wdTxt = `${wd.toFixed(2)} rad/s`;
+          formulaHtml = `Kompleksni korijeni ($D<0$): $y(t) = e^{-${a.toFixed(2)}t}\\big(C_1\\cos(${wd.toFixed(2)}t) + C_2\\sin(${wd.toFixed(2)}t)\\big)$`;
+        } else {
+          const s = w0 * Math.sqrt(zeta * zeta - 1);
+          const r1 = -a + s, r2 = -a - s;
+          badge.textContent = 'Nadkritično prigušenje (ζ > 1)';
+          rootsTxt = `${r1.toFixed(2)}, ${r2.toFixed(2)}`;
+          formulaHtml = `Realni korijeni ($D>0$): $y(t) = C_1 e^{${r1.toFixed(2)}t} + C_2 e^{${r2.toFixed(2)}t}$`;
+        }
+        document.getElementById('mRoots').textContent = rootsTxt;
+        document.getElementById('mWd').textContent = wdTxt;
+        document.getElementById('mTau').textContent = a > 1e-4 ? (1 / a).toFixed(2) + ' s' : '∞';
+        const fEl = document.getElementById('odeFormula');
+        fEl.textContent = formulaHtml;
+        renderMath(fEl);
+      }
+
+      ['oZeta', 'oOmega', 'oY0', 'oV0'].forEach(id =>
+        document.getElementById(id).addEventListener('input', drawOde)
+      );
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('oZeta').value = btn.dataset.z;
+          document.getElementById('oOmega').value = btn.dataset.w;
+          document.getElementById('oY0').value = btn.dataset.y0;
+          document.getElementById('oV0').value = btn.dataset.v0;
+          drawOde();
+        });
+      });
+
+      // ================= MODULE 3: TAYLOR APPROXIMATION =================
+      function fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+
+      function taylorEval(kind, x, deg) {
+        let s = 0;
+        if (kind === 'sin') {
+          for (let k = 0; 2 * k + 1 <= deg; k++) {
+            const p = 2 * k + 1;
+            s += (k % 2 === 0 ? 1 : -1) * Math.pow(x, p) / fact(p);
+          }
+        } else if (kind === 'cos') {
+          for (let k = 0; 2 * k <= deg; k++) {
+            const p = 2 * k;
+            s += (k % 2 === 0 ? 1 : -1) * Math.pow(x, p) / fact(p);
+          }
+        } else if (kind === 'exp') {
+          for (let k = 0; k <= deg; k++) s += Math.pow(x, k) / fact(k);
+        } else if (kind === 'ln1p') {
+          for (let k = 1; k <= deg; k++) s += (k % 2 === 1 ? 1 : -1) * Math.pow(x, k) / k;
+        }
+        return s;
+      }
+
+      function taylorExact(kind, x) {
+        if (kind === 'sin') return Math.sin(x);
+        if (kind === 'cos') return Math.cos(x);
+        if (kind === 'exp') return Math.exp(x);
+        return x > -0.999 ? Math.log(1 + x) : NaN;
+      }
+
+      function taylorTex(kind, deg) {
+        const terms = [];
+        if (kind === 'sin') {
+          for (let k = 0; 2 * k + 1 <= deg; k++) {
+            const p = 2 * k + 1;
+            const sign = k === 0 ? '' : (k % 2 === 0 ? ' + ' : ' - ');
+            terms.push(p === 1 ? 'x' : `${sign}\\frac{x^{${p}}}{${p}!}`);
+          }
+          const note = deg % 2 === 0
+            ? ` &nbsp;<span style="color:var(--text-muted);font-size:0.85em;">(član uz $x^{${deg}}$ je $0$ jer je $\\sin x$ neparna funkcija, pa je $P_{${deg}}(x) = P_{${deg - 1}}(x)$)</span>`
+            : '';
+          return `$P_{${deg}}(x) = ${terms.join('')}$${note}`;
+        }
+        if (kind === 'cos') {
+          for (let k = 0; 2 * k <= deg; k++) {
+            const p = 2 * k;
+            const sign = k === 0 ? '' : (k % 2 === 0 ? ' + ' : ' - ');
+            terms.push(p === 0 ? '1' : `${sign}\\frac{x^{${p}}}{${p}!}`);
+          }
+          const note = deg % 2 === 1
+            ? ` &nbsp;<span style="color:var(--text-muted);font-size:0.85em;">(član uz $x^{${deg}}$ je $0$ jer je $\\cos x$ parna funkcija, pa je $P_{${deg}}(x) = P_{${deg - 1}}(x)$)</span>`
+            : '';
+          return `$P_{${deg}}(x) = ${terms.join('')}$${note}`;
+        }
+        if (kind === 'exp') {
+          for (let k = 0; k <= deg; k++) {
+            if (k === 0) terms.push('1');
+            else if (k === 1) terms.push(' + x');
+            else terms.push(` + \\frac{x^{${k}}}{${k}!}`);
+          }
+          return `$P_{${deg}}(x) = ${terms.join('')}$`;
+        }
+        for (let k = 1; k <= deg; k++) {
+          const sign = k === 1 ? '' : (k % 2 === 1 ? ' + ' : ' - ');
+          terms.push(k === 1 ? 'x' : `${sign}\\frac{x^{${k}}}{${k}}`);
+        }
+        return `$P_{${deg}}(x) = ${terms.join('')}$ (za $|x| < 1$)`;
+      }
+
+      function drawTaylor() {
+        const cv = document.getElementById('cvTaylor');
+        if (!cv.offsetParent) return;
+        const { ctx, w, h } = prepCanvas(cv);
+        const kind = document.getElementById('tFunc').value;
+        const deg = parseInt(document.getElementById('tDeg').value, 10);
+        const x0 = parseFloat(document.getElementById('tX0').value);
+
+        document.getElementById('valDeg').textContent = String(deg);
+        document.getElementById('valTX0').textContent = x0.toFixed(2);
+
+        const xMin = kind === 'ln1p' ? -1.5 : -4.2;
+        const xMax = kind === 'ln1p' ? 2.5 : 4.2;
+        const yMin = -2.8, yMax = 3.2;
+        const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+        // Highlight small-angle / convergence band
+        const band = kind === 'ln1p' ? [-1, 1] : [-0.5, 0.5];
+        ctx.fillStyle = 'rgba(13, 148, 136, 0.08)';
+        ctx.fillRect(toX(band[0]), 0, toX(band[1]) - toX(band[0]), h);
+
+        // Exact curve
+        ctx.strokeStyle = isDark() ? '#2dd4bf' : '#0d9488';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= w; px += 2) {
+          const x = xMin + (px / w) * (xMax - xMin);
+          const y = taylorExact(kind, x);
+          if (!Number.isFinite(y) || y < yMin - 3 || y > yMax + 3) { started = false; continue; }
+          if (!started) { ctx.moveTo(px, toY(y)); started = true; }
+          else ctx.lineTo(px, toY(y));
+        }
+        ctx.stroke();
+
+        // Taylor polynomial curve
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        started = false;
+        for (let px = 0; px <= w; px += 2) {
+          const x = xMin + (px / w) * (xMax - xMin);
+          const y = taylorEval(kind, x, deg);
+          if (!Number.isFinite(y) || y < yMin - 4 || y > yMax + 4) { started = false; continue; }
+          if (!started) { ctx.moveTo(px, toY(y)); started = true; }
+          else ctx.lineTo(px, toY(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Probe x0
+        const clampedX0 = Math.max(xMin + 0.05, Math.min(xMax - 0.05, x0));
+        const ex = taylorExact(kind, clampedX0);
+        const pyVal = taylorEval(kind, clampedX0, deg);
+        if (Number.isFinite(ex)) {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(toX(clampedX0), toY(ex));
+          ctx.lineTo(toX(clampedX0), toY(pyVal));
+          ctx.stroke();
+
+          ctx.fillStyle = '#0d9488';
+          ctx.beginPath(); ctx.arc(toX(clampedX0), toY(ex), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath(); ctx.arc(toX(clampedX0), toY(pyVal), 5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        document.getElementById('mTExact').textContent = Number.isFinite(ex) ? ex.toFixed(5) : 'nije def.';
+        document.getElementById('mTPoly').textContent = pyVal.toFixed(5);
+        document.getElementById('mTErr').textContent = Number.isFinite(ex) ? Math.abs(ex - pyVal).toExponential(2) : '—';
+
+        const tfEl = document.getElementById('taylorFormula');
+        tfEl.innerHTML = taylorTex(kind, deg);
+        renderMath(tfEl);
+      }
+
+      ['tFunc', 'tDeg', 'tX0'].forEach(id =>
+        document.getElementById(id).addEventListener('input', drawTaylor)
+      );
+
+      function drawAll() {
+        drawRiemann();
+        drawOde();
+        drawTaylor();
+      }
+
+      window.addEventListener('resize', drawAll);
+      window.addEventListener('load', () => {
+        renderMath(document.body);
+        drawAll();
+      });
+      drawAll();
+    })();
+  </script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

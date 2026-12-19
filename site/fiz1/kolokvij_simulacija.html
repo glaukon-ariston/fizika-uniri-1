@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fizika I — Simulacija Kolokvija &amp; Usmenog Ispita</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="window.__katexReady=true; if(window.__renderNow) window.__renderNow();"></script>
+<style>
+  :root {
+    --bg: #f8f6f2;
+    --surface: #ffffff;
+    --surface-2: #f3efe8;
+    --border: #e5ddd0;
+    --text: #1c1917;
+    --muted: #6b6258;
+    --primary: #d97706;
+    --primary-soft: #fef3c7;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --bad-border: #fca5a5;
+  }
+  [data-theme="dark"] {
+    --bg: #121110;
+    --surface: #1c1a17;
+    --surface-2: #26231e;
+    --border: #38322a;
+    --text: #f5f2ec;
+    --muted: #a89f93;
+    --primary: #f59e0b;
+    --primary-soft: #33240d;
+    --ok: #4ade80;
+    --ok-bg: #132c20;
+    --ok-border: #22663c;
+    --bad: #f87171;
+    --bad-bg: #351616;
+    --bad-border: #7f1d1d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 36px;
+  }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 16px; position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  header strong { font-size: 1.02rem; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 140px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.85rem; cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .banner {
+    background: var(--primary-soft); border-left: 4px solid var(--primary);
+    border-radius: 0 10px 10px 0; padding: 11px 14px; margin-bottom: 14px;
+    font-size: 0.88rem; line-height: 1.5;
+  }
+  .score-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .badge {
+    padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.82rem;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); }
+
+  .task-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .task-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .pts-pill {
+    font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+  .task-body { font-size: 0.95rem; line-height: 1.6; margin-bottom: 12px; }
+  .task-visual {
+    margin: 10px 0 12px; padding: 10px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); text-align: center;
+  }
+  .task-visual svg { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 8px; }
+
+  .hint-tiers { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tier-btn {
+    padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .tier-btn.open { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tier-box {
+    margin-top: 6px; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface-2); border-left: 3px solid var(--primary);
+    font-size: 0.89rem; line-height: 1.55;
+  }
+  .self-grade {
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.85rem;
+  }
+  .self-grade input[type=range] { flex: 1; min-width: 140px; accent-color: var(--primary); }
+  .rubric-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 0.76rem; color: var(--muted);
+  }
+  .rubric-bar span {
+    background: var(--surface-2); padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border);
+  }
+</style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <strong>🎯 Kolokvij &amp; Usmeni — UNIRI Simulator</strong>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <span id="timerDisplay" style="font-weight:700; font-size:0.86rem; color:var(--primary);">90:00</span>
+    <button class="btn" onclick="toggleTimer()" id="btnTimer">▶ Start</button>
+    <button class="btn" onclick="toggleTheme()" id="btnTheme">🌙</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabK1" onclick="switchMode('k1')">📝 1. Kolokvij (25 b.)</button>
+    <button class="tab-btn" id="tabK2" onclick="switchMode('k2')">📝 2. Kolokvij (25 b.)</button>
+    <button class="tab-btn" id="tabOral" onclick="switchMode('oral')">🎤 Usmeni ispit (40 b.)</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script>
+const THEME_KEY = "fiz1_theme";
+function setTheme(mode) {
+  document.documentElement.setAttribute("data-theme", mode);
+  document.getElementById("btnTheme").textContent = mode === "dark" ? "☀️" : "🌙";
+}
+function toggleTheme() {
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "fiz1-toggle-theme" }, "*");
+  } else {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    window.__safeStore.setItem(THEME_KEY, next);
+    setTheme(next);
+  }
+}
+window.addEventListener("message", ev => {
+  if (ev.data && ev.data.type === "fiz1-theme") setTheme(ev.data.theme);
+});
+setTheme(window.__safeStore.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+
+// Countdown timer (90 min for kolokvij, 30 min for oral)
+let timerSec = 90 * 60, timerRunning = false, timerHandle = null;
+function fmtTime(s) {
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerHandle); timerRunning = false;
+    document.getElementById("btnTimer").textContent = "▶ Start";
+  } else {
+    timerRunning = true;
+    document.getElementById("btnTimer").textContent = "⏸ Pauza";
+    timerHandle = setInterval(() => {
+      if (timerSec > 0) {
+        timerSec--;
+        document.getElementById("timerDisplay").textContent = fmtTime(timerSec);
+      } else {
+        clearInterval(timerHandle); timerRunning = false;
+        document.getElementById("btnTimer").textContent = "Isteklo!";
+      }
+    }, 1000);
+  }
+}
+
+const KOLOKVIJ_1 = {
+  title: "1. Kolokvij — Kinematika, Newtonovi zakoni, Rad, Energija i Sudari (T1–T7)",
+  maxPts: 25,
+  minPts: 10,
+  tasks: [
+    {
+      pts: 5,
+      title: "Zadatak 1: Kinematika derivacijama i integralima",
+      body: "Čestica se giba po pravcu s ubrzanjem $a(t) = (6\\,\\text{m/s}^3)\\,t - 4\\,\\text{m/s}^2$. U trenutku $t = 0$ nalazi se na $x_0 = 2\\,\\text{m}$ i ima početnu brzinu $v_0 = 3\\,\\text{m/s}$. Odredi: (a) izraz za brzinu $v(t)$ i položaj $x(t)$; (b) položaj čestice u trenutku $t = 2\\,\\text{s}$.",
+      tiers: [
+        "Nacrtaj pravac ($x$-os) i zapiši poznate početne uvjete $x(0)=2\\,\\text{m}$, $v(0)=3\\,\\text{m/s}$. Primijeti da $a(t)$ **nije** konstanta!",
+        "Koristi $v(t) = v_0 + \\int_0^t a(t')\\,dt'$ i $x(t) = x_0 + \\int_0^t v(t')\\,dt'$.",
+        "Zamka: ne smiješ koristiti $x = x_0 + v_0 t + \\frac{1}{2}at^2$ jer je ubrzanje funkcija vremena! Ne zaboravi početne uvjete $v_0$ i $x_0$ pri integriranju.",
+        "(a) $v(t) = 3 + \\int_0^t (6t' - 4)\\,dt' = 3t^2 - 4t + 3\\;(\\text{m/s})$. Zatim $x(t) = 2 + \\int_0^t (3t'^2 - 4t' + 3)\\,dt' = t^3 - 2t^2 + 3t + 2\\;(\\text{m})$. (b) $x(2) = 8 - 8 + 6 + 2 = 8\\,\\text{m}$. Provjera jedinica: svaki član ima dimenziju $\\text{m}$ ✓."
+      ]
+    },
+    {
+      pts: 6,
+      title: "Zadatak 2: Kosi hitac s povišenja",
+      body: "Projektil se ispaljuje s visine $h = 25\\,\\text{m}$ brzinom $v_0 = 20\\,\\text{m/s}$ pod kutom $\\theta = 37^\\circ$ iznad horizontale ($\\sin 37^\\circ \\approx 0.6$, $\\cos 37^\\circ \\approx 0.8$, $g = 10\\,\\text{m/s}^2$). Odredi: (a) vrijeme leta do tla; (b) horizontalni domet $x$; (c) brzinu pri udaru u tlo.",
+      tiers: [
+        "Ishodište na tlu: $x_0 = 0, y_0 = 25\\,\\text{m}$. Rastavi početnu brzinu: $v_{0x} = 16\\,\\text{m/s}$, $v_{0y} = 12\\,\\text{m/s}$.",
+        "Za $y$-os vrijedi $y(t) = h + v_{0y}t - \\frac{1}{2}gt^2 = 0$; za $x$-os $x = v_{0x}t$. Za konačnu brzinu možeš koristiti i očuvanje energije!",
+        "Zamka: NE koristi $D = v_0^2\\sin(2\\theta)/g$ jer start i cilj nisu na istoj razini!",
+        "(a) $25 + 12t - 5t^2 = 0 \\Rightarrow 5t^2 - 12t - 25 = 0 \\Rightarrow t = \\frac{12 + \\sqrt{144 + 500}}{10} = \\frac{12 + 25.38}{10} \\approx 3.74\\,\\text{s}$. (b) $x = 16 \\cdot 3.74 \\approx 59.8\\,\\text{m}$. (c) Energijom: $v = \\sqrt{v_0^2 + 2gh} = \\sqrt{400 + 500} = 30\\,\\text{m/s}$."
+      ]
+    },
+    {
+      pts: 7,
+      title: "Zadatak 3: Vezana tijela na kosini s trenjem (FBD)",
+      body: "Blok mase $m_1 = 3\\,\\text{kg}$ nalazi se na kosini nagiba $\\alpha = 30^\\circ$ ($\\mu_k = 0.25$) i povezan je preko lake koloture s utegom $m_2 = 4\\,\\text{kg}$ koji visi vertikalno ($g = 9.81\\,\\text{m/s}^2$). Nacrtaj FBD za oba tijela te izračunaj ubrzanje $a$ i napetost niti $T$.",
+      svg: `<svg viewBox="0 0 460 185" xmlns="http://www.w3.org/2000/svg"><defs><marker id="k1z3-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d97706"/></marker></defs><rect width="460" height="185" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><polygon points="65,165 290,165 290,48" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><text x="108" y="156" font-size="12" font-weight="700" fill="#d97706">α = 30°</text><circle cx="297" cy="41" r="12" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><circle cx="297" cy="41" r="3" fill="#1e293b"/><line x1="196" y1="84" x2="290" y2="31" stroke="#1e293b" stroke-width="2"/><line x1="309" y1="41" x2="309" y2="112" stroke="#1e293b" stroke-width="2"/><g transform="translate(182,94) rotate(-27.5)"><rect x="-24" y="-26" width="48" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="0" y="-9" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">m₁=3kg</text></g><rect x="288" y="112" width="42" height="32" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="309" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">m₂=4kg</text><line x1="342" y1="106" x2="342" y2="146" stroke="#d97706" stroke-width="2.5" marker-end="url(#k1z3-o)"/><text x="350" y="130" font-size="12" font-weight="700" fill="#d97706">a = ?</text><text x="175" y="148" font-size="11" fill="#475569">μₖ = 0.25</text></svg>`,
+      tiers: [
+        "Nacrtaj ODVOJENE dijagrame sila za $m_1$ ($m_1 g\\sin\\alpha$, $m_1 g\\cos\\alpha$, $N$, $T$, $F_{tr}$ niz kosinu) i za $m_2$ ($m_2 g$ dolje, $T$ gore).",
+        "Jednadžbe: $N = m_1 g\\cos\\alpha$; $T - m_1 g\\sin\\alpha - \\mu_k N = m_1 a$; $m_2 g - T = m_2 a$.",
+        "Zamka: ne stavljaj $N = m_1 g$! Provjeri smjer trenja (budući da $m_2 > m_1\\sin 30^\\circ$, $m_1$ se penje uz kosinu, pa je trenje niz kosinu).",
+        "Zbrajanjem: $a = g\\frac{m_2 - m_1(\\sin 30^\\circ + \\mu_k\\cos 30^\\circ)}{m_1+m_2} = 9.81\\frac{4 - 3(0.5 + 0.2165)}{7} = 9.81\\frac{1.8505}{7} \\approx 2.59\\,\\text{m/s}^2$. Napetost: $T = m_2(g - a) = 4(9.81 - 2.59) \\approx 28.9\\,\\text{N}$."
+      ]
+    },
+    {
+      pts: 7,
+      title: "Zadatak 4: Sudar + sabijanje opruge",
+      body: "Kolica mase $m_1 = 2\\,\\text{kg}$ gibaju se brzinom $v_1 = 6\\,\\text{m/s}$ po glatkoj ravnoj podlozi i savršeno neelastično udare u kolica mase $m_2 = 4\\,\\text{kg}$ koja miruju. Spojena kolica zatim naiđu na horizontalnu oprugu krutosti $k = 300\\,\\text{N/m}$. Odredi: (a) brzinu nakon sudara $V$; (b) maksimalno sabijanje opruge $x_{\\max}$.",
+      tiers: [
+        "Razdvoji zadatak na 2 čina: Čin 1 = savršeno neelastični sudar (samo $\\vec{p}$ je očuvana), Čin 2 = kočenje oprugom (očuvana $E$).",
+        "Čin 1: $m_1 v_1 = (m_1 + m_2) V$. Čin 2: $\\frac{1}{2}(m_1+m_2)V^2 = \\frac{1}{2} k x_{\\max}^2$.",
+        "Zamka: NIKAD ne izjednačavaj $\\frac{1}{2}m_1 v_1^2 = \\frac{1}{2}k x_{\\max}^2$ jer se u neelastičnom sudaru izgubila većina kinetičke energije!",
+        "(a) $V = \\frac{2\\cdot 6}{2+4} = 2\\,\\text{m/s}$. (b) $x_{\\max} = V\\sqrt{\\frac{m_1+m_2}{k}} = 2\\sqrt{\\frac{6}{300}} = 2\\sqrt{0.02} \\approx 0.283\\,\\text{m} = 28.3\\,\\text{cm}$."
+      ]
+    }
+  ]
+};
+
+const KOLOKVIJ_2 = {
+  title: "2. Kolokvij — Gravitacija, Titranja, Relativnost, Kruto tijelo i Fluidi (T8–T15)",
+  maxPts: 25,
+  minPts: 10,
+  tasks: [
+    {
+      pts: 6,
+      title: "Zadatak 1: Kotrljanje krutog tijela niz kosinu",
+      body: "Puna kugla ($I_{CM} = \\frac{2}{5}mR^2$) kreće iz mirovanja s vrha kosine visine $h = 2.1\\,\\text{m}$ i kotrlja se bez klizanja ($g = 9.81\\,\\text{m/s}^2$). Odredi: (a) brzinu centra mase na dnu kosine; (b) koliki je udio ukupne kinetičke energije na dnu u rotaciji?",
+      svg: `<svg viewBox="0 0 460 175" xmlns="http://www.w3.org/2000/svg"><defs><marker id="k2z1-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d97706"/></marker></defs><rect width="460" height="175" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><polygon points="75,150 385,150 75,45" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="105" cy="36" r="17" fill="#fef3c7" stroke="#d97706" stroke-width="2.4"/><circle cx="105" cy="36" r="3" fill="#1e293b"/><text x="105" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">v₀ = 0, I = (2/5)mR²</text><line x1="52" y1="45" x2="52" y2="150" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4 3"/><text x="46" y="102" text-anchor="end" font-size="12" font-weight="700" fill="#2563eb">h = 2.1 m</text><circle cx="385" cy="133" r="17" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" stroke-dasharray="4 3"/><line x1="385" y1="133" x2="432" y2="133" stroke="#d97706" stroke-width="3" marker-end="url(#k2z1-o)"/><text x="425" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">v_CM = ?</text><text x="230" y="166" text-anchor="middle" font-size="11" fill="#475569">Čisto kotrljanje: ω = v_CM / R (bez gubitka energije)</text></svg>`,
+      tiers: [
+        "Skiciraj kosinu visine $h$. Uvjet čistog kotrljanja bez klizanja je $\\omega = v_{CM}/R$.",
+        "Očuvanje energije (statičko trenje ne obavlja rad!): $mgh = \\frac{1}{2}mv_{CM}^2 + \\frac{1}{2}I_{CM}\\omega^2$.",
+        "Zamka: ne zaboravi rotacijski član $\\frac{1}{2}I_{CM}\\omega^2$! Primijeti da se masa $m$ i polumjer $R$ potpuno krate.",
+        "(a) $mgh = \\frac{1}{2}mv^2(1 + \\frac{2}{5}) = \\frac{7}{10}mv^2 \\Rightarrow v = \\sqrt{\\frac{10}{7}gh} = \\sqrt{\\frac{10}{7}\\cdot 9.81\\cdot 2.1} = \\sqrt{29.43} \\approx 5.42\\,\\text{m/s}$. (b) Udio rotacije: $\\frac{2/5}{1 + 2/5} = \\frac{2}{7} \\approx 28.6\\%$."
+      ]
+    },
+    {
+      pts: 6,
+      title: "Zadatak 2: Fizikalno njihalo (Steiner + titranje)",
+      body: "Homogeni tanki štap duljine $L = 1.2\\,\\text{m}$ obješen je o svoj gornji kraj i titra malim amplitudama u vertikalnoj ravnini ($g = 9.81\\,\\text{m/s}^2$). Odredi period titranja $T$.",
+      tiers: [
+        "Nacrtaj štap duljine $L$ obješen za kraj. Centar mase je na udaljenosti $d = L/2$ od ovjesišta.",
+        "Period fizikalnog njihala: $T = 2\\pi\\sqrt{\\frac{I}{mgd}}$. Moment inercije oko kraja dobiješ Steinerovim teoremom: $I = I_{CM} + m(L/2)^2$.",
+        "Zamka: ne koristi formulu za matematičko njihalo $2\\pi\\sqrt{L/g}$ — štap ima raspodijeljenu masu pa je $l_{\\text{red}} = \\frac{2}{3}L$!",
+        "$I = \\frac{1}{12}mL^2 + \\frac{1}{4}mL^2 = \\frac{1}{3}mL^2$, $d = L/2$. Dakle $T = 2\\pi\\sqrt{\\frac{\\frac{1}{3}mL^2}{mg(L/2)}} = 2\\pi\\sqrt{\\frac{2L}{3g}} = 2\\pi\\sqrt{\\frac{2.4}{29.43}} \\approx 1.79\\,\\text{s}$."
+      ]
+    },
+    {
+      pts: 6,
+      title: "Zadatak 3: Specijalna relativnost — dilatacija i energija",
+      body: "Nestabilna čestica mase mirovanja $m$ giba se brzinom $v = 0.8c$ u odnosu na laboratorij. Njezino vlastito vrijeme života je $\\tau = 1.5\\,\\mu\\text{s}$. Odredi: (a) vrijeme života u laboratoriju $\\Delta t$ i prijeđeni put $d$; (b) omjer njezine kinetičke energije i energije mirovanja $E_k / E_0$.",
+      tiers: [
+        "Prvo izračunaj Lorentzov faktor $\\gamma = 1 / \\sqrt{1 - v^2/c^2}$ za $v/c = 0.8$.",
+        "Dilatacija: $\\Delta t = \\gamma \\tau$, put $d = v \\Delta t$. Kinetička energija: $E_k = (\\gamma - 1)mc^2$.",
+        "Zamka: ne koristi $E_k = \\frac{1}{2}\\gamma mv^2$ niti skraćeno vrijeme $\\tau/\\gamma$!",
+        "$\\gamma = 1/\\sqrt{1-0.64} = 1/0.6 = 5/3 \\approx 1.667$. (a) $\\Delta t = \\frac{5}{3}(1.5\\,\\mu\\text{s}) = 2.5\\,\\mu\\text{s}$; $d = (0.8\\cdot 3\\times 10^8)(2.5\\times 10^{-6}) = 600\\,\\text{m}$. (b) $E_k/E_0 = \\gamma - 1 = 2/3 \\approx 0.667$."
+      ]
+    },
+    {
+      pts: 7,
+      title: "Zadatak 4: Dinamika fluida — kontinuitet i Bernoulli",
+      body: "Voda ($\\rho = 1000\\,\\text{kg/m}^3$) teče kroz cijev čiji se polumjer smanjuje s $r_1 = 4\\,\\text{cm}$ na $r_2 = 2\\,\\text{cm}$, dok se cijev istovremeno podiže za $\\Delta h = 1.5\\,\\text{m}$. Ako je u širem donjem dijelu $v_1 = 1\\,\\text{m/s}$ i $p_1 = 200\\,\\text{kPa}$, odredi brzinu $v_2$ i tlak $p_2$ u užem gornjem dijelu ($g = 9.81\\,\\text{m/s}^2$).",
+      svg: `<svg viewBox="0 0 460 175" xmlns="http://www.w3.org/2000/svg"><defs><marker id="k2z4-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker><marker id="k2z4-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker></defs><rect width="460" height="175" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><path d="M 35,98 L 155,98 C 205,98 225,44 275,44 L 425,44 L 425,70 L 275,70 C 235,70 215,148 155,148 L 35,148 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><line x1="65" y1="123" x2="118" y2="123" stroke="#2563eb" stroke-width="3" marker-end="url(#k2z4-b)"/><text x="92" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">v₁=1 m/s</text><text x="95" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">r₁=4 cm, p₁=200 kPa</text><line x1="305" y1="57" x2="395" y2="57" stroke="#dc2626" stroke-width="3" marker-end="url(#k2z4-r)"/><text x="350" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">r₂=2 cm, v₂=?, p₂=?</text><line x1="275" y1="57" x2="275" y2="123" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/><line x1="155" y1="123" x2="285" y2="123" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/><text x="284" y="96" font-size="12" font-weight="700" fill="#d97706">Δh = 1.5 m</text></svg>`,
+      tiers: [
+        "Skiciraj cijev koja se sužava i penje za $\\Delta h = 1.5\\,\\text{m}$. Presjek kružne cijevi je $A = \\pi r^2$.",
+        "Kontinuitet: $A_1 v_1 = A_2 v_2 \\Rightarrow r_1^2 v_1 = r_2^2 v_2$. Bernoulli: $p_1 + \\frac{1}{2}\\rho v_1^2 = p_2 + \\frac{1}{2}\\rho v_2^2 + \\rho g \\Delta h$.",
+        "Zamka: polumjer se smanjuje 2 puta, pa presjek pada **4 puta** (kvadrat polumjera!) — brzina raste 4 puta, ne 2 puta!",
+        "$v_2 = v_1 (r_1/r_2)^2 = 1 \\cdot (4/2)^2 = 4\\,\\text{m/s}$. Zatim $p_2 = 200\\,000 + 500(1^2 - 4^2) - 1000(9.81)(1.5) = 200\\,000 - 7\\,500 - 14\\,715 = 177\\,785\\,\\text{Pa} \\approx 177.8\\,\\text{kPa}$."
+      ]
+    }
+  ]
+};
+
+const ORAL_BANK = [
+  {
+    topic: "Kinematika (T2–T4)",
+    q: "Objasni i izvedi izraz za tangencijalno i centripetalno ubrzanje u kružnom gibanju. Zašto tijelo stalnog iznosa brzine ipak ubrzava?",
+    keyPoints: [
+      "Brzina je vektor $\\vec{v} = v\\hat{t}$; deriviranjem umnoška $\\vec{a} = \\frac{dv}{dt}\\hat{t} + v\\frac{d\\hat{t}}{dt}$.",
+      "$a_t = \\frac{dv}{dt} = \\alpha R$ mijenja iznos brzine, a $a_c = \\frac{v^2}{R} = \\omega^2 R$ mijenja smjer (uvijek prema središtu).",
+      "Ukupni iznos $a = \\sqrt{a_t^2 + a_c^2}$."
+    ]
+  },
+  {
+    topic: "Newtonovi zakoni & Neinercijalni sustavi (T5, T9)",
+    q: "Formuliraj sva tri Newtonova zakona. Što je inercijalni sustav i kakve se sile pojavljuju u neinercijalnim (translatorno ubrzanim i rotirajućim) sustavima?",
+    keyPoints: [
+      "1. zakon definira inercijalne sustave; 2. zakon $\\sum\\vec{F} = d\\vec{p}/dt$; 3. zakon akcija–reakcija djeluje na dva različita tijela.",
+      "U neinercijalnom sustavu ubrzanja $\\vec{a}_0$ javlja se inercijalna sila $\\vec{F}_i = -m\\vec{a}_0$.",
+      "U rotirajućem sustavu javljaju se centrifugalna ($m\\omega^2 r$) i Coriolisova sila ($-2m(\\vec{\\omega}\\times\\vec{v}')$)."
+    ]
+  },
+  {
+    topic: "Rad, energija i konzervativne sile (T6, T8)",
+    q: "Definiraj rad promjenjive sile i izvedi teorem o radu i kinetičkoj energiji. Što je konzervativna sila i kako je povezana s potencijalnom energijom?",
+    keyPoints: [
+      "$W = \\int_A^B \\vec{F}\\cdot d\\vec{r}$; uvrštavanjem $\\vec{F}=m\\frac{d\\vec{v}}{dt}$ dobiva se $W_{\\text{uk}} = \\Delta E_k$.",
+      "Konzervativna sila: rad ne ovisi o putanji ($\\oint \\vec{F}\\cdot d\\vec{r} = 0$), npr. gravitacija i elastična sila.",
+      "Veza: $W_{\\text{konz}} = -\\Delta E_p$, odnosno $F_x = -dE_p/dx$."
+    ]
+  },
+  {
+    topic: "Količina gibanja i sudari (T7)",
+    q: "Izvedi zakon očuvanja količine gibanja iz 2. i 3. Newtonovog zakona. Usporedi elastični i savršeno neelastični sudar.",
+    keyPoints: [
+      "Za sustav dviju čestica unutarnje sile se poništavaju ($\\vec{F}_{12} + \\vec{F}_{21} = \\vec{0}$), pa za $\\sum\\vec{F}_{\\text{vanj}}=\\vec{0}$ vrijedi $\\frac{d}{dt}(\\vec{p}_1+\\vec{p}_2)=\\vec{0}$.",
+      "U oba sudara očuvana je $\\vec{p}$; u elastičnom je očuvana i $E_k$, a u neelastičnom dio $E_k$ ide u toplinu/deformaciju.",
+      "Primjer: balističko njihalo (sudar: $\\vec{p}$, podizanje: $E$)."
+    ]
+  },
+  {
+    topic: "Gravitacija i Keplerovi zakoni (T8–T9)",
+    q: "Napiši Newtonov zakon opće gravitacije i izraz za gravitacijsku potencijalnu energiju $E_p(r)$. Izvedi 1. i 2. kozmičku brzinu te objasni 3 Keplerova zakona.",
+    keyPoints: [
+      "$F_g = G\\frac{Mm}{r^2}$, $E_p(r) = -G\\frac{Mm}{r}$ (minus jer je sila privlačna i $E_p(\\infty)=0$).",
+      "$v_1 = \\sqrt{GM/r}$ iz $\\frac{GMm}{r^2}=\\frac{mv^2}{r}$; $v_2 = \\sqrt{2GM/R}$ iz $E_k + E_p = 0$.",
+      "Kepler: elipse, jednakost površina (očuvanje $\\vec{L}$), $T^2 \\propto a^3$."
+    ]
+  },
+  {
+    topic: "Titranja (T10)",
+    q: "Izvedi diferencijalnu jednadžbu harmonijskog oscilatora i matematičkog njihala. Objasni razliku između slobodnog, prigušenog i prisilnog titranja (rezonancija).",
+    keyPoints: [
+      "Hooke + 2. Newton: $\\ddot{x} + \\omega_0^2 x = 0$ s $\\omega_0 = \\sqrt{k/m}$; rješenje $x(t)=A\\cos(\\omega_0 t+\\varphi)$.",
+      "Matematičko njihalo za male kutove ($\\sin\\theta\\approx\\theta$): $\\ddot{\\theta}+(g/l)\\theta=0 \\Rightarrow T=2\\pi\\sqrt{l/g}$.",
+      "Prigušeno: amplituda opada kao $e^{-\\gamma t}$; prisilno: rezonancija kad je $\\omega \\approx \\omega_0$."
+    ]
+  },
+  {
+    topic: "Kruto tijelo i rotacija (T12–T13)",
+    q: "Definiraj moment sile, moment inercije i kutnu količinu gibanja. Navedi Steinerov teorem i objasni zašto statičko trenje ne obavlja rad pri čistom kotrljanju.",
+    keyPoints: [
+      "$\\vec{M} = \\vec{r}\\times\\vec{F}$, $I = \\int r^2 dm$, $\\vec{L} = I\\vec{\\omega}$, $\\sum\\vec{M} = I\\vec{\\alpha} = d\\vec{L}/dt$.",
+      "Steinerov teorem: $I = I_{CM} + md^2$ (vrijedi samo za paralelne osi od CM!).",
+      "Pri čistom kotrljanju ($v_{CM}=\\omega R$) trenutna brzina dodirne točke je $0$, pa $P = \\vec{F}_{tr}\\cdot\\vec{v}_{\\text{dodir}} = 0$."
+    ]
+  },
+  {
+    topic: "Specijalna relativnost (T11)",
+    q: "Navedi Einsteinove postulate i Lorentzove transformacije. Objasni dilataciju vremena, kontrakciju duljine i napiši relativističku energiju $E$.",
+    keyPoints: [
+      "Postulati: isti zakoni fizike u inercijalnim sustavima + stalnost $c$ u vakuumu.",
+      "Lorentzov faktor $\\gamma = (1-v^2/c^2)^{-1/2} \\ge 1$; $\\Delta t = \\gamma\\Delta\\tau$ (vlastito vrijeme je najkraće); $L = L_0/\\gamma$ (vlastita duljina je najdulja).",
+      "$E = \\gamma mc^2$, $E_k = (\\gamma - 1)mc^2$, $E^2 = (pc)^2 + (mc^2)^2$."
+    ]
+  },
+  {
+    topic: "Mehanika fluida (T14–T15 · OF1 pogl. 10)",
+    q: "Objasni površinsku napetost, Laplaceov tlak i kapilarnost. Napiši jednadžbu kontinuiteta i Bernoullijevu jednadžbu te razliku laminarnog i turbulentnog strujanja.",
+    keyPoints: [
+      "Površinska napetost $\\sigma = F/l = \\Delta W/\\Delta A$; Laplace $\\Delta p = 2\\sigma/R$ (kapljica) ili $4\\sigma/R$ (mjehurić); kapilarnost $h = \\frac{2\\sigma\\cos\\theta}{\\rho g r}$.",
+      "Kontinuitet $A_1 v_1 = A_2 v_2$ (očuvanje mase); Bernoulli $p + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{konst.}$ (očuvanje energije).",
+      "Laminarno (glatki slojevi, $\\text{Re}<2000$) vs. turbulentno (vrtlozi, $\\text{Re}>4000$)."
+    ]
+  },
+  {
+    topic: "Referentni sustavi (OF1 pogl. 4 · M. Milin)",
+    q: "Izvedi izraz za ubrzanje u rotirajućem referentnom sustavu i objasni fizikalni smjer centrifugalne i Coriolisove sile (npr. skretanje na Zemlji).",
+    keyPoints: [
+      "Veza derivacija vektora u mirnom i rotirajućem sustavu: $\\left(\\frac{d\\vec{A}}{dt}\\right)_0 = \\left(\\frac{d\\vec{A}}{dt}\\right)' + \\vec{\\omega}\\times\\vec{A}$.",
+      "Dvostrukom primjenom na $\\vec{r}$: $\\vec{a}_0 = \\vec{a}' + 2\\vec{\\omega}\\times\\vec{v}' + \\vec{\\omega}\\times(\\vec{\\omega}\\times\\vec{r}')$ (za $\\vec{\\omega}=\\text{konst.}$).",
+      "Efektivna jednadžba: $m\\vec{a}' = \\vec{F} - 2m(\\vec{\\omega}\\times\\vec{v}') - m\\vec{\\omega}\\times(\\vec{\\omega}\\times\\vec{r}')$ — na sjevernoj polutci Coriolis skreće gibanje udesno!"
+    ]
+  },
+  {
+    topic: "Kruto tijelo: Königov teorem & I (OF1 pogl. 7)",
+    q: "Iskaži i izvedi Königov teorem za kinetičku energiju krutog tijela te izračunaj moment inercije homogenog tankog štapa (oko sredine i oko kraja).",
+    keyPoints: [
+      "Rastav brzine: $\\vec{v}_i = \\vec{v}_{CM} + \\vec{v}_i'$, uz $\\sum m_i \\vec{v}_i' = \\vec{0}$, daje $E_k = \\frac{1}{2}M v_{CM}^2 + \\frac{1}{2}I_{CM}\\omega^2$.",
+      "Štap duljine $L$ oko sredine: $I_{CM} = \\int_{-L/2}^{L/2} x^2 \\frac{M}{L}\\,dx = \\frac{1}{12}ML^2$.",
+      "Steinerov teorem za kraj štapa ($d = L/2$): $I = \\frac{1}{12}ML^2 + M(L/2)^2 = \\frac{1}{3}ML^2$."
+    ]
+  },
+  {
+    topic: "Centralna 1/r² sila i efektivni potencijal (OF1 pogl. 9)",
+    q: "Zašto se gibanje u centralnom polju odvija u jednoj ravnini i kako efektivni potencijal $U_{\\text{ef}}(r)$ određuje vrstu putanje (kružnica, elipsa, parabola, hiperbola)?",
+    keyPoints: [
+      "Moment sile $\\vec{M} = \\vec{r}\\times\\vec{F}(r)\\hat{r} = \\vec{0} \\implies \\vec{L} = \\text{konst.}$, pa su $\\vec{r}$ i $\\vec{v}$ uvijek okomiti na stalni vektor $\\vec{L}$ (ravninsko gibanje).",
+      "Radijalna jednadžba energije: $E = \\frac{1}{2}m\\dot{r}^2 + U_{\\text{ef}}(r)$, gdje je $U_{\\text{ef}}(r) = \\frac{L^2}{2mr^2} - \\frac{GMm}{r}$.",
+      "$E = U_{\\min}$: kružnica; $U_{\\min} < E < 0$: elipsa (vezano); $E = 0$: parabola ($v_2$); $E > 0$: hiperbola (slobodno)."
+    ]
+  }
+];
+
+const KOLOKVIJ_1_UNIRI25 = {
+  title: "UNIRI Popravni 1. kolokvij (30.01.2025.) — 5 analitičkih zadataka (25 bodova)",
+  maxPts: 25,
+  minPts: 10,
+  tasks: [
+    {
+      pts: 5,
+      title: "Zadatak 1: Hitac uz kosinu (α = 25°, d = 100 m)",
+      body: "Na kosoj ravnini nagnutoj za $\\alpha = 25^\\circ$ prema horizontu nalazi se bacač lopte, a točno uz brijeg na udaljenosti $d = 100\\,\\text{m}$ cilj koji se gađa. Početna brzina lopte iznosi $v_0 = 50\\,\\text{m/s}$, a masa je $m = 120\\,\\text{g}$. Izračunajte kut izbacivanja lopte $\\theta$ (prema horizontu) da se cilj pogodi. <em>(Uputa: $\\frac{1}{1+\\tan^2\\beta} = \\cos^2\\beta$)</em>",
+      svg: `<svg viewBox="0 0 460 170" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="170" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><line x1="40" y1="145" x2="420" y2="145" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><polygon points="55,145 390,145 390,42" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><path d="M 55 145 Q 190 8 335 59" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,3"/><circle cx="335" cy="59" r="5" fill="#dc2626"/><text x="344" y="55" font-size="11" font-weight="700" fill="#dc2626">Cilj (d = 100 m)</text><text x="122" y="139" font-size="11.5" font-weight="700" fill="#475569">α = 25°</text><text x="148" y="42" font-size="11.5" font-weight="700" fill="#d97706">v₀ = 50 m/s, kut θ</text><text x="230" y="162" text-anchor="middle" font-size="10.5" fill="#64748b">Masa m = 120 g je suvišan podatak (bez otpora zraka)!</text></svg>`,
+      tiers: [
+        "Cilj ima horizontalne koordinate $x = d\\cos\\alpha$ i $y = d\\sin\\alpha$. Masa $m = 120\\,\\text{g}$ je mamac — ne ulazi u kinematiku bez otpora zraka!",
+        "Jednadžba putanje kosog hitca: $y = x\\tan\\theta - \\frac{gx^2}{2v_0^2\\cos^2\\theta}$. Zamijeni $\\frac{1}{\\cos^2\\theta} = 1 + \\tan^2\\theta$ i dobivaš kvadratnu jednadžbu po $u = \\tan\\theta$!",
+        "Zamka: kvadratna jednadžba ima DVA fizikalna kuta ($\\theta_1$ položeniji i $\\theta_2$ strmiji)! Pazi i radi li profesor s $g = 9.81$ ili $g = 10\\,\\text{m/s}^2$.",
+        "$x = 100\\cos 25^\\circ \\approx 90.63\\,\\text{m}$, $y = 100\\sin 25^\\circ \\approx 42.26\\,\\text{m}$.<br>Za $g=9.81\\,\\text{m/s}^2$: $A = \\frac{gx^2}{2v_0^2} = 16.12\\,\\text{m}$, jednadžba $16.12\\,u^2 - 90.63\\,u + 58.38 = 0$ daje $u_1 = 0.742 \\implies \\mathbf{\\theta_1 \\approx 36.6^\\circ}$ i $u_2 = 4.880 \\implies \\mathbf{\\theta_2 \\approx 78.4^\\circ}$ (za $g=10$: $36.9^\\circ$ i $78.2^\\circ$)."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 2: Kosi 2D sudar dviju kuglica (m = 3 g, M = 20 g)",
+      body: "U slobodnom prostoru kuglica mase $m = 3\\,\\text{g}$ giba se brzinom $v_0 = 8\\,\\text{m/s}$ i sudara s kuglicom mase $M = 20\\,\\text{g}$ koja je mirovala. Upadna kuglica otkloni se za $\\alpha = 30^\\circ$ i uspori na $v = 5\\,\\text{m/s}$. Izračunajte: (a) brzinu kuglice $M$ nakon sudara; (b) kut između vektora brzina nakon sudara; (c) promjenu kinetičke energije $\\Delta E_k$.",
+      svg: `<svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg"><defs><marker id="c2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker><marker id="c2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker></defs><rect width="460" height="155" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><line x1="40" y1="82" x2="420" y2="82" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/><circle cx="75" cy="82" r="7" fill="#2563eb"/><line x1="84" y1="82" x2="155" y2="82" stroke="#2563eb" stroke-width="2.5" marker-end="url(#c2-b)"/><text x="115" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">v₀ = 8 m/s</text><circle cx="195" cy="82" r="13" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="195" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">M</text><line x1="208" y1="75" x2="310" y2="28" stroke="#2563eb" stroke-width="2.4" marker-end="url(#c2-b)"/><text x="315" y="30" font-size="11" font-weight="700" fill="#2563eb">v = 5 m/s (α=30°)</text><line x1="208" y1="90" x2="310" y2="132" stroke="#dc2626" stroke-width="2.4" marker-end="url(#c2-r)"/><text x="316" y="136" font-size="11" font-weight="700" fill="#dc2626">v_M = ?, kut φ_M</text></svg>`,
+      tiers: [
+        "Sudar NIJE nužno elastičan (traži se $\\Delta E_k$)! Koristi isključivo vektorski zakon očuvanja količine gibanja po $x$ i $y$ osi.",
+        "$x$-os: $M v_{Mx} = m(v_0 - v\\cos 30^\\circ)$; $y$-os: $M v_{My} = -mv\\sin 30^\\circ$. Zatim $v_M = \\sqrt{v_{Mx}^2 + v_{My}^2}$ i $\\tan\\varphi_M = |v_{My}|/v_{Mx}$.",
+        "Zamka: u (b) se traži kut IZMEĐU dvaju vektora brzina nakon sudara, dakle $\\alpha + \\varphi_M$ (ne samo $\\varphi_M$)! Pazi na pretvorbu grama u kilograme za $\\Delta E_k$.",
+        "(a) $v_{Mx} = \\frac{3}{20}(8 - 5\\cdot 0.866) = 0.5505\\,\\text{m/s}$, $v_{My} = -\\frac{3}{20}(2.5) = -0.375\\,\\text{m/s} \\implies \\mathbf{v_M = \\sqrt{0.5505^2+0.375^2} \\approx 0.666\\,\\text{m/s}}$.<br>(b) $\\varphi_M = \\arctan(0.375/0.5505) \\approx 34.3^\\circ \\implies$ kut između brzina je $30^\\circ + 34.3^\\circ = \\mathbf{64.3^\\circ}$.<br>(c) $\\Delta E_k = \\frac{1}{2}mv^2 + \\frac{1}{2}Mv_M^2 - \\frac{1}{2}mv_0^2 = 37.5 + 4.44 - 96.0 = \\mathbf{-54.1\\,\\text{mJ} = -0.0541\\,\\text{J}}$ (neelastičan sudar)."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 3: Tri čestice u vrhovima jednakostraničnog trokuta",
+      body: "Tri čestice nalaze se u vrhovima jednakostraničnog trokuta stranice $a$. Kreću se istovremeno stalnim iznosom brzine $v$ tako da prva cijelo vrijeme ide prema drugoj, druga prema trećoj, a treća prema prvoj. Kroz koliko će se vremena čestice sresti?",
+      svg: `<svg viewBox="0 0 460 160" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d97706"/></marker></defs><rect width="460" height="160" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><polygon points="150,136 310,136 230,24" fill="#fffbeb" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/><circle cx="150" cy="136" r="5" fill="#2563eb"/><circle cx="310" cy="136" r="5" fill="#2563eb"/><circle cx="230" cy="24" r="5" fill="#2563eb"/><line x1="155" y1="136" x2="215" y2="136" stroke="#d97706" stroke-width="2.5" marker-end="url(#tr-o)"/><line x1="306" y1="130" x2="275" y2="86" stroke="#d97706" stroke-width="2.5" marker-end="url(#tr-o)"/><line x1="226" y1="30" x2="195" y2="74" stroke="#d97706" stroke-width="2.5" marker-end="url(#tr-o)"/><circle cx="230" cy="99" r="3.5" fill="#dc2626"/><text x="230" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">v_približavanja = v + v·cos(60°) = 3v/2</text><text x="342" y="84" font-size="11" font-weight="700" fill="#dc2626">Sastanak u težištu!</text></svg>`,
+      tiers: [
+        "Zbog potpune simetrije, čestice u SVAKOM trenutku čine sve manji jednakostranični trokut i sastaju se u njegovu težištu!",
+        "Gledaj brzinu skraćivanja stranice $l(t)$ između čestica 1 i 2: 1 ide izravno prema 2 brzinom $v$, a 2 ima komponentu $v\\cos 60^\\circ$ prema 1! (Alternativno: komponenta brzine prema težištu je $v\\cos 30^\\circ$, a udaljenost do težišta je $a/\\sqrt{3}$.)",
+        "Zamka: ne pokušavaj tražiti jednadžbu logaritamske spirale — metoda relativne brzine duž stranice daje rješenje u 2 retka!",
+        "Brzina približavanja dviju susjednih čestica duž spojnice je stalna: $-\\frac{dl}{dt} = v + v\\cos 60^\\circ = v + \\frac{v}{2} = \\frac{3v}{2}$.<br>Početna udaljenost je $a$, konačna $0$: $$t = \\frac{a}{3v/2} = \\mathbf{\\frac{2a}{3v}}.$$"
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 4: Kružno usporavanje s |aₜ| = |aₙ|",
+      body: "Točkasta masa $A$ giba se s usporenjem duž kružnice polumjera $R$ tako da su u bilo kojem trenutku iznosi tangencijalnog i radijalnog ubrzanja jednaki ($|a_t| = |a_n|$). Početna brzina je $v_0$. Nađite ukupan iznos akceleracije $a(s)$ i brzinu $v(s)$ kao funkciju prijeđenog puta $s$.",
+      tiers: [
+        "Kako se radi o usporavanju, $a_t = \\frac{dv}{dt} = -a_n = -\\frac{v^2}{R}$. Trebaš $v(s)$ umjesto $v(t)$!",
+        "Ključni trik mehanike (lančano pravilo): $\\frac{dv}{dt} = \\frac{dv}{ds}\\frac{ds}{dt} = v\\frac{dv}{ds}$! Uvrsti i razdvoji varijable!",
+        "Zamka: ne zaboravi minus kod usporavanja ($a_t = -v^2/R$), i zapamti da je ukupan iznos ubrzanja $a = \\sqrt{a_t^2 + a_n^2} = \\sqrt{2}\\,a_n$!",
+        "$v\\frac{dv}{ds} = -\\frac{v^2}{R} \\implies \\frac{dv}{v} = -\\frac{ds}{R}$. Integriranjem od $(0, v_0)$ do $(s, v)$:<br>$\\ln\\frac{v}{v_0} = -\\frac{s}{R} \\implies \\mathbf{v(s) = v_0 e^{-s/R}}$.<br>Ukupno ubrzanje: $a(s) = \\sqrt{a_t^2 + a_n^2} = \\sqrt{2}\\frac{v^2}{R} = \\mathbf{\\sqrt{2}\\,\\frac{v_0^2}{R}\\,e^{-2s/R}}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 5: Tri tijela spojena nitima uz trenje μ",
+      body: "Tri tijela masa $m_1, m_2$ i $m_3$ međusobno su spojena nitima na vodoravnoj podlozi s faktorom trenja $\\mu$. Treće tijelo povlačimo vodoravnom silom $T_3$. Kolike su napetosti $T_1$ i $T_2$ niti (uz pretpostavku da se sustav giba)?",
+      tiers: [
+        "Nacrtaj FBD za sva tri tijela i za sustav u cjelini! Sva tri tijela imaju isto ubrzanje $a$.",
+        "Sustav: $T_3 - \\mu(m_1+m_2+m_3)g = (m_1+m_2+m_3)a$. Tijelo 1: $T_1 - \\mu m_1 g = m_1 a$. Tijela 1+2: $T_2 - \\mu(m_1+m_2)g = (m_1+m_2)a$.",
+        "Prekrasna provjera: faktor trenja $\\mu$ se potpuno KRATI iz izraza za $T_1$ i $T_2$! Ako ti $\\mu$ ostane u konačnoj formuli, provjeri predznake!",
+        "Iz sustava: $a + \\mu g = \\frac{T_3}{m_1 + m_2 + m_3}$.<br>Uvrštavanjem u jednadžbe za $T_1$ i $T_2$:<br>$$T_1 = m_1(a + \\mu g) = \\mathbf{\\frac{m_1}{m_1+m_2+m_3}T_3}, \\qquad T_2 = (m_1+m_2)(a + \\mu g) = \\mathbf{\\frac{m_1+m_2}{m_1+m_2+m_3}T_3}.$$"
+      ]
+    }
+  ]
+};
+
+const KOLOKVIJ_1_DEMO = {
+  title: "UNIRI Demonstrature — Mehanika (7 zadataka · L. Linić & B. Mandžuka)",
+  maxPts: 35,
+  minPts: 14,
+  tasks: [
+    {
+      pts: 5,
+      title: "Demo 1: Minimalna brzina čestice r(t) = R(cos ωt î + sin 2ωt ĵ)",
+      body: "Položaj čestice u $x$-$y$ ravnini dan je s $\\vec{r}(t) = R(\\cos(\\omega t)\\hat{i} + \\sin(2\\omega t)\\hat{j})$. Odredi najmanju brzinu koju čestica postiže tijekom gibanja.",
+      tiers: [
+        "Deriviraj $\\vec{r}(t)$ po $t$ za $\\vec{v}(t)$, pa izrazi $v^2(t)$ isključivo preko $s = \\sin^2(\\omega t) \\in [0, 1]$!",
+        "$\\vec{v}(t) = R\\omega(-\\sin(\\omega t)\\hat{i} + 2\\cos(2\\omega t)\\hat{j})$. Iskoristi $\\cos(2\\omega t) = 1 - 2\\sin^2(\\omega t)$.",
+        "Dobivaš kvadratnu funkciju $f(s) = s + 4(1-2s)^2 = 16s^2 - 15s + 4$ — provjeri da tjeme $s = 15/32$ leži u $[0, 1]$!",
+        "$v^2 = R^2\\omega^2(16s^2 - 15s + 4)$. Minimum je u $s_0 = \\frac{15}{32} \\in [0, 1]$: $f(s_0) = 4 - \\frac{225}{64} = \\frac{31}{64}$, pa je $\\mathbf{v_{\\min} = \\frac{\\sqrt{31}}{8}R\\omega}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Demo 2: Dva tijela bačena s vrha tornja",
+      body: "S vrha tornja u istom trenutku jedno je tijelo bačeno vertikalno uvis, a drugo nadolje istom brzinom $v_0 = 5\\,\\text{m/s}$. Poslije koliko vremena će njihova međusobna udaljenost biti jednaka desetini visine tornja, ako tijelo bačeno nadolje udari o tlo $5\\,\\text{s}$ nakon izbacivanja?",
+      tiers: [
+        "Prvo nađi visinu tornja $H$ iz gibanja drugog tijela: $H = v_0 t_0 + \\frac{1}{2}gt_0^2$.",
+        "U slobodnom padu oba tijela imaju isto ubrzanje $g$, pa je njihova relativna brzina stalna i jednaka $2v_0$!",
+        "Zamka: ne zaboravi da su bačena u SUPROTNIM smjerovima, pa je razmak $\\Delta y(t) = 2v_0 t$ (član $\\frac{1}{2}gt^2$ se krati!).",
+        "Za $g = 9.81\\,\\text{m/s}^2$: $H = 5\\cdot 5 + \\frac{1}{2}(9.81)(25) = 147.63\\,\\text{m}$.<br>$2v_0 t = 0.1\\,H \\implies t = \\frac{0.1\\cdot 147.63}{10} = \\mathbf{1.48\\,\\text{s}}$ (za $g=10$: $H=150\\,\\text{m},\\; t = 1.50\\,\\text{s}$)."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Demo 3: Višestruki elastični sudari loptice, cigle i zida",
+      body: "Loptica mase $m$ brzinom $v_0$ sudara se s mirujućom ciglom mase $M$, zatim sa zidom beskonačne mase, pa opet s ciglom itd. Sudari su trenutni i elastični, trenje između cigle i podloge je $\\mu$ (za lopticu nema trenja). Koliko se ukupno cigla pomakne?",
+      tiers: [
+        "NE računaj pojedinačne sudare! Razmisli preko zakona očuvanja energije za cijeli sustav od početka do konačnog zaustavljanja!",
+        "Svi sudari su elastični (nema gubitka energije u sudarima!), zid je nepomičan (ne preuzima energiju), a jedina sila koja troši energiju je trenje na cigli: $W_{tr} = -\\mu MgS$.",
+        "Loptica se odbija između zida i cigle sve dok sva njezina početna energija ne ode u rad trenja cigle!",
+        "$\\frac{1}{2}mv_0^2 = \\mu M g S \\implies \\mathbf{S = \\frac{m v_0^2}{2\\mu M g}}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Demo 4: Ubrzana glatka kosina (neinercijalni sustav)",
+      body: "Na dnu glatke kosine duljine $L = 1.00\\,\\text{m}$ i nagiba $\\theta = 20^\\circ$ nalazi se malo tijelo. Cijelu kosinu ubrzavamo vodoravno stalnim ubrzanjem $a = 4.00\\,\\text{m/s}^2$ ka „dnu“ kosine. Za koliko vremena tijelo stigne do vrha?",
+      tiers: [
+        "Prijeđi u neinercijalni sustav kosine! Inercijalna sila $\\vec{F}_i = -m\\vec{a}$ djeluje vodoravno prema VRHU kosine!",
+        "Komponente uz kosinu: $+ma\\cos\\theta - mg\\sin\\theta = ma_{\\text{rel}}$, pa je $a_{\\text{rel}} = a\\cos\\theta - g\\sin\\theta$.",
+        "Provjeri da je $a\\cos 20^\\circ > g\\sin 20^\\circ$ (inače tijelo uopće ne bi krenulo uzbrdo!).",
+        "Za $g = 9.81\\,\\text{m/s}^2$: $a_{\\text{rel}} = 4\\cos 20^\\circ - 9.81\\sin 20^\\circ = 3.759 - 3.355 = 0.404\\,\\text{m/s}^2$.<br>$t = \\sqrt{\\frac{2L}{a_{\\text{rel}}}} = \\sqrt{\\frac{2}{0.404}} \\approx \\mathbf{2.23\\,\\text{s}}$ (za $g=10$: $t \\approx 2.43\\,\\text{s}$)."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Demo 5: Disk s promjenjivim kutnim ubrzanjem β = αt",
+      body: "Disk počinje rotirati iz mirovanja kutnim ubrzanjem $\\beta = \\alpha t$ ($\\alpha = 2\\cdot 10^{-2}\\,\\text{rad/s}^3$). Nakon koliko vremena će vektor ubrzanja proizvoljne točke zatvarati kut $\\varphi = 60^\\circ$ s vektorom brzine?",
+      tiers: [
+        "Kut $\\varphi$ između $\\vec{a}$ i $\\vec{v}$ (koji je duž tangente!) zadovoljava $\\tan\\varphi = \\frac{a_n}{a_t} = \\frac{\\omega^2 R}{\\beta R} = \\frac{\\omega^2}{\\beta}$!",
+        "Integriraj $\\omega(t) = \\int_0^t \\alpha t'\\,dt' = \\frac{1}{2}\\alpha t^2$ i uvrsti u $\\tan 60^\\circ = \\sqrt{3}$.",
+        "Polumjer $R$ se potpuno krati — zato rezultat vrijedi za SVAKU točku diska!",
+        "$\\frac{(\\frac{1}{2}\\alpha t^2)^2}{\\alpha t} = \\frac{1}{4}\\alpha t^3 = \\sqrt{3} \\implies t = \\sqrt[3]{\\frac{4\\sqrt{3}}{\\alpha}} = \\sqrt[3]{\\frac{4\\sqrt{3}}{0.02}} \\approx \\mathbf{7.02\\,\\text{s}}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Demo 6: Lokomotiva s brzinom v = α√s",
+      body: "Lokomotiva mase $m$ giba se tako da joj brzina ovisi o prijeđenom putu po zakonu $v = \\alpha\\sqrt{s}$ ($\\alpha = \\text{konst.}$). Odredite ukupan rad svih sila tijekom prvih $t$ sekundi gibanja.",
+      tiers: [
+        "Nađi akceleraciju $a = v\\frac{dv}{ds}$ — iznenadit ćeš se: $a$ je KONSTANTNA!",
+        "$v^2 = \\alpha^2 s \\implies 2v\\frac{dv}{ds} = \\alpha^2 \\implies a = \\frac{\\alpha^2}{2}$. Zatim $v(t) = at$ i teorem $W = \\Delta E_k = \\frac{1}{2}mv(t)^2$!",
+        "Alternativno: razdvoji $\\frac{ds}{\\sqrt{s}} = \\alpha\\,dt \\implies 2\\sqrt{s} = \\alpha t \\implies v = \\frac{1}{2}\\alpha^2 t$.",
+        "$a = \\frac{\\alpha^2}{2} \\implies v(t) = \\frac{\\alpha^2}{2}t$. Ukupni rad svih sila: $$W = \\Delta E_k = \\frac{1}{2}m\\left(\\frac{\\alpha^2 t}{2}\\right)^2 = \\mathbf{\\frac{m\\alpha^4 t^2}{8}}.$$"
+      ]
+    },
+    {
+      pts: 5,
+      title: "Demo 7: Stožasto njihalo na visini H",
+      body: "Tijelo mase $m$ obješeno je na bezmasenu nit pričvršćenu za strop i kruži u horizontalnoj ravnini na udaljenosti $H$ ispod točke pričvršćenja. Odredite period jedne revolucije $T$.",
+      tiers: [
+        "Nacrtaj FBD: napetost niti $N$ pod kutom $\\theta$ prema vertikali i težina $mg$ dolje. Horizontalna komponenta daje centripetalnu silu!",
+        "$N\\cos\\theta = mg$ i $N\\sin\\theta = m\\omega^2 R$, gdje je $R = H\\tan\\theta$. Podijeli drugu jednadžbu prvom!",
+        "I masa $m$ i kut $\\theta$ se potpuno krate — period ovisi SAMO o vertikalnoj visini $H$!",
+        "$\\tan\\theta = \\frac{\\omega^2 (H\\tan\\theta)}{g} \\implies \\omega^2 = \\frac{g}{H} \\implies \\mathbf{T = \\frac{2\\pi}{\\omega} = 2\\pi\\sqrt{\\frac{H}{g}}}$."
+      ]
+    }
+  ]
+};
+
+const KOLOKVIJ_2_ANALITICKI = {
+  title: "UNIRI Analitički 2. kolokvij (OF1 pogl. 7–10) — 5 zadataka (25 bodova)",
+  maxPts: 25,
+  minPts: 10,
+  tasks: [
+    {
+      pts: 5,
+      title: "Zadatak 1: Masivna kolotura (disk) + blok na glatkoj kosini",
+      body: "Blok mase $m_1$ na glatkoj kosini nagiba $\\theta$ spojen je nerastezljivom niti preko homogene koloture oblika diska mase $M$ i polumjera $R$ ($I=\\frac{1}{2}MR^2$) s visećim utegom mase $m_2$. Odredite simbolički ubrzanje $a$ sustava bez proklizavanja niti.",
+      tiers: [
+        "Kod masivne koloture napetosti s obje strane NISU jednake ($T_2 \\neq T_1$) jer razlika napetosti zakreće koloturu!",
+        "Jednadžbe: $T_1 - m_1 g\\sin\\theta = m_1 a$, $m_2 g - T_2 = m_2 a$, $(T_2 - T_1)R = I\\alpha = \\frac{1}{2}MR^2(a/R)$.",
+        "Zbroji sve tri jednadžbe (nakon dijeljenja treće s $R$): napetosti $T_1, T_2$ nestaju, a kolotura dodaje efektivnu masu $M/2$!",
+        "$a = \\mathbf{g\\,\\frac{m_2 - m_1\\sin\\theta}{m_1 + m_2 + \\frac{1}{2}M}}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 2: Optimalno ovjesište fizikalnog njihala (Steiner)",
+      body: "Homogeni tanki štap duljine $L$ obješen je u točki na udaljenosti $x$ od svog centra mase ($0 < x \\le L/2$). Odredite udaljenost $x$ za koju je period malih titraja $T(x)$ najmanji te izračunajte taj minimalni period $T_{\\min}$.",
+      tiers: [
+        "Po Steinerovom teoremu $I(x) = \\frac{1}{12}mL^2 + mx^2$, pa je $T(x) = 2\\pi\\sqrt{\\frac{L^2/12 + x^2}{gx}}$.",
+        "Minimiziraj funkciju $f(x) = \\frac{L^2}{12x} + x$ deriviranjem po $x$ (ili AG-nejednakošću!).",
+        "Minimum se postiže kad su dva pribrojnika jednaka: $x^2 = \\frac{L^2}{12} \\implies x = \\frac{L}{2\\sqrt{3}} < \\frac{L}{2}$ ✓!",
+        "$f'(x) = -\\frac{L^2}{12x^2} + 1 = 0 \\implies \\mathbf{x = \\frac{L}{2\\sqrt{3}} \\approx 0.289\\,L}$. Minimalni period: $\\mathbf{T_{\\min} = 2\\pi\\sqrt{\\frac{L}{\\sqrt{3}\\,g}}}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 3: Gravitacijska energija i visina skoka s planeta",
+      body: "S površine planeta mase $M$ i polumjera $R$ (bez atmosfere) ispalimo projektil vertikalno uvis brzinom $v_0 = \\frac{1}{2}v_2$, gdje je $v_2 = \\sqrt{\\frac{2GM}{R}}$ druga kozmička brzina. Do koje maksimalne visine $h$ iznad površine će se projektil popeti?",
+      tiers: [
+        "NE koristi $mgh = \\frac{1}{2}mv_0^2$ jer se gravitacijsko polje znatno mijenja s visinom!",
+        "Koristi točno očuvanje energije: $\\frac{1}{2}mv_0^2 - \\frac{GMm}{R} = -\\frac{GMm}{R + h}$.",
+        "Uvrsti $v_0^2 = \\frac{1}{4}v_2^2 = \\frac{GM}{2R}$ i riješi po $h$ u jedinicama od $R$!",
+        "$\\frac{GMm}{4R} - \\frac{GMm}{R} = -\\frac{3GMm}{4R} = -\\frac{GMm}{R+h} \\implies R + h = \\frac{4}{3}R \\implies \\mathbf{h = \\frac{R}{3}}$."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 4: Relativistički raspad mirujuće čestice",
+      body: "Mirujuća čestica mase $M$ raspadne se na dvije jednake čestice mase mirovanja $m$ koje odlete brzinama iznosa $v = 0.6c$ u suprotnim smjerovima. Odredite masu $M$ početne čestice izraženu preko $m$ i usporedite je s $2m$.",
+      tiers: [
+        "U specijalnoj relativnosti masa mirovanja NIJE aditivna — očuvana je ukupna relativistička energija $E = Mc^2$!",
+        "Izračunaj $\\gamma = 1/\\sqrt{1 - 0.6^2} = 1/0.8 = 1.25 = 5/4$. Zatim $Mc^2 = 2\\gamma mc^2$.",
+        "Razlika $\\Delta m = M - 2m$ upravo je defekt mase pretvoren u kinetičku energiju produkata raspada!",
+        "$M = 2\\gamma m = 2\\cdot\\frac{5}{4}m = \\mathbf{2.5\\,m} > 2m$ (višak $0.5\\,mc^2$ prešao je u kinetičku energiju dviju čestica)."
+      ]
+    },
+    {
+      pts: 5,
+      title: "Zadatak 5: Torricellijevo istjecanje i kapilarni uspon",
+      body: "(a) U velikoj otvorenoj posudi s vodom dubine $H$ nalazi se mali otvor na dubini $h$ ispod površine. Na kojoj dubini $h$ mlaz vode ima najveći horizontalni domet na podlozi na kojoj posuda stoji, i koliki je taj domet?<br>(b) Koliki je kapilarni uspon vode ($\\sigma = 0.073\\,\\text{N/m}, \\theta = 0^\\circ$) u staklenoj cjevčici polumjera $r = 0.5\\,\\text{mm}$?",
+      tiers: [
+        "Za (a): Torricelli daje $v = \\sqrt{2gh}$, a vrijeme pada s visine $(H-h)$ je $t = \\sqrt{2(H-h)/g}$.",
+        "Domet je $D = vt = 2\\sqrt{h(H-h)}$ — maksimum kvadrata $h(H-h)$ je na pola visine $h = H/2$!",
+        "Za (b): kapilarni uspon $h_k = \\frac{2\\sigma\\cos\\theta}{\\rho g r}$ — pazi na pretvorbu $r = 0.5\\,\\text{mm} = 5\\times 10^{-4}\\,\\text{m}$!",
+        "(a) $D = 2\\sqrt{h(H-h)}$ postiže maksimum za $\\mathbf{h = H/2}$, i iznosi $\\mathbf{D_{\\max} = H}$.<br>(b) $h_k = \\frac{2(0.073)(1)}{1000(9.81)(5\\times 10^{-4})} \\approx \\mathbf{0.0298\\,\\text{m} \\approx 3.0\\,\\text{cm}}$."
+      ]
+    }
+  ]
+};
+
+let mode = "k1";
+let activeSub = { k1: "uniri25", k2: "analiticki" };
+let scores = { k1: [0,0,0,0,0], k2: [0,0,0,0,0], oral: [0,0,0,0] };
+let openTiers = {};
+let oralSet = [0, 2, 6, 9];
+let oralRevealed = {};
+
+function getActiveKol() {
+  if (mode === "k1") {
+    if (activeSub.k1 === "uniri25") return KOLOKVIJ_1_UNIRI25;
+    if (activeSub.k1 === "demo") return KOLOKVIJ_1_DEMO;
+    return KOLOKVIJ_1;
+  }
+  return activeSub.k2 === "analiticki" ? KOLOKVIJ_2_ANALITICKI : KOLOKVIJ_2;
+}
+
+function setSubVariant(m, sub) {
+  activeSub[m] = sub;
+  const kol = getActiveKol();
+  scores[m] = kol.tasks.map(() => 0);
+  render();
+}
+
+function typeset(el) {
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option", "svg"],
+        throwOnError: false
+      });
+    } catch (e) {}
+  }
+}
+
+function drawNewOralSet() {
+  const idxs = ORAL_BANK.map((_, i) => i);
+  for (let i = idxs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+  }
+  oralSet = idxs.slice(0, 4);
+  scores.oral = [0, 0, 0, 0];
+  oralRevealed = {};
+  render();
+}
+
+function switchMode(m) {
+  mode = m;
+  ["k1", "k2", "oral"].forEach(k => {
+    document.getElementById("tab" + (k === "k1" ? "K1" : k === "k2" ? "K2" : "Oral")).classList.toggle("active", k === m);
+  });
+  if (!timerRunning) {
+    timerSec = (m === "oral" ? 30 : 90) * 60;
+    document.getElementById("timerDisplay").textContent = fmtTime(timerSec);
+  }
+  render();
+}
+
+function toggleTier(key) {
+  openTiers[key] = !openTiers[key];
+  render();
+}
+
+function updateScore(m, idx, val) {
+  scores[m][idx] = Number(val);
+  renderScoreSummary();
+  const lbl = document.getElementById("scLbl_" + m + "_" + idx);
+  if (lbl) lbl.textContent = val;
+}
+
+function renderScoreSummary() {
+  const el = document.getElementById("scoreBox");
+  if (!el) return;
+  if (mode === "oral") {
+    const sum = scores.oral.reduce((a, b) => a + b, 0);
+    const pass = sum >= 20;
+    el.innerHTML = `
+      <div><strong>Samoprocjena usmenog:</strong> <strong style="color:var(--primary); font-size:1.08rem;">${sum} / 40 bodova</strong> (prag za prolaz: 20/40)</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge ${pass ? "ok" : "bad"}">${pass ? "✅ PROLAZ NA USMENOM" : "⚠️ ISPOD PRAGA (min 20/40)"}</span>
+        <button class="btn primary" onclick="drawNewOralSet()">🎲 Izvuci 4 nova pitanja</button>
+      </div>
+    `;
+  } else {
+    const kol = getActiveKol();
+    const sum = scores[mode].reduce((a, b) => a + b, 0);
+    const pass = sum >= kol.minPts;
+    el.innerHTML = `
+      <div><strong>Tvoj rezultat:</strong> <strong style="color:var(--primary); font-size:1.08rem;">${sum} / ${kol.maxPts} bodova</strong> (UNIRI prag: <strong>min ${kol.minPts}/${kol.maxPts}</strong>)</div>
+      <span class="badge ${pass ? "ok" : "bad"}">${pass ? `✅ ZADOVOLJIO PRAG (≥ ${kol.minPts}/${kol.maxPts})` : `⚠️ ISPOD PRAGA (min ${kol.minPts}/${kol.maxPts}!)`}</span>
+    `;
+  }
+}
+
+function render() {
+  const c = document.getElementById("content");
+  if (mode === "oral") {
+    let html = `
+      <div class="banner">
+        <strong>Službena UNIRI pravila usmenog ispita:</strong> Odgovaraš na <strong>4 pitanja</strong> iz gradiva predavanja (svako do 10 bodova = ukupno 40 bodova). Za prolaz je obvezno <strong>minimalno 20 / 40 bodova</strong>. Pokušaj svako pitanje naglas izložiti i izvesti na papiru prije otvaranja ključnih točaka!
+      </div>
+      <div class="score-box" id="scoreBox"></div>
+    `;
+
+    oralSet.forEach((bankIdx, pos) => {
+      const item = ORAL_BANK[bankIdx];
+      const rev = !!oralRevealed[pos];
+      html += `
+        <div class="task-card">
+          <div class="task-head">
+            <strong>Pitanje ${pos + 1} · ${item.topic}</strong>
+            <span class="pts-pill">maks. 10 bodova</span>
+          </div>
+          <div class="task-body">${item.q}</div>
+          <button class="btn ${rev ? "primary" : ""}" onclick="oralRevealed[${pos}]=!oralRevealed[${pos}]; render();">
+            ${rev ? "Sakrij ključne točke odgovora" : "👁️ Prikaži ključne točke za 9–10 bodova"}
+          </button>
+          ${rev ? `<div class="tier-box"><ul>${item.keyPoints.map(k => "<li>" + k + "</li>").join("")}</ul></div>` : ""}
+          <div class="self-grade">
+            <span>Ocjena odgovora: <strong id="scLbl_oral_${pos}">${scores.oral[pos]}</strong> / 10</span>
+            <input type="range" min="0" max="10" step="1" value="${scores.oral[pos]}" oninput="updateScore('oral', ${pos}, this.value)">
+          </div>
+          <div class="rubric-bar">
+            <span>1–2: minimalno</span>
+            <span>3–5: dobar s nedostacima</span>
+            <span>6–8: prosječan s ponekom greškom</span>
+            <span>9–10: izuzetan odgovor</span>
+          </div>
+        </div>
+      `;
+    });
+
+    c.innerHTML = html;
+    renderScoreSummary();
+    typeset(c);
+    return;
+  }
+
+  const kol = getActiveKol();
+  if (scores[mode].length !== kol.tasks.length) scores[mode] = kol.tasks.map(() => 0);
+  const subKey = mode + "_" + activeSub[mode];
+  const tierNames = ["1️⃣ Skica / FBD", "2️⃣ Zakoni", "3️⃣ Ispitne zamke", "4️⃣ Potpuno rješenje"];
+  const vOpts = mode === "k1"
+    ? [
+        { k: "uniri25", lbl: "🔥 UNIRI Popravni K1 (30.1.2025.)" },
+        { k: "demo", lbl: "📘 Demonstrature Mehanika (7)" },
+        { k: "mock", lbl: "Simulacija (Osnovna)" }
+      ]
+    : [
+        { k: "analiticki", lbl: "🔥 UNIRI Analitički K2 (5 zad.)" },
+        { k: "mock", lbl: "Simulacija (Osnovna)" }
+      ];
+  let html = `
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
+      <span style="font-size:0.8rem; font-weight:800; color:var(--muted);">📂 Izvor ispita:</span>
+      ${vOpts.map(v => `<button class="btn ${activeSub[mode] === v.k ? "primary" : ""}" onclick="setSubVariant('${mode}','${v.k}')">${v.lbl}</button>`).join("")}
+    </div>
+    <div class="banner">
+      <strong>${kol.title}</strong><br>
+      Rješavaj na papiru 90 minuta bez gledanja rješenja. Svaki UNIRI kolokvij nosi <strong>25 bodova</strong> — prag je <strong>minimalno 10 / 25 bodova (40%)</strong>, a zajedno s domaćim zadaćama (10 b.) minimalno <strong>30 / 60</strong> za izlazak na završni usmeni ispit!
+    </div>
+    <div class="score-box" id="scoreBox"></div>
+  `;
+
+  kol.tasks.forEach((t, ti) => {
+    html += `
+      <div class="task-card">
+        <div class="task-head">
+          <strong>${t.title}</strong>
+          <span class="pts-pill">${t.pts} bodova</span>
+        </div>
+        <div class="task-body">${t.body}</div>
+        ${t.svg ? `<div class="task-visual">${t.svg}</div>` : ""}
+        <div class="hint-tiers">
+          ${tierNames.map((nm, k) => {
+            const key = subKey + "_" + ti + "_" + k;
+            return `<button class="tier-btn ${openTiers[key] ? "open" : ""}" onclick="toggleTier('${key}')">${nm}</button>`;
+          }).join("")}
+        </div>
+        ${tierNames.map((nm, k) => {
+          const key = subKey + "_" + ti + "_" + k;
+          return openTiers[key] ? `<div class="tier-box"><strong>${nm}:</strong> ${t.tiers[k]}</div>` : "";
+        }).join("")}
+        <div class="self-grade">
+          <span>Samoprocjena bodova: <strong id="scLbl_${mode}_${ti}">${scores[mode][ti]}</strong> / ${t.pts}</span>
+          <input type="range" min="0" max="${t.pts}" step="0.5" value="${scores[mode][ti]}" oninput="updateScore('${mode}', ${ti}, this.value)">
+        </div>
+      </div>
+    `;
+  });
+
+  c.innerHTML = html;
+  renderScoreSummary();
+  typeset(c);
+}
+
+window.__renderNow = () => {
+  const c = document.getElementById("content");
+  if (c) typeset(c);
+};
+
+render();
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

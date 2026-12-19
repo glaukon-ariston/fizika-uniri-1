@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kolokvij Simulacija (28 bodova · Seeded) — Osnove programiranja (UNIRI)</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --border: #dde2ee;
+    --text: #1c2230;
+    --muted: #5a657d;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --purple-border: #c4b5fd;
+    --code-bg: #1e2433;
+    --code-text: #e6edf7;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(20, 30, 60, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #111622;
+    --surface: #1a2133;
+    --surface-2: #222b42;
+    --border: #2e3a56;
+    --text: #edf2ff;
+    --muted: #9aa7c4;
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: #1e2d4d;
+    --ok: #4ade80;
+    --ok-bg: #132c20;
+    --ok-border: #22663c;
+    --warn: #fbbf24;
+    --warn-bg: #2e2412;
+    --warn-border: #785517;
+    --purple: #c4b5fd;
+    --purple-bg: #251d3a;
+    --purple-border: #5b3fa6;
+    --code-bg: #0d111a;
+    --code-text: #e6edf7;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; }
+  .badge {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .seed-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .seed-box input {
+    width: 72px;
+    font-family: Consolas, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 6px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+  }
+  .seed-box button { padding: 4px 8px; font-size: 0.8rem; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) { background: var(--surface-2); }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 24px 18px 72px; }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .timer-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .timer-pill {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 1.02rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-border);
+  }
+  .score-pill {
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+  }
+
+  .triage-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+  }
+  .triage-box strong { color: var(--warn); }
+  .triage-box ol { margin: 6px 0 0 18px; padding: 0; }
+
+  .milestone {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .milestone.completed { border-left: 5px solid var(--ok); }
+  .ms-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ms-pts {
+    font-size: 0.82rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary); white-space: nowrap;
+  }
+  .ms-title { margin: 0; font-size: 1.08rem; }
+  .ms-desc { margin: 8px 0 12px; font-size: 0.95rem; }
+  .ms-desc code, .layer-box code, .io-box code, .rubric-item code, .status-bar code {
+    font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.91em;
+  }
+  .io-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+  .io-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; }
+  .io-box strong { display: block; margin-bottom: 4px; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
+  .io-box pre { margin: 0; font-family: Consolas, "Courier New", monospace; white-space: pre-wrap; font-size: 0.85rem; }
+
+  .layers-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .layer-btn { font-size: 0.82rem; padding: 6px 11px; }
+  .layer-btn.l1 { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .layer-btn.l2 { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+  .layer-btn.l3 { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+  .layer-btn.l4 { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+
+  .layer-box {
+    margin-top: 10px; padding: 12px 14px; border-radius: 9px;
+    background: var(--surface-2); border-left: 4px solid var(--warn); font-size: 0.92rem;
+  }
+  .layer-box.l2 { border-left-color: var(--primary); }
+  .layer-box.l3 { border-left-color: var(--purple); }
+  .layer-box.l4 { border-left-color: var(--ok); }
+  .layer-label { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: block; margin-bottom: 5px; }
+  pre.code-block {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+    font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+    font-size: 0.88rem; line-height: 1.48; margin: 8px 0 4px;
+  }
+  .tok-kw { color: #7dd3fc; font-weight: 600; }
+  .tok-type { color: #c4b5fd; }
+  .tok-str { color: #86efac; }
+  .tok-num { color: #fca5a5; }
+  .tok-com { color: #94a3b8; font-style: italic; }
+
+  .rubric { margin-top: 14px; padding: 12px 14px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); }
+  .rubric-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .rubric-item { display: flex; align-items: center; gap: 9px; margin: 6px 0; font-size: 0.9rem; cursor: pointer; }
+  .rubric-item input { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; }
+  .rubric-pts { margin-left: auto; font-weight: 700; color: var(--ok); font-size: 0.84rem; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--bg);
+    padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>Kolokvij Simulacija</span>
+    <span class="badge">28 bodova · Seeded Generator</span>
+  </div>
+  <div class="header-actions">
+    <div class="seed-box" title="Isti Seed # uvijek generira potpuno isti 28-bodovni kolokvij">
+      <span>Seed #</span>
+      <input id="seedInput" type="number" min="1" max="999999" value="2026"
+        onkeydown="if(event.key==='Enter') applySeed()">
+      <button onclick="applySeed()">OK</button>
+      <button onclick="newRandomSeed()" title="Generiraj novi nasumični kolokvij">🎲 Novi kolokvij</button>
+    </div>
+    <button onclick="copyReport()">📋 Kopiraj sažetak</button>
+    <button onclick="toggleTheme()" id="btnTheme">🌙 Tamna tema</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="status-bar">
+    <div>
+      <span class="badge" id="domainTag"></span>
+      <strong id="activeTitle" style="font-size:1.1rem; display:block; margin-top:4px;"></strong>
+      <div id="activeSub" style="font-size:0.87rem; color:var(--muted); margin-top:2px;"></div>
+    </div>
+    <div class="timer-group">
+      <span class="timer-pill" id="timerDisplay">⏱ 60:00</span>
+      <button onclick="toggleTimer()" id="btnTimer">▶ Pokreni 60 min</button>
+      <button onclick="resetTimer()">↺</button>
+      <span class="score-pill" id="scoreDisplay">0 / 28 bodova</span>
+    </div>
+  </div>
+
+  <div class="triage-box">
+    <strong>🎯 Zlatna strategija za pravi Kolokvij (28 bodova, 60 min):</strong>
+    <ol>
+      <li><strong>Prvih 10 minuta:</strong> napiši samo <code>struct</code> + <code>main()</code> + Zadatak 1 (unos) i pritisni <code>F5</code>! Kod koji se prevodi i rješava 3 od 5 zadataka nosi <strong>18–22/28 bodova</strong>.</li>
+      <li><strong>Svaki Seed # je novi, potpun 28-bodovni kolokvij:</strong> isti broj seeda uvijek daje identične zahtjeve, brojeve i primjere — tako ti i kolege možete rješavati potpuno isti kolokvij!</li>
+      <li><strong>Otvaraj pomoći postupno:</strong> <em>Razina 1 (plan) → Razina 2 (kostur) → Razina 3 (zamke) → Razina 4 (referentno rješenje — tek kad sam probaš!).</em></li>
+    </ol>
+  </div>
+
+  <div id="milestonesArea"></div>
+
+  <div style="text-align:right; margin-top:16px;">
+    <button onclick="resetSeedProgress()" style="font-size:0.82rem; color:var(--muted);">🗑️ Resetiraj kvačice za ovaj seed</button>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// DETERMINISTIC PRNG (mulberry32) & HIGHLIGHTING
+// ============================================================================
+function mulberry32(a) {
+  let t = a >>> 0;
+  return function() {
+    t = (t + 0x6D2B79F5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeRng(seed) {
+  const fn = mulberry32((Number(seed) ^ 0x9E3779B9) >>> 0);
+  return {
+    rand: fn,
+    int(min, max) { return min + Math.floor(fn() * (max - min + 1)); },
+    pick(arr) { return arr[Math.floor(fn() * arr.length)]; },
+    sample(arr, k) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(fn() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a.slice(0, k);
+    }
+  };
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function highlightCpp(code) {
+  let html = escapeHtml(code);
+  const tokens = [];
+  const store = (cls, txt) => {
+    const id = "___T" + tokens.length + "___";
+    tokens.push(`<span class="${cls}">${txt}</span>`);
+    return id;
+  };
+  html = html.replace(/\/\/[^\n]*/g, m => store("tok-com", m));
+  html = html.replace(/"(?:\\.|[^"\\])*"/g, m => store("tok-str", m));
+  html = html.replace(/'(?:\\.|[^'\\])*'/g, m => store("tok-str", m));
+  html = html.replace(/\b(if|else|switch|case|default|break|continue|while|do|for|return|struct|namespace|using|const|true|false)\b/g,
+    '<span class="tok-kw">$1</span>');
+  html = html.replace(/\b(int|double|float|char|bool|void|string|ifstream|ofstream)\b/g,
+    '<span class="tok-type">$1</span>');
+  html = html.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+  tokens.forEach((v, i) => { html = html.replace("___T" + i + "___", v); });
+  return html;
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+// ============================================================================
+// 5 UNIRI-STYLE COHERENT DOMAINS FOR SEEDED KOLOKVIJ GENERATION
+// ============================================================================
+const DOMAINS = [
+  {
+    id: "mjerenja",
+    title: "Laboratorijska mjerenja temperature",
+    structName: "Mjerenje",
+    arrName: "podaci",
+    labelField: "oznaka",
+    labelType: "string",
+    labelDesc: "oznaka mjerenja (jedna riječ, npr. M1)",
+    valField: "temperatura",
+    valType: "double",
+    valDesc: "temperatura (°C)",
+    unit: "C",
+    minVal: -50, maxVal: 150,
+    thresholds: [20, 22, 25],
+    sampleLabels: ["M1", "M2", "M3", "M4", "M5"],
+    makeSampleVal: rng => Number((rng.int(150, 320) / 10).toFixed(1)),
+    outFile: "izdvojena_mjerenja.txt",
+    starterFile: "05_datoteke_i_kolokvij/mock_kolokvij_1.cpp"
+  },
+  {
+    id: "studenti",
+    title: "Evidencija studenata i bodova na kolegiju",
+    structName: "Student",
+    arrName: "grupa",
+    labelField: "ime",
+    labelType: "string",
+    labelDesc: "ime studenta (jedna riječ)",
+    valField: "bodovi",
+    valType: "int",
+    valDesc: "broj bodova",
+    unit: "b",
+    minVal: 0, maxVal: 70,
+    thresholds: [35, 40, 45],
+    sampleLabels: ["Ana", "Marko", "Ivana", "Luka", "Petra"],
+    makeSampleVal: rng => rng.int(18, 68),
+    outFile: "prolazni.txt",
+    starterFile: "05_datoteke_i_kolokvij/mock_kolokvij_2.cpp"
+  },
+  {
+    id: "artikli",
+    title: "Katalog artikala u trgovini",
+    structName: "Artikl",
+    arrName: "katalog",
+    labelField: "naziv",
+    labelType: "string",
+    labelDesc: "naziv artikla (jedna riječ)",
+    valField: "cijena",
+    valType: "double",
+    valDesc: "cijena (EUR)",
+    unit: "EUR",
+    minVal: 1, maxVal: 500,
+    thresholds: [10, 15, 25],
+    sampleLabels: ["Kava", "Mlijeko", "Kruh", "Sir", "Sok"],
+    makeSampleVal: rng => Number((rng.int(30, 350) / 10).toFixed(1)),
+    outFile: "skuplji_artikli.txt",
+    starterFile: "05_datoteke_i_kolokvij/mock_kolokvij_1.cpp"
+  },
+  {
+    id: "skokovi",
+    title: "Natjecanje u skoku u dalj",
+    structName: "Natjecatelj",
+    arrName: "lista",
+    labelField: "ime",
+    labelType: "string",
+    labelDesc: "prezime natjecatelja (jedna riječ)",
+    valField: "duljina",
+    valType: "double",
+    valDesc: "duljina skoka (m)",
+    unit: "m",
+    minVal: 1, maxVal: 10,
+    thresholds: [6.0, 6.5, 7.0],
+    sampleLabels: ["Kovac", "Babic", "Novak", "Horvat", "Knezevic"],
+    makeSampleVal: rng => Number((rng.int(52, 84) / 10).toFixed(1)),
+    outFile: "finalisti.txt",
+    starterFile: "05_datoteke_i_kolokvij/mock_kolokvij_2.cpp"
+  },
+  {
+    id: "brzine",
+    title: "Fizikalni pokus — izmjerene brzine vozila",
+    structName: "Pokus",
+    arrName: "pokusi",
+    labelField: "oznaka",
+    labelType: "string",
+    labelDesc: "oznaka pokusa (jedna riječ, npr. P1)",
+    valField: "brzina",
+    valType: "double",
+    valDesc: "brzina (m/s)",
+    unit: "m/s",
+    minVal: 0, maxVal: 100,
+    thresholds: [12, 15, 20],
+    sampleLabels: ["P1", "P2", "P3", "P4", "P5"],
+    makeSampleVal: rng => Number((rng.int(50, 300) / 10).toFixed(1)),
+    outFile: "brzi_pokusi.txt",
+    starterFile: "05_datoteke_i_kolokvij/mock_kolokvij_1.cpp"
+  }
+];
+
+function composeExam(seed) {
+  const rng = makeRng(seed);
+  const d = rng.pick(DOMAINS);
+  const MAX = rng.pick([40, 50, 80, 100]);
+  const prag = rng.pick(d.thresholds);
+  const sortDesc = rng.pick([true, false]); // true = silazno, false = uzlazno
+  const lastIsFile = rng.pick([true, false]); // M5: datoteka ili switch izbornik
+
+  // Generate 3 distinct sample records so Sample Input & Expected Output are 100% exact!
+  const names = rng.sample(d.sampleLabels, 3);
+  const vals = [d.makeSampleVal(rng), d.makeSampleVal(rng), d.makeSampleVal(rng)];
+  // Ensure at least slight spread
+  if (vals[0] === vals[1]) vals[1] = Number((vals[1] + 2).toFixed(1));
+  const samples = names.map((nm, i) => ({ lbl: nm, val: vals[i] }));
+
+  const sum = samples.reduce((a, x) => a + x.val, 0);
+  const avg = (sum / 3).toFixed(2);
+  const passCount = samples.filter(x => x.val >= prag).length;
+  const passPct = ((100.0 * passCount) / 3).toFixed(1);
+
+  let idxMin = 0, idxMax = 0;
+  for (let i = 1; i < 3; i++) {
+    if (samples[i].val < samples[idxMin].val) idxMin = i;
+    if (samples[i].val > samples[idxMax].val) idxMax = i;
+  }
+
+  const sorted = samples.slice().sort((a, b) => sortDesc ? (b.val - a.val) : (a.val - b.val));
+  const sortWord = sortDesc ? "silazno (od najvećeg prema najmanjem)" : "uzlazno (od najmanjeg prema najvećem)";
+  const sortOp = sortDesc ? ">" : "<";
+  const sortFn = sortDesc ? "sortirajSilazno" : "sortirajUzlazno";
+
+  const sampleIn1 = `3\n${samples.map(s => `${s.lbl} ${s.val}`).join("\n")}`;
+  const sortedOut = sorted.map((s, i) => `${i + 1}. ${s.lbl} (${s.val} ${d.unit})`).join("\n");
+  const passedList = sorted.filter(s => s.val >= prag);
+  const fileOut = passedList.length
+    ? `Datoteka ${d.outFile}:\n` + passedList.map((s, i) => `${i + 1}. ${s.lbl} - ${s.val} ${d.unit}`).join("\n")
+    : `Datoteka ${d.outFile}:\nNema zapisa iznad praga ${prag}.`;
+
+  const S = d.structName;
+  const L = d.labelField;
+  const V = d.valField;
+  const VT = d.valType;
+
+  return {
+    seed,
+    tag: `Seed #${seed} · ${d.structName}`,
+    title: `Kolokvij #${seed}: ${d.title}`,
+    shortTitle: `Kolokvij #${seed} (${d.structName})`,
+    sub: `Piši kod u VS Codeu (npr. <code>${d.starterFile}</code>) · Kapacitet MAX = ${MAX}, prag = ${prag} ${d.unit}, sortiranje ${sortDesc ? "silazno" : "uzlazno"}.`,
+    milestones: [
+      {
+        id: "m1",
+        title: `Struktura ${S} i učitavanje s validacijom`,
+        points: 4,
+        desc: `Definiraj <code>struct ${S} { ${d.labelType} ${L}; ${VT} ${V}; };</code>. U <code>main()</code> rezerviraj polje <code>const int MAX = ${MAX}; ${S} ${d.arrName}[MAX];</code>, učitaj <code>n</code> pomoću <code>do-while</code> (raspon <code>1..${MAX}</code>), i napiši <code>void ucitaj(${S} p[], int n)</code> koja za svaki unos provjerava da je <code>${V}</code> u <code>[${d.minVal}, ${d.maxVal}]</code>.`,
+        sampleIn: sampleIn1,
+        sampleOut: `(Ucitana 3 zapisa tipa ${S})`,
+        edgeTests: `n = 0 i n = ${MAX + 5} moraju se odbiti!\n${V} = ${d.minVal - 1} i ${d.maxVal + 1} odbiti; ${d.minVal} i ${d.maxVal} prihvatiti.`,
+        layers: [
+          { text: `1. Iznad <code>main()</code> definiraj <code>struct ${S}</code> (ne zaboravi <code>;</code> na kraju!).<br>2. U <code>main()</code> napravi <code>do-while</code> dok je <code>n &lt; 1 || n &gt; MAX</code>.<br>3. U <code>ucitaj</code> vrti <code>for (int i = 0; i &lt; n; i++)</code>: učitaj <code>p[i].${L}</code>, pa u <code>do-while</code> učitaj <code>p[i].${V}</code> dok je izvan <code>[${d.minVal}, ${d.maxVal}]</code>.` },
+          { code: `struct ${S} {\n    ${d.labelType} ${L};\n    ${VT} ${V};\n};\n\nvoid ucitaj(${S} p[], int n) {\n    for (int i = 0; i < n; i++) {\n        // TODO: ucitaj p[i].${L}, pa do-while za p[i].${V} (${d.minVal}..${d.maxVal})\n    }\n}` },
+          { text: `<strong>Zamke:</strong> (1) Zaboravljena <code>;</code> iza <code>struct { ... };</code>. (2) U <code>do-while</code> piše se uvjet kad je vrijednost <em>NEISPRAVNA</em>: <code>p[i].${V} &lt; ${d.minVal} || p[i].${V} &gt; ${d.maxVal}</code>.` },
+          { code: `struct ${S} {\n    ${d.labelType} ${L};\n    ${VT} ${V};\n};\n\nvoid ucitaj(${S} p[], int n) {\n    for (int i = 0; i < n; i++) {\n        cout << "${d.labelDesc}: ";\n        cin >> p[i].${L};\n        do {\n            cout << "${d.valDesc} (${d.minVal}..${d.maxVal}): ";\n            cin >> p[i].${V};\n        } while (p[i].${V} < ${d.minVal} || p[i].${V} > ${d.maxVal});\n    }\n}` }
+        ],
+        rubric: [
+          { label: `<code>struct ${S}</code> definirana i kod se prevodi (F5)`, pts: 2 },
+          { label: `<code>do-while</code> odbija neispravan <code>n</code> i neispravan <code>${V}</code>`, pts: 2 }
+        ]
+      },
+      {
+        id: "m2",
+        title: `Prosjek i brojanje zapisa >= ${prag} ${d.unit}`,
+        points: 5,
+        desc: `Napiši <code>double prosjek(const ${S} p[], int n)</code> koja <strong>vraća</strong> (<code>return</code>!) prosječnu vrijednost polja <code>${V}</code>, te <code>int brojIznad(const ${S} p[], int n, ${VT} prag)</code> koja vraća koliko zapisa ima <code>${V} >= prag</code>. U <code>main()</code> ispiši prosjek, broj iznad <code>${prag}</code> i postotak (pazi na <code>int/int</code>!).`,
+        sampleIn: `${samples.map(s => `${s.lbl}: ${s.val}`).join(", ")} (prag = ${prag})`,
+        sampleOut: `Prosjek: ${avg} ${d.unit}\nIznad/jednako ${prag}: ${passCount} / 3 (${passPct}%)`,
+        edgeTests: `n = 1 -> prosjek je taj jedini broj.\nSvi ispod ${prag} -> 0 / 3 (0.0%). Pazi da ${passCount} / 3 ne ispadne 0%!`,
+        layers: [
+          { text: `1. U <code>prosjek</code>: ako je <code>n &lt;= 0</code> vrati <code>0.0</code>; inače zbroji sva <code>p[i].${V}</code> u <code>double suma = 0.0;</code> i vrati <code>suma / n</code>.<br>2. U <code>brojIznad</code>: broji sve gdje je <code>p[i].${V} &gt;= prag</code>.<br>3. Postotak u <code>main()</code>: <code>100.0 * broj / n</code>.` },
+          { code: `double prosjek(const ${S} p[], int n) {\n    if (n <= 0) return 0.0;\n    // TODO: suma svih p[i].${V} pa return suma / n\n}\n\nint brojIznad(const ${S} p[], int n, ${VT} prag) {\n    // TODO: prebroji p[i].${V} >= prag\n}` },
+          { text: `<strong>Zamke:</strong> (1) <code>return</code> mora biti ISPOD <code>for</code> petlje! (2) Za postotak napiši <code>100.0 * broj / n</code> (s <code>100.0</code>, ne <code>(broj / n) * 100</code>!).` },
+          { code: `double prosjek(const ${S} p[], int n) {\n    if (n <= 0) return 0.0;\n    double suma = 0.0;\n    for (int i = 0; i < n; i++) suma += p[i].${V};\n    return suma / n;\n}\n\nint brojIznad(const ${S} p[], int n, ${VT} prag) {\n    int c = 0;\n    for (int i = 0; i < n; i++) {\n        if (p[i].${V} >= prag) c++;\n    }\n    return c;\n}` }
+        ],
+        rubric: [
+          { label: "<code>prosjek</code> vraća točan decimalni prosjek", pts: 2 },
+          { label: `<code>brojIznad</code> koristi <code>&gt;=</code> i postotak u <code>main()</code> nije odsječen na 0%`, pts: 3 }
+        ]
+      },
+      {
+        id: "m3",
+        title: "Najmanji i najveći zapis pomoću referenci (&)",
+        points: 6,
+        desc: `Napiši <code>void minIMax(const ${S} p[], int n, int &idxMin, int &idxMax)</code> koja u jednom prolazu pronalazi <strong>indekse</strong> najmanjeg i najvećeg zapisa po polju <code>${V}</code> i vraća ih kroz reference <code>&</code>. U <code>main()</code> ispiši njihov <code>${L}</code> i <code>${V}</code>.`,
+        sampleIn: samples.map(s => `${s.lbl} ${s.val}`).join(" | "),
+        sampleOut: `Min: ${samples[idxMin].lbl} (${samples[idxMin].val} ${d.unit})\nMax: ${samples[idxMax].lbl} (${samples[idxMax].val} ${d.unit})`,
+        edgeTests: `n = 1 (isti indeks 0 je i min i max!).\nSvi brojevi jednaki -> oba indeksa 0.`,
+        layers: [
+          { text: `1. Postavi <code>idxMin = 0; idxMax = 0;</code> (nikad ne kreći od vrijednosti 0!).<br>2. Petlja ide od <code>i = 1</code> do <code>n - 1</code>.<br>3. Dva odvojena <code>if</code>-a: ako je <code>p[i].${V} &lt; p[idxMin].${V}</code> ažuriraj <code>idxMin = i</code>; ako je <code>&gt;</code> ažuriraj <code>idxMax = i</code>.` },
+          { code: `void minIMax(const ${S} p[], int n, int &idxMin, int &idxMax) {\n    idxMin = 0;\n    idxMax = 0;\n    for (int i = 1; i < n; i++) {\n        // TODO: azuriraj idxMin i idxMax\n    }\n}` },
+          { text: `<strong>Zamka:</strong> Ako zaboraviš <code>&amp;</code> ispred <code>idxMin</code> i <code>idxMax</code>, u <code>main()</code> će oba ostati <code>0</code>! Provjeri s <code>F11</code> u debuggeru.` },
+          { code: `void minIMax(const ${S} p[], int n, int &idxMin, int &idxMax) {\n    idxMin = 0;\n    idxMax = 0;\n    for (int i = 1; i < n; i++) {\n        if (p[i].${V} < p[idxMin].${V}) idxMin = i;\n        if (p[i].${V} > p[idxMax].${V}) idxMax = i;\n    }\n}` }
+        ],
+        rubric: [
+          { label: "Funkcija koristi reference <code>int &idxMin, int &idxMax</code>", pts: 3 },
+          { label: `Radi točno i za <code>n = 1</code> te u <code>main()</code> ispisuje <code>${L}</code> i <code>${V}</code>`, pts: 3 }
+        ]
+      },
+      {
+        id: "m4",
+        title: `Sortiranje polja ${sortWord} (BEZ std::sort!)`,
+        points: 7,
+        desc: `Napiši pomoćnu funkciju <code>void zamijeni(${S} &a, ${S} &b)</code> i funkciju <code>void ${sortFn}(${S} p[], int n)</code> koja sortira polje <strong>${sortWord}</strong> po polju <code>${V}</code> pomoću ugniježđene <code>for</code> petlje (čisti proceduralni C++, bez <code>&lt;algorithm&gt;</code>!).`,
+        sampleIn: samples.map(s => `${s.lbl} ${s.val}`).join(", "),
+        sampleOut: sortedOut,
+        edgeTests: "Vec sortirano polje, obrnuto polje i dva zapisa s istom vrijednosti.",
+        layers: [
+          { text: `1. <code>zamijeni(${S} &a, ${S} &b)</code> koristi <code>${S} temp = a; a = b; b = temp;</code> (cijela struktura se zamijeni odjednom!).<br>2. U <code>${sortFn}</code>: vanjska petlja <code>i = 0 .. n-2</code>, unutarnja <code>j = i + 1 .. n-1</code>.<br>3. Ako je <code>p[j].${V} ${sortOp} p[i].${V}</code>, pozovi <code>zamijeni(p[i], p[j]);</code>.` },
+          { code: `void zamijeni(${S} &a, ${S} &b) {\n    // TODO: zamijeni a i b pomocu ${S} temp\n}\n\nvoid ${sortFn}(${S} p[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = i + 1; j < n; j++) {\n            // TODO: usporedi p[j].${V} i p[i].${V} pa pozovi zamijeni\n        }\n    }\n}` },
+          { text: `<strong>Zamke:</strong> (1) Zaboravljeni <code>&amp;</code> u <code>zamijeni</code> → polje ostaje nesortirano! (2) Za <strong>${sortDesc ? "silazno" : "uzlazno"}</strong> sortiranje uvjet zamjene je <code>p[j].${V} ${sortOp} p[i].${V}</code>.` },
+          { code: `void zamijeni(${S} &a, ${S} &b) {\n    ${S} temp = a;\n    a = b;\n    b = temp;\n}\n\nvoid ${sortFn}(${S} p[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (p[j].${V} ${sortOp} p[i].${V}) {\n                zamijeni(p[i], p[j]);\n            }\n        }\n    }\n}` }
+        ],
+        rubric: [
+          { label: `<code>zamijeni(${S} &a, ${S} &b)</code> ispravno koristi reference`, pts: 2 },
+          { label: `<code>${sortFn}</code> sortira točno ${sortDesc ? "silazno" : "uzlazno"} i nazivi prate vrijednosti`, pts: 5 }
+        ]
+      },
+      lastIsFile ? {
+        id: "m5",
+        title: `Zapis izdvojenih zapisa (>= ${prag}) u datoteku ${d.outFile}`,
+        points: 6,
+        desc: `Napiši <code>void spremiIzdvojene(const ${S} p[], int n, ${VT} prag)</code> koja u <code>${d.outFile}</code> (<code>&lt;fstream&gt;</code>) zapisuje sve zapise s <code>${V} >= prag</code>. Provjeri <code>if (!izlaz.is_open())</code>, numeriraj ih <code>1., 2., ...</code> i zatvori datoteku. Ako nitko ne zadovoljava uvjet, zapiši prigodnu poruku.`,
+        sampleIn: `Sortirano polje iz Zadatka 4, prag = ${prag}`,
+        sampleOut: fileOut,
+        edgeTests: `Nitko nema >= ${prag} -> datoteka mora sadrzavati poruku da nema takvih zapisa!`,
+        layers: [
+          { text: `1. Uključi <code>#include &lt;fstream&gt;</code>.<br>2. Otvori <code>ofstream izlaz("${d.outFile}");</code> i provjeri <code>if (!izlaz.is_open()) return;</code>.<br>3. Koristi brojač <code>int rb = 0;</code> za redne brojeve onih koji prođu uvjet <code>p[i].${V} &gt;= prag</code>.<br>4. Ako je <code>rb == 0</code>, zapiši poruku; zatvori <code>izlaz.close();</code>.` },
+          { code: `void spremiIzdvojene(const ${S} p[], int n, ${VT} prag) {\n    ofstream izlaz("${d.outFile}");\n    if (!izlaz.is_open()) {\n        cout << "Greska pri otvaranju datoteke!" << endl;\n        return;\n    }\n    // TODO: petlja, brojac rb, zapis i izlaz.close()\n}` },
+          { text: `<strong>Savjet:</strong> Koristi poseban brojač <code>rb</code> umjesto <code>i + 1</code> kako bi redni brojevi u datoteci uvijek išli <code>1., 2., 3.</code> bez rupa.` },
+          { code: `void spremiIzdvojene(const ${S} p[], int n, ${VT} prag) {\n    ofstream izlaz("${d.outFile}");\n    if (!izlaz.is_open()) {\n        cout << "Greska pri otvaranju datoteke!" << endl;\n        return;\n    }\n    int rb = 0;\n    for (int i = 0; i < n; i++) {\n        if (p[i].${V} >= prag) {\n            rb++;\n            izlaz << rb << ". " << p[i].${L} << " - " << p[i].${V} << " ${d.unit}" << endl;\n        }\n    }\n    if (rb == 0) izlaz << "Nema zapisa iznad praga " << prag << "." << endl;\n    izlaz.close();\n}` }
+        ],
+        rubric: [
+          { label: "Provjerava <code>!izlaz.is_open()</code> i zatvara datoteku", pts: 2 },
+          { label: `Stvara <code>${d.outFile}</code> s točnim zapisima`, pts: 2 },
+          { label: "Obrađuje rubni slučaj kad nijedan zapis ne zadovoljava uvjet", pts: 2 }
+        ]
+      } : {
+        id: "m5",
+        title: "Izbornik (do-while + switch) u main()",
+        points: 6,
+        desc: `Nakon učitavanja u <code>main()</code>, poveži sve funkcije u <code>do-while</code> izbornik dok korisnik ne upiše <code>0</code>:<br><code>1</code> — Prosjek i broj iznad <code>${prag}</code><br><code>2</code> — Min i Max (preko <code>&</code>)<br><code>3</code> — Sortiraj (${sortDesc ? "silazno" : "uzlazno"}) i ispiši<br><code>0</code> — Izlaz<br>Za nepoznat unos ispiši upozorenje u <code>default:</code>.`,
+        sampleIn: "1 -> 2 -> 3 -> 9 -> 0",
+        sampleOut: "(Izvrsava svaku opciju bez propadanja; za 9 javi 'Nepoznata opcija'; za 0 zavrsi)",
+        edgeTests: "Provjeri da svaki case ima break; i da deklaracije varijabli u case-u imaju { } zagrade!",
+        layers: [
+          { text: "1. Deklariraj <code>int izbor = 0;</code> i otvori <code>do { ... } while (izbor != 0);</code>.<br>2. Unutar <code>switch (izbor)</code> pozovi funkcije iz Zadataka 2, 3 i 4.<br>3. Svaki <code>case</code> završava s <code>break;</code>, a nepoznati izbor hvata <code>default:</code>." },
+          { code: `int izbor = 0;\ndo {\n    cout << "\\n1-Prosjek  2-Min/Max  3-Sortiraj  0-Izlaz: ";\n    cin >> izbor;\n    switch (izbor) {\n        case 1: { /* ... */ break; }\n        case 2: { /* ... */ break; }\n        case 3: { /* ... */ break; }\n        case 0: cout << "Kraj." << endl; break;\n        default: cout << "Nepoznata opcija!" << endl; break;\n    }\n} while (izbor != 0);` },
+          { text: "<strong>Zamka kod <code>switch</code>:</strong> Ako unutar <code>case</code> deklariraš lokalnu varijablu (npr. <code>int iMin = 0;</code>), OBAVEZNO stavi <code>{ ... }</code> oko tog <code>case</code> bloka!" },
+          { code: `int izbor = 0;\ndo {\n    cout << "\\n1-Prosjek  2-Min/Max  3-Sortiraj  0-Izlaz: ";\n    cin >> izbor;\n    switch (izbor) {\n        case 1: {\n            double p = prosjek(${d.arrName}, n);\n            int br = brojIznad(${d.arrName}, n, ${prag});\n            cout << "Prosjek: " << p << ", iznad ${prag}: " << br << " (" << 100.0 * br / n << "%)" << endl;\n            break;\n        }\n        case 2: {\n            int iMin = 0, iMax = 0;\n            minIMax(${d.arrName}, n, iMin, iMax);\n            cout << "Min: " << ${d.arrName}[iMin].${L} << " (" << ${d.arrName}[iMin].${V} << ")" << endl;\n            cout << "Max: " << ${d.arrName}[iMax].${L} << " (" << ${d.arrName}[iMax].${V} << ")" << endl;\n            break;\n        }\n        case 3:\n            ${sortFn}(${d.arrName}, n);\n            for (int i = 0; i < n; i++) cout << i + 1 << ". " << ${d.arrName}[i].${L} << " (" << ${d.arrName}[i].${V} << ")" << endl;\n            break;\n        case 0:\n            cout << "Kraj programa." << endl;\n            break;\n        default:\n            cout << "Nepoznata opcija!" << endl;\n            break;\n    }\n} while (izbor != 0);` }
+        ],
+        rubric: [
+          { label: "Izbornik se vrti u <code>do-while</code> i izlazi na <code>0</code>", pts: 2 },
+          { label: "Svaki <code>case</code> poziva funkcije i ima <code>break;</code>", pts: 2 },
+          { label: "<code>default</code> obrađuje nepoznatu opciju", pts: 2 }
+        ]
+      }
+    ]
+  };
+}
+
+// ============================================================================
+// APP STATE & UI
+// ============================================================================
+const STORAGE_KEY = "fizika_cpp_kolokvij_sim_v2";
+let savedState = {};
+try { savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { savedState = {}; }
+function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState)); } catch (e) {} }
+
+let activeSeed = 2026;
+let currentExam = null;
+let timerSecs = 3600;
+let timerId = null;
+
+function getSeedState(seed) {
+  const k = "s_" + seed;
+  if (!savedState[k]) savedState[k] = { layers: {}, checks: {} };
+  return savedState[k];
+}
+
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("btnTheme").textContent = dark ? "🌙 Tamna tema" : "☀️ Svijetla tema";
+  try { localStorage.setItem("fizika_cpp_theme", dark ? "light" : "dark"); } catch (e) {}
+}
+function initTheme() {
+  try {
+    if (localStorage.getItem("fizika_cpp_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      document.getElementById("btnTheme").textContent = "☀️ Svijetla tema";
+    }
+  } catch (e) {}
+}
+
+function updateTimerUI() {
+  const m = Math.floor(timerSecs / 60), s = timerSecs % 60;
+  document.getElementById("timerDisplay").textContent = `⏱ ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function toggleTimer() {
+  const btn = document.getElementById("btnTimer");
+  if (timerId) { clearInterval(timerId); timerId = null; btn.textContent = "▶ Nastavi"; }
+  else {
+    btn.textContent = "⏸ Pauza";
+    timerId = setInterval(() => {
+      if (timerSecs > 0) { timerSecs--; updateTimerUI(); }
+      else { clearInterval(timerId); timerId = null; btn.textContent = "Vrijeme isteklo!"; showToast("60 minuta je isteklo!"); }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  timerSecs = 3600;
+  document.getElementById("btnTimer").textContent = "▶ Pokreni 60 min";
+  updateTimerUI();
+}
+
+function loadSeed(seed) {
+  activeSeed = Math.max(1, Math.min(999999, parseInt(seed, 10) || 2026));
+  document.getElementById("seedInput").value = activeSeed;
+  currentExam = composeExam(activeSeed);
+  renderExam();
+}
+function applySeed() {
+  const v = parseInt(document.getElementById("seedInput").value, 10);
+  if (!v || v < 1) { showToast("Upiši pozitivan broj za seed."); return; }
+  loadSeed(v);
+  showToast(`Učitan Kolokvij Seed #${activeSeed}`);
+}
+function newRandomSeed() {
+  const s = Math.floor(1000 + Math.random() * 9000);
+  loadSeed(s);
+  resetTimer();
+  showToast(`Generiran novi Kolokvij (Seed #${s})!`);
+}
+
+function calcScore() {
+  const st = getSeedState(activeSeed);
+  let pts = 0;
+  currentExam.milestones.forEach(ms => {
+    ms.rubric.forEach((r, ri) => { if (st.checks[`${ms.id}_${ri}`]) pts += r.pts; });
+  });
+  return pts;
+}
+
+function revealLayer(msId, lvl) {
+  const st = getSeedState(activeSeed);
+  const cur = st.layers[msId] || 0;
+  if (lvl === 4 && cur < 4) {
+    if (!confirm("Razina 4 prikazuje referentno C++ rješenje.\n\nJesi li prvo sam probao napisati i prevesti kod u VS Codeu?")) return;
+  }
+  st.layers[msId] = Math.max(cur, lvl);
+  persist();
+  renderExam();
+}
+
+function toggleCheck(key, checked) {
+  const st = getSeedState(activeSeed);
+  st.checks[key] = checked;
+  persist();
+  renderExam();
+}
+
+function resetSeedProgress() {
+  if (!confirm(`Resetirati kvačice i otvorene razine za Seed #${activeSeed}?`)) return;
+  savedState["s_" + activeSeed] = { layers: {}, checks: {} };
+  persist();
+  renderExam();
+  showToast("Resetirano.");
+}
+
+function copyReport() {
+  const st = getSeedState(activeSeed);
+  const pts = calcScore();
+  const details = currentExam.milestones.map((ms, idx) => {
+    const mPts = ms.rubric.reduce((a, r, ri) => a + (st.checks[`${ms.id}_${ri}`] ? r.pts : 0), 0);
+    const h = st.layers[ms.id] || 0;
+    return `Z${idx + 1}: ${mPts}/${ms.points}b (pomoć R${h})`;
+  }).join(", ");
+  const txt = `Kolokvij Simulacija — ${currentExam.shortTitle}\nRezultat: ${pts}/28 bodova\nDetalji: ${details}`;
+  try {
+    if (window.top && window.top.AndroidBridge && window.top.AndroidBridge.shareText) {
+      window.top.AndroidBridge.shareText(txt);
+      showToast("Otvaram dijeljenje za WhatsApp...");
+      return;
+    }
+  } catch (e) {}
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("Izvještaj sa seedom kopiran za WhatsApp!"));
+  } else {
+    prompt("Kopiraj tekst (Ctrl+C):", txt);
+  }
+}
+
+function renderExam() {
+  const st = getSeedState(activeSeed);
+  document.getElementById("domainTag").textContent = currentExam.tag;
+  document.getElementById("activeTitle").textContent = currentExam.title;
+  document.getElementById("activeSub").innerHTML = currentExam.sub;
+  document.getElementById("scoreDisplay").textContent = `${calcScore()} / 28 bodova`;
+
+  const area = document.getElementById("milestonesArea");
+  area.innerHTML = "";
+  const layerNames = [
+    "💡 Razina 1: Plan na hrvatskom (Pseudokod)",
+    "🦴 Razina 2: Potpis i kostur funkcije",
+    "⚠️ Razina 3: Ključne linije i zamke",
+    "✅ Razina 4: Referentno rješenje (C++)"
+  ];
+
+  currentExam.milestones.forEach((ms, idx) => {
+    const unlocked = st.layers[ms.id] || 0;
+    const earned = ms.rubric.reduce((a, r, ri) => a + (st.checks[`${ms.id}_${ri}`] ? r.pts : 0), 0);
+    const full = earned === ms.points;
+
+    let layersBtns = `<div class="layers-bar">`;
+    for (let lvl = 1; lvl <= 4; lvl++) {
+      const isOpen = unlocked >= lvl;
+      const canOpen = unlocked === lvl - 1;
+      layersBtns += `<button class="layer-btn l${lvl}" ${isOpen || !canOpen ? "disabled" : ""} onclick="revealLayer('${ms.id}', ${lvl})">${isOpen ? "✓ " : ""}${layerNames[lvl - 1]}</button>`;
+    }
+    layersBtns += `</div>`;
+
+    let layersContent = "";
+    for (let lvl = 1; lvl <= unlocked; lvl++) {
+      const L = ms.layers[lvl - 1];
+      layersContent += `
+        <div class="layer-box l${lvl}">
+          <span class="layer-label">${layerNames[lvl - 1]}</span>
+          ${L.text ? `<div>${L.text}</div>` : ""}
+          ${L.code ? `<pre class="code-block">${highlightCpp(L.code)}</pre>` : ""}
+        </div>
+      `;
+    }
+
+    let rubricHtml = `<div class="rubric"><div class="rubric-title">Samoprovjera (označi tek kad testiraš s F5!)</div>`;
+    ms.rubric.forEach((r, ri) => {
+      const key = `${ms.id}_${ri}`;
+      rubricHtml += `
+        <label class="rubric-item">
+          <input type="checkbox" ${st.checks[key] ? "checked" : ""} onchange="toggleCheck('${key}', this.checked)">
+          <span>${r.label}</span>
+          <span class="rubric-pts">+${r.pts} b</span>
+        </label>
+      `;
+    });
+    rubricHtml += `</div>`;
+
+    const card = document.createElement("div");
+    card.className = "milestone" + (full ? " completed" : "");
+    card.innerHTML = `
+      <div class="ms-head">
+        <h3 class="ms-title">Zadatak ${idx + 1}: ${escapeHtml(ms.title)}</h3>
+        <span class="ms-pts">${earned} / ${ms.points} bodova</span>
+      </div>
+      <div class="ms-desc">${ms.desc}</div>
+      <div class="io-grid">
+        <div class="io-box"><strong>Primjer ulaza</strong><pre>${escapeHtml(ms.sampleIn)}</pre></div>
+        <div class="io-box"><strong>Očekivani izlaz</strong><pre>${escapeHtml(ms.sampleOut)}</pre></div>
+        <div class="io-box"><strong>Rubni testovi (I8)</strong><pre>${escapeHtml(ms.edgeTests)}</pre></div>
+      </div>
+      ${layersBtns}
+      ${layersContent}
+      ${rubricHtml}
+    `;
+    area.appendChild(card);
+  });
+}
+
+(function init() {
+  initTheme();
+  updateTimerUI();
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("seed")) loadSeed(params.get("seed"));
+    else loadSeed(Math.floor(1000 + Math.random() * 9000));
+  } catch (e) { loadSeed(2026); }
+})();
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

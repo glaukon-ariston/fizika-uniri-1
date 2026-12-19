@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d9488">
+  <title>Osnove matematike — Kolokvij &amp; Bronštejn (UNIRI)</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-height: 64px;
+    }
+    [data-theme="dark"] {
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1324;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --bad: #f87171;
+      --bad-bg: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      padding-bottom: calc(var(--nav-height) + 24px);
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff; font-weight: 800; display: grid; place-items: center;
+    }
+    .brand h1 { font-size: 1rem; font-weight: 700; }
+    .brand p { font-size: 0.74rem; color: var(--text-muted); }
+    .icon-btn {
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 11px; font-size: 0.85rem; cursor: pointer;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 14px 16px; }
+
+    .top-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .top-tab {
+      background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 6px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .top-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .summary-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .score-pill {
+      padding: 6px 12px; border-radius: 99px; font-weight: 800; font-size: 0.88rem;
+    }
+    .score-pill.pass { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .score-pill.fail { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+
+    .timer-box { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 7px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline {
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+    }
+
+    .prob-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .prob-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .prob-num {
+      font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+      background: var(--primary-soft); color: var(--primary); padding: 3px 10px; border-radius: 99px;
+    }
+    .prob-text { font-size: 0.98rem; margin-bottom: 12px; }
+    .prob-visual {
+      margin: 0 auto 14px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 480px;
+      text-align: center;
+    }
+    .prob-visual svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .tier-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tier-btn {
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .tier-btn.open { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .tier-box {
+      border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 0.88rem;
+      background: var(--surface-alt); border-left: 4px solid var(--primary);
+    }
+    .tier-box.trap { background: var(--amber-bg); border-left-color: var(--amber); }
+    .tier-box.sol { background: var(--ok-bg); border-left-color: var(--ok); }
+
+    .grade-row {
+      display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid var(--border); font-size: 0.82rem; font-weight: 600;
+    }
+    .grade-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+
+    /* Bronstejn & Usmeni */
+    .search-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.92rem; margin-bottom: 14px;
+    }
+    .ref-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ref-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; box-shadow: var(--shadow); font-size: 0.88rem;
+    }
+    .ref-card h3 { color: var(--primary); font-size: 0.96rem; margin-bottom: 8px; }
+    .ref-card ul { margin-left: 16px; }
+    .ref-card li { margin: 5px 0; }
+
+    .oral-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+    }
+    .oral-card summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; color: var(--text); }
+    .oral-card .oral-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 0.88rem; color: var(--text);
+    }
+    .hidden { display: none; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 600;
+    }
+    .nav-item .nav-ic { font-size: 1.25rem; line-height: 1; }
+    .nav-item.active { color: var(--primary); position: relative; }
+    .nav-item.active::before {
+      content: ""; position: absolute; top: 0; width: 42%; height: 3px;
+      border-radius: 0 0 4px 4px; background: var(--primary);
+    }
+  </style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">OM</div>
+      <div>
+        <h1>Kolokvij &amp; Bronštejn</h1>
+        <p>2×25 bodova (prag 10/25) + formule i usmeni ispit</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" type="button">🌙</button>
+  </header>
+
+  <main class="container">
+    <div class="top-tabs">
+      <button class="top-tab active" data-view="k1" type="button">🎯 1. Kolokvij (25 b.)</button>
+      <button class="top-tab" data-view="k2" type="button">🎯 2. Kolokvij (25 b.)</button>
+      <button class="top-tab" data-view="ref" type="button">📖 Bronštejn &amp; Usmeni</button>
+    </div>
+
+    <section id="examView">
+      <div class="summary-bar">
+        <div>
+          <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;" id="examMeta">5 zadataka × 5 bodova · Prag prolaza: min. 10 / 25</div>
+          <div style="margin-top:6px;">
+            <span id="scoreBadge" class="score-pill fail">0 / 25 bodova — ISPOD PRAGA (&lt; 10)</span>
+          </div>
+        </div>
+        <div class="timer-box">
+          <span id="timerDisplay">⏱ 75:00</span>
+          <button id="timerToggle" class="btn" type="button">Start</button>
+          <button id="timerReset" class="btn btn-outline" type="button">↻</button>
+        </div>
+      </div>
+      <div id="examProblems"></div>
+    </section>
+
+    <section id="refView" class="hidden">
+      <input id="refSearch" class="search-input" type="search" placeholder="🔍 Pretraži formule (npr. integral, elipsa, Taylor, De Moivre, indukcija)...">
+      <div id="refGrid" class="ref-grid"></div>
+      <h2 style="font-size:1.08rem;color:var(--primary);margin:14px 0 10px;">🎓 Završni usmeni ispit (6 pitanja × 5 bodova = 30 bodova)</h2>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">Po službenom silabusu prof. Labinca: <em>ne traže se dokazi važnijih tvrdnji, već samo definicije i znanje vezano za rješavanje numeričkih zadataka.</em></p>
+      <div id="oralList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Glavna navigacija">
+    <a class="nav-item" href="./index.html"><span class="nav-ic">📚</span><span>Tutorijali</span></a>
+    <a class="nav-item" href="./interaktivno.html"><span class="nav-ic">🔬</span><span>Laboratorij</span></a>
+    <a class="nav-item" href="./kvizovi.html"><span class="nav-ic">❓</span><span>Kvizovi</span></a>
+    <a class="nav-item active" href="./kolokvij_simulacija.html"><span class="nav-ic">🎯</span><span>Kolokvij &amp; Formula</span></a>
+  </nav>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      const THEME_KEY = 'om_theme';
+      const GRADES_KEY = 'om_exam_grades';
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        themeToggle.textContent = t === 'dark' ? '☀️' : '🌙';
+        window.__safeStore.setItem(THEME_KEY, t);
+      }
+      applyTheme(window.__safeStore.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      themeToggle.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+      function renderMath(el) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(el, {
+            delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+            throwOnError: false
+          });
+        }
+      }
+
+      const EXAMS = {
+        k1: {
+          meta: '1. Kolokvij (Tj. 1–9: Derivacije, Integrali, DJ, Vektori, Analitička geometrija) · Prag: min. 10 / 25',
+          problems: [
+            {
+              id: 'k1_1', tag: 'Zadatak 1 (5 b.) · Derivacije & Ekstremi',
+              text: 'Izračunaj prvu derivaciju funkcije $f(x) = x^2 e^{-x}$ i odredi koordinate njezinih lokalnih ekstrema (minimuma i maksimuma).',
+              tiers: [
+                'Primijeni pravilo produkta $(u\\cdot v)\' = u\'v + uv\'$ zajedno s pravilom ulančavanja na $e^{-x}$, zatim riješi $f\'(x) = 0$.',
+                'Postavi $u = x^2 \\implies u\' = 2x$ i $v = e^{-x} \\implies v\' = -e^{-x}$. Izluči $x e^{-x}$ da lako očitaš nultočke.',
+                'Pazi na minus u derivaciji $(e^{-x})\' = -e^{-x}$! Također, $e^{-x} > 0$ za svaki realni $x$ pa nikad nije nula — ne dijeli s $x$ da ne izgubiš rješenje $x = 0$!',
+                '$$f\'(x) = 2x e^{-x} - x^2 e^{-x} = x(2 - x)e^{-x} = 0 \\implies x_1 = 0,\\; x_2 = 2.$$ Predznak $f\'(x)$: za $x < 0$ je negativna, na $(0, 2)$ pozitivna, za $x > 2$ negativna. Dakle: lokalni minimum u $(0, 0)$ i lokalni maksimum u $(2, 4e^{-2})$.'
+              ]
+            },
+            {
+              id: 'k1_2', tag: 'Zadatak 2 (5 b.) · Integrali (Supstitucija & Parcijalna)',
+              text: 'Izračunaj određeni integral $I = \\displaystyle\\int_0^{\\pi/2} x \\cos x\\,dx$ (osjenčana površina na slici).',
+              svg: `<svg viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="175" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><line x1="36" y1="138" x2="328" y2="138" stroke="#475569" stroke-width="1.4"/><line x1="64" y1="18" x2="64" y2="156" stroke="#475569" stroke-width="1.4"/><path d="M 64 138 C 122 36, 206 32, 274 138 Z" fill="#0d9488" fill-opacity="0.22"/><path d="M 64 138 C 122 36, 206 32, 274 138" fill="none" stroke="#0d9488" stroke-width="2.6"/><text x="170" y="102" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#0f766e">I = ∫ x·cos x dx</text><text x="64" y="154" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1e293b">0</text><text x="274" y="154" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1e293b">π/2</text><text x="322" y="132" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#475569">x</text><text x="72" y="28" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#475569">y = x cos x</text></svg>`,
+              tiers: [
+                'Ovo je produkt polinoma $x$ i trigonometrijske funkcije $\\cos x$ → koristi parcijalnu integraciju $\\int u\\,dv = uv - \\int v\\,du$.',
+                'Po pravilu LIATE biraj $u = x \\implies du = dx$ i $dv = \\cos x\\,dx \\implies v = \\sin x$.',
+                'Pazi na predznak kod drugog integrala: $\\int \\sin x\\,dx = -\\cos x$, pa minus ispred integrala daje $+\\cos x$! Ne zaboravi uvrstiti i donju granicu $x = 0$ jer je $\\cos 0 = 1 \\neq 0$!',
+                '$$\\int x\\cos x\\,dx = x\\sin x - \\int \\sin x\\,dx = x\\sin x + \\cos x + C.$$ Uvrštavanjem granica: $$I = \\Big[x\\sin x + \\cos x\\Big]_0^{\\pi/2} = \\left(\\frac{\\pi}{2}\\cdot 1 + 0\\right) - (0 + 1) = \\frac{\\pi}{2} - 1 \\approx 0{,}5708.$$'
+              ]
+            },
+            {
+              id: 'k1_3', tag: 'Zadatak 3 (5 b.) · Diferencijalna jednadžba 2. reda',
+              text: 'Riješi diferencijalnu jednadžbu prigušenog oscilatora $y\'\' + 4y\' + 13y = 0$ uz početne uvjete $y(0) = 2$ i $y\'(0) = -1$.',
+              svg: `<svg viewBox="0 0 360 165" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="165" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><line x1="30" y1="96" x2="334" y2="96" stroke="#475569" stroke-width="1.3"/><line x1="52" y1="16" x2="52" y2="152" stroke="#475569" stroke-width="1.3"/><path d="M 52 32 Q 130 78 320 94" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/><path d="M 52 32 C 74 44, 88 134, 114 134 C 140 134, 158 76, 186 76 C 214 76, 232 108, 260 108 C 284 108, 300 94, 320 96" fill="none" stroke="#2563eb" stroke-width="2.5"/><circle cx="52" cy="32" r="4" fill="#dc2626"/><text x="60" y="34" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">y(0) = 2, y'(0) = −1</text><text x="235" y="42" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">Podkritično: e⁻²ᵗ</text><text x="328" y="112" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#475569">t</text></svg>`,
+              tiers: [
+                'Ovo je linearna homogena DJ 2. reda s konstantnim koeficijentima → zapiši karakterističnu jednadžbu $r^2 + 4r + 13 = 0$.',
+                'Nađi korijene $r_{1,2} = \\frac{-4 \\pm \\sqrt{16 - 52}}{2} = -2 \\pm 3i$. Ovdje je $\\alpha = -2, \\beta = 3$, pa je $y(t) = e^{-2t}(C_1\\cos 3t + C_2\\sin 3t)$.',
+                'Kad računaš $y\'(t)$ za drugi početni uvjet, OBAVEZNO primijeni pravilo produkta na $e^{-2t}$ i zagradu (najčešća greška je zaboraviti $-2e^{-2t}\\cdot C_1\\cos 3t$)!',
+                'Iz $y(0) = 2 \\implies C_1 = 2$. Deriviramo: $y\'(0) = -2C_1 + 3C_2 = -1 \\implies -4 + 3C_2 = -1 \\implies C_2 = 1$. Konačno rješenje: $$y(t) = e^{-2t}\\big(2\\cos(3t) + \\sin(3t)\\big).$$'
+              ]
+            },
+            {
+              id: 'k1_4', tag: 'Zadatak 4 (5 b.) · Vektori u 3D (Fizika)',
+              text: 'Zadani su vektori $\\vec{a} = (1, -2, 2)$ i $\\vec{b} = (2, 1, -2)$. Izračunaj: (a) kut $\\theta$ između $\\vec{a}$ i $\\vec{b}$, (b) površinu paralelograma razapetog tim vektorima.',
+              tiers: [
+                'Za (a) koristi skalarni produkt $\\cos\\theta = \\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}||\\vec{b}|}$. Za (b) izračunaj vektorski produkt $\\vec{a}\\times\\vec{b}$ i njegovu duljinu $|\\vec{a}\\times\\vec{b}|$.',
+                'Izračunaj $|\\vec{a}| = \\sqrt{1+4+4} = 3$ i $|\\vec{b}| = \\sqrt{4+1+4} = 3$. Skalarni produkt: $1(2) + (-2)(1) + 2(-2)$.',
+                'Pazi na minus uz $\\vec{j}$ komponentu u determinanti vektorskog produkta! Uvijek provjeri da je $(\\vec{a}\\times\\vec{b})\\cdot\\vec{a} = 0$.',
+                '(a) $\\vec{a}\\cdot\\vec{b} = 2 - 2 - 4 = -4$, $|\\vec{a}| = |\\vec{b}| = 3 \\implies \\cos\\theta = -\\frac{4}{9} \\implies \\theta \\approx 116{,}4^\\circ$. (b) $\\vec{a}\\times\\vec{b} = (4-2,\\; -(-2-4),\\; 1-(-4)) = (2, 6, 5)$. Površina: $P = |\\vec{a}\\times\\vec{b}| = \\sqrt{4+36+25} = \\sqrt{65} \\approx 8{,}06$.'
+              ]
+            },
+            {
+              id: 'k1_5', tag: 'Zadatak 5 (5 b.) · Analitička geometrija (Konike)',
+              text: 'Svedi jednadžbu $9x^2 - 4y^2 - 36x - 24y - 36 = 0$ na kanonski oblik, prepoznaj vrstu krivulje te odredi središte, poluosi i jednadžbe asimptota.',
+              tiers: [
+                'Grupiraj $x$-ove i $y$-ove i napravi dopunu do potpunog kvadrata.',
+                'Izluči $9$ ispred $(x^2 - 4x)$ i **$-4$** ispred $(y^2 + 6y)$: $9(x^2-4x) - 4(y^2+6y) = 36$.',
+                'VELIKA ZAMKA: kad izlučiš $-4$ iz $-4y^2 - 24y$, u zagradi je $+6y$, a kad dopuniš do $(y+3)^2 - 9$, množenje s $-4$ daje $+36$ (NE $-36$)!',
+                '$$9((x-2)^2 - 4) - 4((y+3)^2 - 9) = 36 \\implies 9(x-2)^2 - 36 - 4(y+3)^2 + 36 = 36$$ Dijelimo s $36$: $$\\frac{(x-2)^2}{4} - \\frac{(y+3)^2}{9} = 1.$$ Hiperbola sa središtem $S(2, -3)$, poluosima $a = 2, b = 3$, asimptote: $y + 3 = \\pm \\frac{3}{2}(x - 2)$.'
+              ]
+            }
+          ]
+        },
+        k2: {
+          meta: '2. Kolokvij (Tj. 10–15: Logika & Indukcija, Funkcije, Trigonometrija, Kompleksni, Taylor) · Prag: min. 10 / 25',
+          problems: [
+            {
+              id: 'k2_1', tag: 'Zadatak 1 (5 b.) · Matematička indukcija',
+              text: 'Principom matematičke indukcije dokaži da za svaki $n \\in \\mathbb{N}$ vrijedi: $$1^2 + 2^2 + 3^2 + \\dots + n^2 = \\frac{n(n+1)(2n+1)}{6}.$$',
+              tiers: [
+                'Provedi sva 3 obavezna koraka indukcije: (1) Baza $n=1$, (2) Pretpostavka za $n=k$, (3) Korak za $n=k+1$.',
+                'U 3. koraku dodaj $(k+1)^2$ na pretpostavku: $\\frac{k(k+1)(2k+1)}{6} + (k+1)^2$ i izluči zajednički faktor $\\frac{k+1}{6}$.',
+                'Ne raspisuj odmah sve u kubni polinom! Ako prvo izlučiš $(k+1)$, unutar zagrade ostaje samo jednostavna kvadratna funkcija $2k^2 + 7k + 6 = (k+2)(2k+3)$.',
+                '1) Baza ($n=1$): $1^2 = 1$ i $\\frac{1\\cdot 2\\cdot 3}{6} = 1$ ✓. 2) Pretpostavimo za $k$. 3) Za $k+1$: $$\\frac{k(k+1)(2k+1)}{6} + (k+1)^2 = \\frac{k+1}{6}\\big[k(2k+1) + 6(k+1)\\big] = \\frac{k+1}{6}(2k^2 + 7k + 6) = \\frac{(k+1)(k+2)(2k+3)}{6}.\\;\\square$$'
+              ]
+            },
+            {
+              id: 'k2_2', tag: 'Zadatak 2 (5 b.) · Logaritamska i eksponencijalna jednadžba',
+              text: 'Riješi jednadžbu $\\log_2(x - 1) + \\log_2(x + 1) = 3$ i jasno navedi domenu.',
+              tiers: [
+                'Prvo odredi domenu (oba argumenta logaritma moraju biti $> 0$), zatim spoji zbroj logaritama u produkt.',
+                'Domena: $x - 1 > 0$ i $x + 1 > 0 \\implies x > 1$. Zatim $\\log_2((x-1)(x+1)) = 3 \\implies x^2 - 1 = 2^3$.',
+                'Kvadratna jednadžba $x^2 = 9$ daje dva rješenja ($x = \\pm 3$), ali $x = -3$ NE pripada domeni $x > 1$ i MORA se odbaciti!',
+                'Domena: $x > 1$. Spajanjem: $\\log_2(x^2 - 1) = 3 \\implies x^2 - 1 = 8 \\implies x^2 = 9 \\implies x_1 = 3,\\; x_2 = -3$. Zbog uvjeta $x > 1$, jedino rješenje je $x = 3$.'
+              ]
+            },
+            {
+              id: 'k2_3', tag: 'Zadatak 3 (5 b.) · Trigonometrijska jednadžba',
+              text: 'Riješi jednadžbu $\\cos(2x) + 3\\sin x - 2 = 0$ na intervalu $[0, 2\\pi)$.',
+              tiers: [
+                'Zamijeni $\\cos(2x)$ izrazom koji sadrži samo $\\sin x$ da dobiješ kvadratnu jednadžbu po $t = \\sin x$.',
+                'Koristi $\\cos(2x) = 1 - 2\\sin^2 x$, pa jednadžba postaje $1 - 2\\sin^2 x + 3\\sin x - 2 = 0 \\iff 2\\sin^2 x - 3\\sin x + 1 = 0$.',
+                'Ne zaboravi da jednadžba $\\sin x = \\frac{1}{2}$ na $[0, 2\\pi)$ ima DVA rješenja (1. i 2. kvadrant), a $\\sin x = 1$ jedno!',
+                'Za $t = \\sin x$: $2t^2 - 3t + 1 = (2t - 1)(t - 1) = 0 \\implies t_1 = \\frac{1}{2},\\; t_2 = 1$. Na $[0, 2\\pi)$: iz $\\sin x = \\frac{1}{2}$ dobivamo $x_1 = \\frac{\\pi}{6},\\; x_2 = \\frac{5\\pi}{6}$; iz $\\sin x = 1$ dobivamo $x_3 = \\frac{\\pi}{2}$.'
+              ]
+            },
+            {
+              id: 'k2_4', tag: 'Zadatak 4 (5 b.) · Kompleksni brojevi (Korjenovanje)',
+              text: 'Odredi sva rješenja jednadžbe $z^3 = -8i$ u algebarskom obliku $x + iy$ (tri korijena tvore jednakostranični trokut na kružnici polumjera $r = 2$).',
+              svg: `<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="190" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><line x1="50" y1="98" x2="310" y2="98" stroke="#64748b" stroke-width="1.2"/><line x1="180" y1="16" x2="180" y2="180" stroke="#64748b" stroke-width="1.2"/><circle cx="180" cy="98" r="64" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="4,3"/><polygon points="180,34 124.6,130 235.4,130" fill="#0d9488" fill-opacity="0.12" stroke="#0d9488" stroke-width="2"/><circle cx="180" cy="34" r="4.5" fill="#2563eb"/><circle cx="124.6" cy="130" r="4.5" fill="#2563eb"/><circle cx="235.4" cy="130" r="4.5" fill="#2563eb"/><text x="190" y="34" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">z₀ (k=0)</text><text x="80" y="144" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">z₁ (k=1)</text><text x="242" y="144" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">z₂ (k=2)</text><text x="315" y="102" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#475569">Re</text><text x="186" y="22" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#475569">Im</text><text x="266" y="42" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#0f766e">|zₖ| = ∛8 = 2</text></svg>`,
+              tiers: [
+                'Zapiši $-8i$ u trigonometrijskom obliku $r(\\cos\\varphi + i\\sin\\varphi)$, a zatim primijeni De Moivreovu formulu za 3. korijen ($k = 0, 1, 2$).',
+                'Modul je $r = 8$, a $-8i$ leži na negativnoj imaginarnoj osi pa je $\\varphi = \\frac{3\\pi}{2}$ (ili $-\\frac{\\pi}{2}$). Treći korijen iz $8$ je $2$.',
+                'U formuli $\\frac{\\varphi + 2k\\pi}{3}$ moraš uvrstiti sva tri indeksa $k = 0, 1, 2$ — jednadžba 3. stupnja u $\\mathbb{C}$ UVIJEK ima točno 3 rješenja!',
+                '$-8i = 8 e^{i\\frac{3\\pi}{2}} \\implies z_k = 2 e^{i\\left(\\frac{\\pi}{2} + \\frac{2k\\pi}{3}\\right)}$ za $k=0,1,2$: • $k=0: \\varphi_0 = \\frac{\\pi}{2} \\implies z_0 = 2i$. • $k=1: \\varphi_1 = \\frac{7\\pi}{6} \\implies z_1 = -\\sqrt{3} - i$. • $k=2: \\varphi_2 = \\frac{11\\pi}{6} \\implies z_2 = \\sqrt{3} - i$.'
+              ]
+            },
+            {
+              id: 'k2_5', tag: 'Zadatak 5 (5 b.) · Taylorov red & Fizikalna aproksimacija',
+              text: 'Gravitacijska potencijalna energija na visini $h \\ll R$ iznad Zemlje jest $U(h) = -\\dfrac{GMm}{R + h}$. Pokaži pomoću Taylorovog (binomnog) razvoja da je $U(h) - U(0) \\approx mgh$, gdje je $g = \\dfrac{GM}{R^2}$.',
+              tiers: [
+                'Izluči $R$ iz nazivnika $R + h$ da dobiješ oblik $(1 + x)^{-1}$ s malim parametrom $x = \\frac{h}{R} \\ll 1$.',
+                '$\\frac{1}{R+h} = \\frac{1}{R}\\left(1 + \\frac{h}{R}\\right)^{-1} \\approx \\frac{1}{R}\\left(1 - \\frac{h}{R}\\right)$.',
+                'Pazi na DVOSTRUKI MINUS! $U(h)$ ima minus ispred, a binomni razvoj $(1+x)^{-1} \\approx 1 - x$ također donosi minus, pa je promjena energije $+mgh$ (raste s visinom)!',
+                '$$U(h) = -\\frac{GMm}{R}\\left(1 + \\frac{h}{R}\\right)^{-1} \\approx -\\frac{GMm}{R}\\left(1 - \\frac{h}{R}\\right) = -\\frac{GMm}{R} + \\frac{GM}{R^2}mh = U(0) + mgh.$$ Dakle $U(h) - U(0) \\approx mgh$.'
+              ]
+            }
+          ]
+        }
+      };
+
+      const REF_CARDS = [
+        {
+          title: '📈 Derivacije (Bronštejn)',
+          items: [
+            '$(x^n)\' = nx^{n-1},\\quad (\\sqrt{x})\' = \\frac{1}{2\\sqrt{x}}$',
+            '$(e^x)\' = e^x,\\quad (a^x)\' = a^x\\ln a,\\quad (\\ln x)\' = \\frac{1}{x}$',
+            '$(\\sin x)\' = \\cos x,\\quad (\\cos x)\' = -\\sin x,\\quad (\\tan x)\' = \\frac{1}{\\cos^2 x}$',
+            '$(\\arcsin x)\' = \\frac{1}{\\sqrt{1-x^2}},\\quad (\\arctan x)\' = \\frac{1}{1+x^2}$',
+            'Produkt: $(uv)\' = u\'v + uv\'$, Kvocijent: $(u/v)\' = \\frac{u\'v - uv\'}{v^2}$',
+            'Ulančavanje: $(f(g(x)))\' = f\'(g(x))\\cdot g\'(x)$'
+          ]
+        },
+        {
+          title: '∫ Integrali (Bronštejn)',
+          items: [
+            '$\\int x^n dx = \\frac{x^{n+1}}{n+1}+C\\;(n\\neq -1),\\quad \\int \\frac{dx}{x} = \\ln|x|+C$',
+            '$\\int e^{ax}dx = \\frac{1}{a}e^{ax}+C,\\quad \\int \\sin(ax)dx = -\\frac{1}{a}\\cos(ax)+C$',
+            '$\\int \\frac{dx}{a^2+x^2} = \\frac{1}{a}\\arctan\\frac{x}{a}+C$',
+            '$\\int \\frac{dx}{\\sqrt{a^2-x^2}} = \\arcsin\\frac{x}{a}+C$',
+            'Parcijalna (LIATE): $\\int u\\,dv = uv - \\int v\\,du$',
+            'Rad: $W = \\int_{x_1}^{x_2} F(x)\\,dx$, Volumen: $V = \\pi\\int_a^b f(x)^2 dx$'
+          ]
+        },
+        {
+          title: '📐 Trigonometrija & Hiperboličke',
+          items: [
+            '$\\sin^2 x + \\cos^2 x = 1,\\quad 1 + \\tan^2 x = \\frac{1}{\\cos^2 x}$',
+            '$\\sin(2x) = 2\\sin x\\cos x,\\quad \\cos(2x) = \\cos^2 x - \\sin^2 x$',
+            '$\\sin^2 x = \\frac{1-\\cos 2x}{2},\\quad \\cos^2 x = \\frac{1+\\cos 2x}{2}$',
+            '$\\sinh x = \\frac{e^x-e^{-x}}{2},\\quad \\cosh x = \\frac{e^x+e^{-x}}{2},\\quad \\cosh^2 x - \\sinh^2 x = 1$'
+          ]
+        },
+        {
+          title: '🏹 Vektori & Konike',
+          items: [
+            '$\\vec{a}\\cdot\\vec{b} = a_xb_x + a_yb_y + a_zb_z = |\\vec{a}||\\vec{b}|\\cos\\theta$',
+            '$|\\vec{a}\\times\\vec{b}| = |\\vec{a}||\\vec{b}|\\sin\\theta$ (površina paralelograma)',
+            'Ravnina: $A(x-x_0)+B(y-y_0)+C(z-z_0)=0$',
+            'Elipsa: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1,\\; e^2 = a^2-b^2$',
+            'Hiperbola: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1,\\; e^2 = a^2+b^2,\\; y=\\pm\\frac{b}{a}x$'
+          ]
+        },
+        {
+          title: '🌊 Diferencijalne jednadžbe',
+          items: [
+            'Separacija: $\\frac{dy}{g(y)} = f(x)\\,dx$',
+            'Linearna 1. reda $y\'+Py=Q$: $\\mu = e^{\\int Pdx}$, $y = \\frac{1}{\\mu}(\\int \\mu Q dx + C)$',
+            '2. red $ay\'\'+by\'+cy=0 \\implies ar^2+br+c=0$:',
+            '$D>0$: $C_1 e^{r_1 x} + C_2 e^{r_2 x}$',
+            '$D=0$: $(C_1+C_2 x)e^{rx}$',
+            '$D<0$: $e^{\\alpha x}(C_1\\cos\\beta x + C_2\\sin\\beta x)$'
+          ]
+        },
+        {
+          title: '∞ Kompleksni & Taylorov red',
+          items: [
+            'Euler: $z = r(\\cos\\varphi+i\\sin\\varphi) = r e^{i\\varphi}$, $z^n = r^n e^{in\\varphi}$',
+            '$e^x = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\dots$',
+            '$\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\dots \\approx x$',
+            '$\\cos x = 1 - \\frac{x^2}{2!} + \\frac{x^4}{4!} - \\dots \\approx 1 - \\frac{x^2}{2}$',
+            '$\\ln(1+x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\dots$',
+            'Binomni: $(1+x)^\\alpha \\approx 1 + \\alpha x$ (za $|x|\\ll 1$)'
+          ]
+        }
+      ];
+
+      const ORAL_QS = [
+        { q: '1. Iskazati definiciju derivacije i njezino geometrijsko i fizikalno značenje.', a: '$f\'(x) = \\lim_{\\Delta x\\to 0}\\frac{f(x+\\Delta x)-f(x)}{\\Delta x}$. Geometrijski: koeficijent smjera (nagib) tangente na graf u točki $(x, f(x))$. Fizikalno: trenutna brzina promjene (npr. $v = dx/dt$, $a = dv/dt$).' },
+        { q: '2. Što je neodređeni, a što određeni integral? Kako ih povezuje Newton–Leibnizova formula?', a: 'Neodređeni integral $\\int f(x)\\,dx = F(x)+C$ je skup svih primitivnih funkcija ($F\'=f$). Određeni integral $\\int_a^b f(x)\\,dx$ je limes Riemannovih suma (orijentirana površina ispod grafa). Povezuje ih $\\int_a^b f(x)\\,dx = F(b) - F(a)$.' },
+        { q: '3. Razlika između skalarnog i vektorskog produkta dvaju vektora + primjer iz fizike.', a: 'Skalarni produkt $\\vec{a}\\cdot\\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\theta$ daje **skalar** (nula za okomite vektore; primjer: rad $W = \\vec{F}\\cdot\\vec{s}$). Vektorski produkt $\\vec{a}\\times\\vec{b}$ daje **vektor** okomit na oba, duljine $|\\vec{a}||\\vec{b}|\\sin\\theta$ (nula za paralelne; primjer: moment sile $\\vec{M} = \\vec{r}\\times\\vec{F}$).' },
+        { q: '4. Kako glase kanonske jednadžbe elipse, hiperbole i parabole i koliki im je ekscentricitet?', a: 'Elipsa: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ ($\\varepsilon = e/a < 1$, $e^2=a^2-b^2$). Hiperbola: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$ ($\\varepsilon = e/a > 1$, $e^2=a^2+b^2$). Parabola: $y^2 = 2px$ ($\\varepsilon = 1$).' },
+        { q: '5. Navedi 3 slučaja rješavanja homogene linearne DJ 2. reda $ay\'\'+by\'+cy=0$.', a: 'Preko diskriminante karakteristične jednadžbe $ar^2+br+c=0$: (1) $D>0$: $C_1e^{r_1x}+C_2e^{r_2x}$, (2) $D=0$: $(C_1+C_2x)e^{rx}$, (3) $D<0$ ($\\alpha\\pm i\\beta$): $e^{\\alpha x}(C_1\\cos\\beta x + C_2\\sin\\beta x)$.' },
+        { q: '6. Kada je implikacija $p \\Rightarrow q$ lažna i kako glase De Morganovi zakoni?', a: 'Implikacija je lažna **jedino** kad je $p$ istinito, a $q$ lažno. De Morganovi zakoni: $\\neg(p\\land q) \\equiv (\\neg p)\\lor(\\neg q)$ i $\\neg(p\\lor q) \\equiv (\\neg p)\\land(\\neg q)$.' },
+        { q: '7. Iskazati princip matematičke indukcije.', a: 'Ako tvrdnja $T(n)$ vrijedi za $n = n_0$ (baza) i ako iz pretpostavke da vrijedi $T(k)$ slijedi da vrijedi $T(k+1)$ (korak indukcije), tada tvrdnja $T(n)$ vrijedi za sve prirodne brojeve $n \\ge n_0$.' },
+        { q: '8. Što su ciklometrijske funkcije i koje su im domene i kodomene?', a: 'Inverzne trigonometrijske funkcije na suženim intervalima injektivnosti: $\\arcsin: [-1,1]\\to[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$, $\\arccos: [-1,1]\\to[0,\\pi]$, $\\arctan: \\mathbb{R}\\to(-\\frac{\\pi}{2},\\frac{\\pi}{2})$.' },
+        { q: '9. Kako se kompleksni broj zapisuje u trigonometrijskom i Eulerovom obliku i kako se potencira?', a: '$z = x+iy = r(\\cos\\varphi+i\\sin\\varphi) = re^{i\\varphi}$, gdje je $r=\\sqrt{x^2+y^2}$ i $\\varphi$ argument (pazi na kvadrant!). De Moivre: $z^n = r^n(\\cos n\\varphi + i\\sin n\\varphi) = r^n e^{in\\varphi}$.' },
+        { q: '10. Kako glase Taylorove aproksimacije za $\\sin x$, $\\cos x$ i $(1+x)^\\alpha$ za mali $|x|\\ll 1$?', a: '$\\sin x \\approx x$ (samo u radijanima!), $\\cos x \\approx 1 - \\frac{x^2}{2}$, $(1+x)^\\alpha \\approx 1 + \\alpha x$.' }
+      ];
+
+      let currentExam = 'k1';
+      let grades = JSON.parse(window.__safeStore.getItem(GRADES_KEY) || '{}');
+      let timerSec = 75 * 60, timerId = null;
+
+      function updateScoreBadge() {
+        const exam = EXAMS[currentExam];
+        const total = exam.problems.reduce((s, p) => s + (Number(grades[p.id]) || 0), 0);
+        const badge = document.getElementById('scoreBadge');
+        if (total >= 10) {
+          badge.className = 'score-pill pass';
+          badge.textContent = `${total} / 25 bodova — POLOŽENO (prag ≥ 10) ✓`;
+        } else {
+          badge.className = 'score-pill fail';
+          badge.textContent = `${total} / 25 bodova — ISPOD PRAGA (< 10, popravni)`;
+        }
+      }
+
+      function renderExam(key) {
+        currentExam = key;
+        const exam = EXAMS[key];
+        document.getElementById('examMeta').textContent = exam.meta;
+        const box = document.getElementById('examProblems');
+        box.innerHTML = '';
+
+        const tierLabels = ['1. Metoda', '2. Postavka', '3. Algebarske zamke', '4. Potpuno rješenje'];
+        const tierClasses = ['', '', 'trap', 'sol'];
+
+        exam.problems.forEach(prob => {
+          const card = document.createElement('div');
+          card.className = 'prob-card';
+          const savedPts = Number(grades[prob.id]) || 0;
+          card.innerHTML = `
+            <div class="prob-head">
+              <span class="prob-num">${prob.tag}</span>
+              <span style="font-size:0.8rem;font-weight:700;color:var(--primary);" id="pts_${prob.id}">${savedPts} / 5 b.</span>
+            </div>
+            <div class="prob-text">${prob.text}</div>
+            ${prob.svg ? `<div class="prob-visual">${prob.svg}</div>` : ''}
+            <div class="tier-btns">
+              ${tierLabels.map((lbl, i) => `<button type="button" class="tier-btn" data-t="${i}">${lbl}</button>`).join('')}
+            </div>
+            <div class="tier-out"></div>
+            <div class="grade-row">
+              <span>Samoprocjena bodova:</span>
+              <input type="range" min="0" max="5" step="1" value="${savedPts}" data-pid="${prob.id}">
+              <span>0–5</span>
+            </div>
+          `;
+
+          const out = card.querySelector('.tier-out');
+          const openSet = new Set();
+          card.querySelectorAll('.tier-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const t = Number(btn.dataset.t);
+              if (openSet.has(t)) { openSet.delete(t); btn.classList.remove('open'); }
+              else { openSet.add(t); btn.classList.add('open'); }
+              out.innerHTML = [...openSet].sort((a, b) => a - b).map(idx =>
+                `<div class="tier-box ${tierClasses[idx]}"><strong>${tierLabels[idx]}:</strong> ${prob.tiers[idx]}</div>`
+              ).join('');
+              renderMath(out);
+            });
+          });
+
+          const slider = card.querySelector('input[type="range"]');
+          slider.addEventListener('input', () => {
+            const val = Number(slider.value);
+            grades[prob.id] = val;
+            window.__safeStore.setItem(GRADES_KEY, JSON.stringify(grades));
+            document.getElementById('pts_' + prob.id).textContent = `${val} / 5 b.`;
+            updateScoreBadge();
+          });
+
+          box.appendChild(card);
+        });
+
+        updateScoreBadge();
+        renderMath(box);
+      }
+
+      function renderRef(filter = '') {
+        const q = filter.trim().toLowerCase();
+        const grid = document.getElementById('refGrid');
+        grid.innerHTML = '';
+        REF_CARDS.filter(c => !q || c.title.toLowerCase().includes(q) || c.items.some(i => i.toLowerCase().includes(q)))
+          .forEach(c => {
+            const d = document.createElement('div');
+            d.className = 'ref-card';
+            d.innerHTML = `<h3>${c.title}</h3><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+            grid.appendChild(d);
+          });
+
+        const oral = document.getElementById('oralList');
+        oral.innerHTML = '';
+        ORAL_QS.filter(o => !q || o.q.toLowerCase().includes(q) || o.a.toLowerCase().includes(q))
+          .forEach(o => {
+            const det = document.createElement('details');
+            det.className = 'oral-card';
+            det.innerHTML = `<summary>${o.q}</summary><div class="oral-ans">${o.a}</div>`;
+            oral.appendChild(det);
+          });
+        renderMath(document.getElementById('refView'));
+      }
+
+      // Timer
+      function fmtTime(s) {
+        const m = Math.floor(s / 60), r = s % 60;
+        return `⏱ ${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+      document.getElementById('timerToggle').addEventListener('click', (e) => {
+        if (timerId) {
+          clearInterval(timerId); timerId = null; e.target.textContent = 'Nastavi';
+        } else {
+          e.target.textContent = 'Pauza';
+          timerId = setInterval(() => {
+            if (timerSec > 0) timerSec--;
+            document.getElementById('timerDisplay').textContent = fmtTime(timerSec);
+          }, 1000);
+        }
+      });
+      document.getElementById('timerReset').addEventListener('click', () => {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        timerSec = 75 * 60;
+        document.getElementById('timerDisplay').textContent = fmtTime(timerSec);
+        document.getElementById('timerToggle').textContent = 'Start';
+      });
+
+      // Top tabs
+      document.querySelectorAll('.top-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.top-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const v = tab.dataset.view;
+          if (v === 'ref') {
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('refView').classList.remove('hidden');
+            renderRef(document.getElementById('refSearch').value);
+          } else {
+            document.getElementById('refView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+            renderExam(v);
+          }
+        });
+      });
+
+      document.getElementById('refSearch').addEventListener('input', (e) => renderRef(e.target.value));
+
+      renderExam('k1');
+      renderRef();
+      window.addEventListener('load', () => renderMath(document.body));
+    })();
+  </script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

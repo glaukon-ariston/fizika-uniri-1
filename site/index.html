@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fizika UNIRI — 1. godina (Hub)</title>
+<script>
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+})();
+</script>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --ice: #0284c7;
+    --ice-bg: #f0f9ff;
+    --ice-border: #7dd3fc;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --ok: #4ade80;
+    --ok-bg: #052e16;
+    --ok-border: #166534;
+    --warn: #fbbf24;
+    --warn-bg: #451a03;
+    --warn-border: #92400e;
+    --ice: #38bdf8;
+    --ice-bg: #082f49;
+    --ice-border: #0369a1;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 56px; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-icon {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.86rem;
+  }
+
+  /* Nudge Banner */
+  .nudge-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    font-size: 0.92rem;
+  }
+  .nudge-banner.done { background: var(--ok-bg); border-color: var(--ok-border); }
+  .nudge-banner.ice { background: var(--ice-bg); border-color: var(--ice-border); }
+
+  /* Top Grid: Streak/XP + Timer & Daily Quick Win */
+  .top-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .top-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 1.06rem; }
+  .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 12px; }
+
+  /* Duolingo-style XP & Streak */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .stat-pill .val { font-size: 1.28rem; font-weight: 800; line-height: 1.2; }
+  .stat-pill .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .val.fire { color: #ea580c; }
+  .val.xp { color: var(--accent); }
+  .val.ice { color: var(--ice); }
+
+  .xp-bar-wrap { margin: 8px 0 12px; }
+  .xp-bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
+  .xp-track { height: 11px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); border-radius: 999px; transition: width 0.35s ease; }
+
+  .days-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
+  .day-dot {
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .day-dot.done { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .day-dot.frozen { background: var(--ice-bg); border-color: var(--ice-border); color: var(--ice); }
+
+  .xp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-primary {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ok);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    min-width: 140px;
+  }
+  .btn-soft {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .btn-soft:hover { border-color: var(--accent); }
+
+  /* Focus Timer + Daily 30s Challenge */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .timer-clock { font-size: 1.85rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .timer-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .daily-q {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .dq-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--accent); }
+  .dq-text { font-weight: 700; font-size: 0.92rem; margin: 4px 0 10px; }
+  .dq-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 500px) { .dq-opts { grid-template-columns: 1fr; } }
+  .dq-opt {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dq-opt.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .dq-opt.wrong { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .dq-fb { margin-top: 8px; font-size: 0.83rem; color: var(--muted); display: none; }
+
+  /* Reminder Setup Strip */
+  .rem-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .rem-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rem-controls input[type="time"] {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+    font-family: inherit;
+  }
+
+  /* Subject Cards */
+  .sec-title { margin: 18px 0 12px; font-size: 1.12rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .subj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .subj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--c, #2563eb);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .subj-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .subj-head h3 { margin: 0; font-size: 1.08rem; }
+  .ects-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .deadline {
+    font-size: 0.82rem;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .deadline strong { color: var(--c, #2563eb); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .act {
+    text-decoration: none;
+    text-align: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .act:hover { border-color: var(--c, #2563eb); }
+  .act.primary { background: var(--c, #2563eb); color: #fff; border-color: transparent; grid-column: 1 / -1; padding: 10px; font-size: 0.9rem; }
+
+  .merlin-box {
+    margin-top: 18px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 0.88rem;
+  }
+  .merlin-box code { background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+</style>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>🚀 Fizika UNIRI — 1. godina</h1>
+      <p>15 minuta dnevno = siguran kolokvij. Svi predmeti, laboratoriji, kvizovi i podsjetnici na jednom mjestu.</p>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn-icon" id="btnInstallHdr" onclick="handleInstallClick()" style="display:none;">📱 Instaliraj</button>
+      <button class="btn-icon" id="btnTheme" onclick="toggleTheme()">🌙 Tamna tema</button>
+    </div>
+  </header>
+
+  <!-- Quick Phone Install Banner (auto-hides once installed as PWA) -->
+  <div id="installBanner" style="display:none;position:relative;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 38px 12px 15px;border-radius:14px;margin-bottom:14px;background:var(--ice-bg);border:1px solid var(--ice-border);font-size:0.88rem;">
+    <button type="button" onclick="dismissInstallBanner()" aria-label="Sakrij" title="Sakrij" style="position:absolute;top:8px;right:10px;border:none;background:transparent;color:var(--muted);font-size:1rem;line-height:1;padding:4px 6px;cursor:pointer;border-radius:6px;">✕</button>
+    <div>
+      <strong>📱 Stavi aplikaciju na mobitel (10 sekundi, radi i offline!):</strong>
+      <div id="installSteps" style="font-size:0.82rem;color:var(--muted);margin-top:2px;">
+        <strong>Android (Chrome):</strong> izbornik <code>⋮</code> → <em>Instaliraj aplikaciju / Dodaj na početni zaslon</em> · <strong>iPhone (Safari):</strong> <code>□↑</code> Dijeli → <em>Add to Home Screen</em>.
+      </div>
+    </div>
+    <button type="button" class="btn-primary" id="btnInstallNow" onclick="handleInstallClick()" style="min-width:auto;flex:0;padding:8px 14px;font-size:0.84rem;background:var(--accent);">📱 Instaliraj</button>
+  </div>
+
+  <!-- Privacy Guarantee Banner (100% client-side, zero login, zero tracking) -->
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;margin-bottom:14px;background:var(--ok-bg);border:1px solid var(--ok-border);font-size:0.84rem;color:var(--ok);">
+    <strong>🔒 100% privatno i lokalno:</strong>
+    <span>Bez prijave, bez praćenja, bez baze korisnika — sav tvoj napredak ostaje isključivo u pregledniku ovog uređaja (radi i u Airplane Modeu).</span>
+  </div>
+
+  <!-- Real Phone Reminder Setup (.ics Calendar Alarm + Browser Notifications) -->
+  <section class="rem-card">
+    <div>
+      <strong>🔔 Podsjetnik na mobitelu (kao Duolingo, bez servera!):</strong>
+      <div class="sub" style="margin:2px 0 0;">Dodaj dnevni alarm u kalendar mobitela (Google Calendar / Android) u 1 klik — stiže ti notifikacija svaki dan točno kad želiš.</div>
+    </div>
+    <div class="rem-controls">
+      <input type="time" id="remTime" value="19:00" aria-label="Vrijeme dnevnog podsjetnika">
+      <button class="btn-primary" style="flex:0;min-width:auto;" onclick="downloadICS()">📅 Preuzmi dnevni alarm (.ics)</button>
+      <button class="btn-soft" id="btnNotify" onclick="enableBrowserNotify()">🔔 Web obavijesti</button>
+    </div>
+  </section>
+
+  <!-- Duolingo-style Dynamic Nudge Banner -->
+  <div class="nudge-banner" id="nudgeBanner"></div>
+
+  <section class="top-grid">
+    <!-- LEFT: Streak, XP Goal, Level & Streak Freeze -->
+    <div class="card">
+      <h2>🏆 Tvoj napredak i dnevni niz</h2>
+      <p class="sub" id="levelLine">Razina 1 · Brucoš</p>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="val fire" id="streakVal">0</div>
+          <div class="lbl">🔥 Niz dana</div>
+        </div>
+        <div class="stat-pill">
+          <div class="val xp" id="totalXpVal">0 XP</div>
+          <div class="lbl">⭐ Ukupno XP</div>
+        </div>
+        <div class="stat-pill" title="Svaka 3 dana zaredom dobiješ 1 zamrzavanje niza (maks. 2). Ako preskočiš 1 dan, niz ostaje sačuvan!">
+          <div class="val ice" id="freezeVal">1 ❄️</div>
+          <div class="lbl">Zaštita niza</div>
+        </div>
+      </div>
+
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-head">
+          <span>Dnevni cilj (30 XP)</span>
+          <span id="dailyXpLabel">0 / 30 XP</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="days-strip" id="daysStrip"></div>
+
+      <div class="xp-actions">
+        <button class="btn-primary" onclick="awardXP(15, '15 min učenja')">+15 XP · Odradio 15 min ✓</button>
+        <button class="btn-soft" onclick="awardXP(10, 'Riješen kviz')">+10 XP · Kviz</button>
+        <button class="btn-soft" onclick="awardXP(25, 'Kolokvij blok')">+25 XP · Kolokvij</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Built-in Focus Timer + 30-sec Daily Quick Win -->
+    <div class="card">
+      <h2>⏱️ Fokus tajmer + 30-sekundni izazov</h2>
+      <p class="sub">Kad ne znaš odakle krenuti, pokreni 15 min ili riješi današnje mini-pitanje.</p>
+
+      <div class="timer-box">
+        <div>
+          <div class="timer-clock" id="timerClock">15:00</div>
+          <div style="font-size:0.76rem;color:var(--muted);" id="timerHint">Završi blok → automatskih +15 XP!</div>
+        </div>
+        <div class="timer-btns">
+          <button class="btn-soft" onclick="setTimer(15)">15m</button>
+          <button class="btn-soft" onclick="setTimer(25)">25m</button>
+          <button class="btn-primary" style="min-width:92px;flex:0;" id="btnTimerToggle" onclick="toggleTimer()">▶ Start</button>
+        </div>
+      </div>
+
+      <div class="daily-q" id="dailyQ"></div>
+    </div>
+  </section>
+
+  <div class="sec-title">
+    <strong>📚 Tvoji predmeti (1. semestar)</strong>
+    <span class="sub" style="margin:0;">Otvori bilo koji predmet — sve radi 100% lokalno i offline.</span>
+  </div>
+
+  <section class="subj-grid" id="subjGrid"></section>
+
+  <div class="merlin-box" id="merlinBox"><strong>📥 Imaš stare kolokvije, zadatke s vježbi ili prijedlog?</strong> <button type="button" onclick="window.openFizikaFeedback && window.openFizikaFeedback('exam_material')" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;">Javi nam ovdje u 1 klik</button> pa ćemo ih ubaciti u kvizove i simulacije za cijelu generaciju!</div>
+
+  <footer style="margin-top:26px;padding-top:14px;border-top:1px solid var(--border);text-align:center;font-size:0.78rem;color:var(--muted);line-height:1.7;">
+    <div>© 2026 glaukon-ariston · <a href="https://github.com/glaukon-ariston/fizika-uniri-1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Otvoreni kod (MIT)</a> · Sadržaj: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">CC BY-NC-SA 4.0</a> · Neslužbeni priručnik (nije povezano s UNIRI) · <span id="buildVer" style="font-family:monospace;opacity:0.85;">v1 (c379a3a)</span></div>
+    <div>
+      <button type="button" onclick="window.openFizikaFeedback && window.openFizikaFeedback()" style="border:none;background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:0;">🐛 Prijavi grešku, prijedlog ili pošalji materijale</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+const THEME_KEY = 'fizika_hub_theme';
+const STATE_KEY = 'fizika_hub_state_v1';
+const DAILY_GOAL = 30;
+
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('btnTheme').textContent = dark ? '☀️ Svijetla tema' : '🌙 Tamna tema';
+  window.__safeStore.setItem(THEME_KEY, dark ? 'dark' : 'light');
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+}
+applyTheme(window.__safeStore.getItem(THEME_KEY) === 'dark');
+
+// PWA Install helper (1-tap Android prompt + clear iOS/Android guide, auto-hidden when already installed)
+let deferredInstallPrompt = null;
+const INSTALL_DISMISS_KEY = 'fizika_install_dismissed_v1';
+const isStandalonePwa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+function initInstallUI() {
+  if (isStandalonePwa) return;
+  const hdrBtn = document.getElementById('btnInstallHdr');
+  const banner = document.getElementById('installBanner');
+  if (hdrBtn) hdrBtn.style.display = 'inline-block';
+  if (banner && window.__safeStore.getItem(INSTALL_DISMISS_KEY) !== '1') {
+    banner.style.display = 'flex';
+  }
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btnNow = document.getElementById('btnInstallNow');
+  if (btnNow) btnNow.textContent = '📱 Instaliraj odmah (1 klik)';
+  const hdrBtn = document.getElementById('btnInstallHdr');
+  if (hdrBtn && !isStandalonePwa) hdrBtn.style.display = 'inline-block';
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const banner = document.getElementById('installBanner');
+  const hdrBtn = document.getElementById('btnInstallHdr');
+  if (banner) banner.style.display = 'none';
+  if (hdrBtn) hdrBtn.style.display = 'none';
+});
+function dismissInstallBanner() {
+  window.__safeStore.setItem(INSTALL_DISMISS_KEY, '1');
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.style.display = 'none';
+}
+async function handleInstallClick() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (e) {}
+    deferredInstallPrompt = null;
+    return;
+  }
+  const banner = document.getElementById('installBanner');
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const steps = document.getElementById('installSteps');
+    if (steps) {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      steps.innerHTML = isIOS
+        ? '<strong>iPhone (Safari):</strong> Pritisni ikonu <strong>Dijeli (<code>□↑</code>)</strong> na dnu ekrana → skrolaj i odaberi <strong>Dodaj na početni zaslon (Add to Home Screen)</strong> → <strong>Dodaj</strong>.'
+        : '<strong>Android (Chrome):</strong> Klikni <strong><code>⋮</code></strong> gore desno → <strong>Instaliraj aplikaciju</strong> (ili <em>Dodaj na početni zaslon</em>). Automatski se ažurira i radi 100% offline!';
+    }
+  }
+}
+initInstallUI();
+
+function isoDay(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadState() {
+  let st = { xpByDay: {}, frozenDays: {}, freezes: 1, totalXp: 0, dailyQDone: {}, lastFreezeGrantStreak: 0 };
+  try {
+    const raw = window.__safeStore.getItem(STATE_KEY);
+    if (raw) st = Object.assign(st, JSON.parse(raw));
+  } catch (e) {}
+  // Auto-apply 1 streak freeze if yesterday was missed but the day before had XP
+  const today = new Date();
+  const yest = new Date(today); yest.setDate(today.getDate() - 1);
+  const twoAgo = new Date(today); twoAgo.setDate(today.getDate() - 2);
+  const yk = isoDay(yest), t2k = isoDay(twoAgo);
+  if (!(st.xpByDay[yk] > 0) && !st.frozenDays[yk] && (st.xpByDay[t2k] > 0 || st.frozenDays[t2k]) && st.freezes > 0) {
+    st.frozenDays[yk] = true;
+    st.freezes -= 1;
+    st.justFroze = yk;
+    saveState(st);
+  }
+  return st;
+}
+function saveState(st) {
+  window.__safeStore.setItem(STATE_KEY, JSON.stringify(st));
+}
+
+function calcStreak(st) {
+  const today = new Date();
+  let streak = 0;
+  const cursor = new Date(today);
+  const tk = isoDay(cursor);
+  if (!(st.xpByDay[tk] > 0) && !st.frozenDays[tk]) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while (st.xpByDay[isoDay(cursor)] > 0 || st.frozenDays[isoDay(cursor)]) {
+    if (st.xpByDay[isoDay(cursor)] > 0) streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function getLevelInfo(xp) {
+  const levels = [
+    { min: 0, name: 'Brucoš u zagrijavanju' },
+    { min: 60, name: 'Redoviti vježbač' },
+    { min: 150, name: 'Rješavač zadataka' },
+    { min: 300, name: 'Kolokvij borac' },
+    { min: 500, name: 'UNIRI Fizičar' },
+    { min: 800, name: 'Majstor 1. semestra' }
+  ];
+  let idx = 0;
+  for (let i = 0; i < levels.length; i++) if (xp >= levels[i].min) idx = i;
+  const next = levels[idx + 1] ? ` · još ${levels[idx + 1].min - xp} XP do sljedeće razine` : ' · Maksimalna razina!';
+  return `Razina ${idx + 1} · ${levels[idx].name}${next}`;
+}
+
+function renderProgress() {
+  const st = loadState();
+  const today = new Date();
+  const tk = isoDay(today);
+  const todayXp = st.xpByDay[tk] || 0;
+  const streak = calcStreak(st);
+
+  // Grant 1 streak freeze every 3 consecutive days (max 2)
+  if (streak > 0 && streak % 3 === 0 && streak > (st.lastFreezeGrantStreak || 0)) {
+    st.freezes = Math.min(2, (st.freezes || 0) + 1);
+    st.lastFreezeGrantStreak = streak;
+    saveState(st);
+  }
+
+  document.getElementById('streakVal').textContent = streak;
+  document.getElementById('totalXpVal').textContent = `${st.totalXp || 0} XP`;
+  document.getElementById('freezeVal').textContent = `${st.freezes || 0} ❄️`;
+  document.getElementById('levelLine').textContent = getLevelInfo(st.totalXp || 0);
+  document.getElementById('dailyXpLabel').textContent = `${todayXp} / ${DAILY_GOAL} XP`;
+  document.getElementById('xpFill').style.width = `${Math.min(100, Math.round((todayXp / DAILY_GOAL) * 100))}%`;
+
+  // 7-day strip
+  const strip = document.getElementById('daysStrip');
+  const dayNames = ['Ned', 'Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub'];
+  strip.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const k = isoDay(d);
+    const div = document.createElement('div');
+    if (st.xpByDay[k] > 0) {
+      div.className = 'day-dot done';
+      div.innerHTML = `${dayNames[d.getDay()]}<br>✓`;
+    } else if (st.frozenDays[k]) {
+      div.className = 'day-dot frozen';
+      div.innerHTML = `${dayNames[d.getDay()]}<br>❄️`;
+    } else {
+      div.className = 'day-dot';
+      div.innerHTML = `${dayNames[d.getDay()]}<br>·`;
+    }
+    strip.appendChild(div);
+  }
+
+  // Dynamic Duolingo-style Nudge Banner
+  const banner = document.getElementById('nudgeBanner');
+  const hr = today.getHours();
+  if (todayXp >= DAILY_GOAL) {
+    banner.className = 'nudge-banner done';
+    banner.innerHTML = `<span>🎉 <strong>Dnevni cilj ostvaren (${todayXp} XP)!</strong> Niz od <strong>${streak} ${streak === 1 ? 'dan' : 'dana'}</strong> je siguran. Možeš stati bez grižnje savjesti — ili odraditi još jedan bonus kviz.</span>`;
+  } else if (st.justFroze && todayXp === 0) {
+    banner.className = 'nudge-banner ice';
+    banner.innerHTML = `<span>❄️ <strong>Zaštita niza te jučer spasila!</strong> Odradi danas samo 15 min (ili riješi mini-izazov ispod) da nastaviš niz od ${streak} dana.</span>`;
+  } else if (todayXp > 0) {
+    banner.className = 'nudge-banner';
+    banner.innerHTML = `<span>🔥 <strong>Odličan početak (${todayXp}/${DAILY_GOAL} XP)!</strong> Još samo <strong>${DAILY_GOAL - todayXp} XP</strong> (jedan kviz ili 15 min) do punog dnevnog cilja.</span>`;
+  } else if (hr >= 19) {
+    banner.className = 'nudge-banner';
+    banner.innerHTML = `<span>⏰ <strong>Večernji podsjetnik:</strong> Ne čekaj ponoć! Samo <strong>10–15 minuta</strong> sada čuva tvoj ritam${streak > 0 ? ` i niz od ${streak} dana` : ''}.</span>`;
+  } else {
+    banner.className = 'nudge-banner';
+    banner.innerHTML = `<span>👋 <strong>Mali korak danas = miran siječanj.</strong> Riješi 30-sekundno pitanje ispod za prvih <strong>+5 XP</strong> i razbij otpor!</span>`;
+  }
+}
+
+function awardXP(amount, reason) {
+  const st = loadState();
+  const tk = isoDay(new Date());
+  st.xpByDay[tk] = (st.xpByDay[tk] || 0) + amount;
+  st.totalXp = (st.totalXp || 0) + amount;
+  delete st.justFroze;
+  saveState(st);
+  renderProgress();
+  const hint = document.getElementById('timerHint');
+  if (hint && reason) hint.textContent = `+${amount} XP dodano (${reason})!`;
+}
+window.awardXP = awardXP;
+
+// Built-in Focus Timer (15m / 25m)
+let timerTotal = 15 * 60;
+let timerLeft = timerTotal;
+let timerInt = null;
+
+function formatClock(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+function playChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.4);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.16);
+      osc.stop(ctx.currentTime + i * 0.16 + 0.42);
+    });
+  } catch (e) {}
+}
+function setTimer(mins) {
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  timerTotal = mins * 60;
+  timerLeft = timerTotal;
+  document.getElementById('timerClock').textContent = formatClock(timerLeft);
+  document.getElementById('btnTimerToggle').textContent = '▶ Start';
+  document.getElementById('timerHint').textContent = `Završi ${mins}-min blok → automatskih +${mins >= 25 ? 20 : 15} XP!`;
+}
+function toggleTimer() {
+  const btn = document.getElementById('btnTimerToggle');
+  if (timerInt) {
+    clearInterval(timerInt);
+    timerInt = null;
+    btn.textContent = '▶ Nastavi';
+    return;
+  }
+  btn.textContent = '⏸ Pauza';
+  timerInt = setInterval(() => {
+    timerLeft--;
+    document.getElementById('timerClock').textContent = formatClock(Math.max(0, timerLeft));
+    if (timerLeft <= 0) {
+      clearInterval(timerInt);
+      timerInt = null;
+      btn.textContent = '▶ Start';
+      playChime();
+      const xp = timerTotal >= 25 * 60 ? 20 : 15;
+      awardXP(xp, 'Fokus tajmer završen');
+      timerLeft = timerTotal;
+      document.getElementById('timerClock').textContent = formatClock(timerLeft);
+    }
+  }, 1000);
+}
+
+// Daily 30-second Quick Win (rotates by day of year — 28 Merlin-calibrated questions)
+const DAILY_BANK = [
+  { subj: 'Linearna algebra I', q: 'Ako matrica A (2×2) ima det(A) = 0, što sigurno vrijedi?', opts: ['A je invertibilna', 'Stupci matrice A su linearno zavisni', 'Rang matrice A je 2', 'Sustav Ax = 0 ima samo trivijalno rješenje'], ans: 1, exp: 'det(A) = 0 znači da matrica sažima površinu u 0: stupci su linearno zavisni, rang < 2 i A⁻¹ ne postoji.' },
+  { subj: 'Matematička analiza I', q: 'Ako je niz (a_n) monoton i ograničen, onda sigurno:', opts: ['Divergira u +∞', 'Konvergira', 'Oscilira između dva broja', 'Ima limes 0'], ans: 1, exp: 'Weierstrassov teorem o monotonim nizovima: svaki monoton i ograničen niz realnih brojeva konvergira!' },
+  { subj: 'Fizika I: mehanika', q: 'Na kosini kuta α (bez trenja), kolika je komponenta težine PARALELNA s kosinom?', opts: ['mg · cos(α)', 'mg · sin(α)', 'mg · tan(α)', 'mg / sin(α)'], ans: 1, exp: 'Kad α → 0 (ravna podloga), klizna sila mora biti 0, a sin(0) = 0 — zato je paralelna komponenta mg·sin(α)!' },
+  { subj: 'Osnove matematike', q: 'Koliko je približno sin(x) za vrlo male kutove x (u radijanima)?', opts: ['1 − x²/2', 'x', 'x²', '1 + x'], ans: 1, exp: 'Prvi član Maclaurinovog reda za sin(x) je x (za |x| < 0.25 rad greška je manja od 1%).' },
+  { subj: 'Osnove programiranja (C++)', q: 'Koliki je rezultat cjelobrojnog dijeljenja 7 / 2 u C++-u?', opts: ['3.5', '4', '3', '1'], ans: 2, exp: 'Kad su oba operanda tipa int, operator / odbacuje decimalni dio pa je 7 / 2 == 3 (a ostatak 7 % 2 == 1).' },
+  { subj: 'Linearna algebra I', q: 'Koji je nužan uvjet da bi neprazan podskup W ⊆ V bio potprostor?', opts: ['Mora sadržavati vektor (1, 1)', 'Mora sadržavati nul-vektor 0', 'Mora biti konačan skup', 'Mora imati dimenziju 2'], ans: 1, exp: 'Svaki potprostor mora sadržavati nul-vektor 0 (i biti zatvoren na zbrajanje i množenje skalarom).' },
+  { subj: 'Fizika I: mehanika', q: 'Kod kotrljanja kotača bez klizanja (brzina središta v), kolika je brzina točke dodira s tlom?', opts: ['2v', 'v', '0', 'v / 2'], ans: 2, exp: 'Translacija (+v) i rotacija (−ωR = −v) u točki dodira s tlom se poništavaju: v_dodir = 0 (a na vrhu je 2v!).' },
+  { subj: 'Osnove programiranja (C++)', q: 'Kako u C++-u otvoriti datoteku novo.txt tako da se novi izvještaj DODA na kraj bez brisanja starog sadržaja?', opts: ['ofstream f("novo.txt");', 'ofstream f("novo.txt", ios::app);', 'ifstream f("novo.txt", ios::app);', 'ofstream f("novo.txt", ios::trunc);'], ans: 1, exp: 'Obični ofstream briše stari sadržaj! Za nadodavanje (kao u 2. labu Loto 7/36) obavezan je ios::app.' },
+  { subj: 'Linearna algebra I', q: 'Neka su f₁, f₂ ∈ Hom(ℝ⁵, ℝ) nenul-operatori s Ker(f₁) ≠ Ker(f₂) (UNIRI 2. test 2025/26). Koliko je dim(Ker(f₁) ∩ Ker(f₂))?', opts: ['2', '3', '4', '1'], ans: 1, exp: 'Svaka jezgra ima dimenziju 5 − 1 = 4. Budući da su različite, njihov zbroj je cijeli ℝ⁵ (dim = 5), pa po Grassmannovoj formuli: 4 + 4 − 5 = 3!' },
+  { subj: 'Matematička analiza I', q: 'Za koje realne t je definirana area funkcija Arth(t) (UNIRI 2. kolokvij 2026/27)?', opts: ['t ∈ [−1, 1]', 't ∈ ⟨−1, 1⟩ (strogo između −1 i 1)', 't ∈ ℝ', 't > 0'], ans: 1, exp: 'th(x) poprima vrijednosti strogo u ⟨−1, 1⟩, pa je domena inverzne funkcije Arth(t) otvoreni interval ⟨−1, 1⟩ (za |t| = 1 nije definirana!).' },
+  { subj: 'Fizika I: mehanika', q: 'Tri tijela m₁, m₂, m₃ spojena su nitima na podlozi s trenjem μ i povučena silom T₃ (UNIRI Popravni K1 2025). Ovisi li napetost T₁ o faktoru trenja μ?', opts: ['Da, raste s μ', 'Da, pada s μ', 'Ne — T₁ = m₁/(m₁+m₂+m₃)·T₃ ne ovisi o μ!', 'Ovisi samo ako je m₁ > m₃'], ans: 2, exp: 'Sve mase imaju isto ubrzanje a = T₃/M − μg, pa se −μm₁g i +μm₁g u jednadžbi za T₁ = m₁(a + μg) potpuno pokrate!' },
+  { subj: 'Osnove programiranja (C++)', q: 'Za funkciju void uvecaj(int &x), koji je poziv NEISPRAVAN (prevoditelj javlja grešku)?', opts: ['int a = 5; uvecaj(a);', 'uvecaj(5);', 'int p[3] = {1,2,3}; uvecaj(p[0]);', 'int a = 0; uvecaj(a);'], ans: 1, exp: 'Referentni parametar (int &x) mora primiti varijablu (l-vrijednost u memoriji), nikad brojčanu konstantu poput 5!' },
+  { subj: 'Linearna algebra I', q: 'Može li linearni operator f ∈ Hom(ℂ⁴, ℂ³) biti monomorfizam (injekcija)? (UNIRI 2. test 2024/25)', opts: ['Da, ako je r(f) = 4', 'Ne — d(f) = 4 − r(f) ≥ 4 − 3 = 1 > 0', 'Da, uvijek je izomorfizam', 'Samo ako je f = 0'], ans: 1, exp: 'r(f) ≤ dim(ℂ³) = 3, pa je defekt d(f) = 4 − r(f) ≥ 1. Jezgra nije trivijalna, stoga f NE MOŽE biti monomorfizam!' },
+  { subj: 'Matematička analiza I', q: 'Koliki su sup(S) i max(S) za skup S = {m/n : m, n ∈ ℕ, m > n} (UNIRI 1. kolokvij 2026/27)?', opts: ['sup S = 2, max S = 2', 'inf S = 1 (nema min), skup nije odozgo omeđen (nema sup/max)', 'inf S = 0, sup S = 1', 'min S = 1, sup S = +∞'], ans: 1, exp: 'Za n=1, m raste neograničeno pa S nema sup ni max. Kako je m/n > 1, a (n+1)/n → 1, vrijedi inf S = 1, ali 1 ∉ S pa nema minimuma!' },
+  { subj: 'Fizika I: mehanika', q: 'Tri čestice u vrhovima jednakostraničnog trokuta stranice a kreću se stalnom brzinom v jedna prema drugoj (UNIRI Popravni K1 2025). Za koliko se vremena sretnu?', opts: ['a / v', '2a / (3v)', 'a / (2v)', 'a√3 / (2v)'], ans: 1, exp: 'Međusobna brzina približavanja dviju susjednih čestica duž stranice je v + v·cos(60°) = 3v/2, pa je t = a / (3v/2) = 2a/(3v)!' },
+  { subj: 'Osnove programiranja (C++)', q: 'Koji je NUŽAN preduvjet da bi binarno pretraživanje polja radilo ispravno (M. Matetić, Skripta)?', opts: ['Polje mora imati paran broj elemenata', 'Polje mora biti sortirano', 'Svi elementi moraju biti pozitivni', 'Polje mora biti dvodimenzionalno'], ans: 1, exp: 'Binarno pretraživanje odbacuje polovicu polja u svakom koraku usporedbom sa srednjim elementom — to vrijedi samo za sortirano polje!' },
+  { subj: 'Linearna algebra I', q: 'Ako matrici A ∈ Mₙ(F) k-ti redak zamijenimo s λ(a_kj + a_1j) za k ≠ 1 (UNIRI 2. test 2025/26), koliko je det(B)?', opts: ['det(A) + λ', 'λ · det(A)', 'λⁿ · det(A)', 'det(A) / λ'], ans: 1, exp: 'Dodavanje 1. retka k-tom (za k ≠ 1) ne mijenja determinantu, a množenje JEDNOG retka s λ množi det(A) s λ! (Pazi: za k = 1 dobilo bi se 2λ·det A!)' },
+  { subj: 'Matematička analiza I', q: 'Što predstavlja skup |z − 2i| < |z + 1| u Gaussovoj ravnini (UNIRI 1. kolokvij 2026/27)?', opts: ['Unutrašnjost kružnice', 'Otvorenu poluravninu bližu točki (0, 2) nego točki (−1, 0)', 'Pravac kroz ishodište', 'Prazan skup'], ans: 1, exp: '|z − z₁| < |z − z₂| je otvorena poluravnina omeđena simetralom dužine z₁z₂ (ovdje 2x + 4y > 3, tj. y > −x/2 + 3/4).' },
+  { subj: 'Linearna algebra I', q: 'Je li produkt dviju simetričnih matrica (Aᵀ=A, Bᵀ=B) uvijek simetrična matrica?', opts: ['Da, uvijek', 'Samo ako komutiraju (AB = BA)', 'Nikad', 'Samo za 2×2 matrice'], ans: 1, exp: '(AB)ᵀ = BᵀAᵀ = BA. To je jednako AB ako i samo ako A i B komutiraju (AB = BA)!' },
+  { subj: 'Osnove programiranja (C++)', q: 'Zašto je petlja while (!ulaz.eof()) { ulaz >> x; ... } česta greška pri čitanju brojeva iz datoteke?', opts: ['Ne može se prevesti', 'Često dvaput obradi zadnji broj jer eof() postaje true tek NAKON neuspjelog čitanja', 'Briše datoteku', 'Radi samo za stringove'], ans: 1, exp: 'Ispravan C++ idiom je while (ulaz >> x) { ... } — uvjet provjerava je li samo čitanje uspjelo!' },
+  { subj: 'Matematička analiza I', q: 'Ako je kompozicija f ∘ g periodička funkcija (UNIRI 2. kolokvij 2025/26), mora li i funkcija f biti periodička?', opts: ['Da, uvijek', 'Ne — npr. f(x) = x nije periodička, a g(x) = sin(x) daje periodičku f(g(x)) = sin(x)!', 'Da, ako je g neprekidna', 'Samo za polinome'], ans: 1, exp: 'Obrat ne vrijedi! Ako je g periodička onda f∘g jest periodička, ali iz periodičnosti f∘g NE slijedi periodičnost f (kontraprimjer: f(x)=x, g(x)=sin x).' },
+  { subj: 'Fizika I: mehanika', q: 'Ako je u kružnom gibanju u svakom trenutku |aₜ| = |aₙ|, koliki je kut između vektora ukupnog ubrzanja a i tangente?', opts: ['30°', '45° (ili 135° kod usporavanja)', '60°', '90°'], ans: 1, exp: 'tan(φ) = |aₙ/aₜ| = 1 ⇒ 45° prema tangenti (kod usporavanja aₜ je suprotan brzini pa je kut prema v jednak 135°, a |a| = √2·v²/R).' },
+  { subj: 'Linearna algebra I', q: 'Za matricu A ∈ M₃(F) i njezinu adjungiranu matricu Ã (UNIRI 2. kolokvij), čemu je jednak umnožak A · Ã?', opts: ['I₃', '(det A) · I₃', 'A⁻¹', '0'], ans: 1, exp: 'A · Ã = Ã · A = (det A) · I₃ — iz toga odmah slijedi formula za inverz A⁻¹ = (1/det A)·Ã kad je det A ≠ 0.' },
+  { subj: 'Osnove programiranja (C++)', q: 'Što se dogodi ako u void-funkciji izostavimo naredbu return na kraju tijela (M. Matetić, Skripta)?', opts: ['Greška prevođenja', 'Ništa loše — void-funkcija se uredno vraća pozivatelju kad dođe do zatvorene vitičaste zagrade }', 'Funkcija vraća 0', 'Beskonačna petlja'], ans: 1, exp: 'Kod void-funkcija return; je neobavezan (koristi se samo ako želimo ranije izaći iz funkcije).' },
+  { subj: 'Matematička analiza I', q: 'Kako se najlakše derivira funkcija oblika f(x) = (sin x)^(cos x) (UNIRI 3. kolokvij 2025/26)?', opts: ['Samo pravilom potencije n·u^(n−1)', 'Logaritamskim deriviranjem: ln f(x) = cos(x)·ln(sin x), pa derivirati obje strane', 'Samo pravilom eksponencijale a^x·ln a', 'L’Hôpitalovim pravilom'], ans: 1, exp: 'Kad su i baza i eksponent funkcije od x, zapiši f(x) = e^(v·ln u) ili logaritmiraj obje strane: f′/f = (v·ln u)′!' },
+  { subj: 'Fizika I: mehanika', q: 'Kod stožastog njihala mase m na visini H ispod točke pričvršćenja (UNIRI Demonstrature), o čemu ovisi period T?', opts: ['O masi m i duljini niti L', 'Samo o visini H i gravitaciji g: T = 2π√(H/g)', 'O polumjeru kružnice R', 'O početnoj brzini v₀'], ans: 1, exp: 'Iz T_nit·cosθ = mg i T_nit·sinθ = mω²(H·tanθ) pokrati se i masa m i kut θ: ω = √(g/H), tj. T = 2π√(H/g)!' },
+  { subj: 'Linearna algebra I', q: 'Čemu je jednak umnožak matrica prijelaza T_(B₁→B₂) · T_(B₂→B₁) (UNIRI 2. kolokvij 2025/26)?', opts: ['Nul-matrica 0', 'Jedinična matrica I', 'T_(B₁→B₂)²', 'Ovisi o vektoru x'], ans: 1, exp: 'Matrice prijelaza su međusobno inverzne: T_(B₂→B₁) = (T_(B₁→B₂))⁻¹, pa je njihov produkt uvijek I!' },
+  { subj: 'Osnove programiranja (C++)', q: 'Koliko je maksimalno bodova moguće skupiti kontinuirano iz Osnova programiranja i koji je prag za pristup ispitu?', opts: ['60 bodova, prag 30', '70 bodova, prag 35 (50%), a na ispitu min 15/30', '100 bodova, nema praga', '50 bodova, prag 25'], ans: 1, exp: 'DINP 2026/27: Aktivnost 6 + 2×Lab 12 + Kvizovi (10+14) + Kolokvij 28 = 70 kontinuirano (prag 35) + Ispit 30 (prag 15).' }
+];
+
+function renderDailyQ() {
+  const st = loadState();
+  const today = new Date();
+  const tk = isoDay(today);
+  const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+  const item = DAILY_BANK[dayOfYear % DAILY_BANK.length];
+  const done = !!st.dailyQDone[tk];
+  const box = document.getElementById('dailyQ');
+  box.innerHTML = `
+    <div class="dq-tag">⚡ Današnji 30-sekundni izazov · ${item.subj} ${done ? '· ✓ Riješeno (+5 XP)' : '· +5 XP'}</div>
+    <div class="dq-text">${item.q}</div>
+    <div class="dq-opts" id="dqOpts"></div>
+    <div class="dq-fb" id="dqFb" style="display:${done ? 'block' : 'none'}">💡 ${item.exp}</div>
+  `;
+  const optsEl = document.getElementById('dqOpts');
+  item.opts.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'dq-opt' + (done && idx === item.ans ? ' correct' : '');
+    b.textContent = txt;
+    b.disabled = done;
+    b.onclick = () => {
+      const fb = document.getElementById('dqFb');
+      fb.style.display = 'block';
+      if (idx === item.ans) {
+        b.classList.add('correct');
+        const cur = loadState();
+        if (!cur.dailyQDone[tk]) {
+          cur.dailyQDone[tk] = true;
+          saveState(cur);
+          awardXP(5, '30-sekundni izazov');
+        }
+        renderDailyQ();
+      } else {
+        b.classList.add('wrong');
+        b.disabled = true;
+        fb.textContent = '✗ Nije točno — razmisli ponovno i pokušaj drugu opciju!';
+      }
+    };
+    optsEl.appendChild(b);
+  });
+}
+
+// 1-Click Daily Calendar Reminder (.ics) for Android / iOS / Windows
+function downloadICS() {
+  const val = document.getElementById('remTime').value || '19:00';
+  const [hh, mm] = val.split(':');
+  const now = new Date();
+  const y = now.getFullYear(), mo = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
+  const dtStart = `${y}${mo}${d}T${hh}${mm}00`;
+  const endMin = (parseInt(mm, 10) + 15) % 60;
+  const endHr = (parseInt(hh, 10) + Math.floor((parseInt(mm, 10) + 15) / 60)) % 24;
+  const dtEnd = `${y}${mo}${d}T${String(endHr).padStart(2, '0')}${String(endMin).padStart(2, '0')}00`;
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Fizika UNIRI//Dnevni Podsjetnik//HR',
+    'BEGIN:VEVENT',
+    `UID:fizika-uniri-daily-${hh}${mm}@uniri.local`,
+    `DTSTART:${dtStart}`,
+    `DTEND:${dtEnd}`,
+    'RRULE:FREQ=DAILY;COUNT=90',
+    'SUMMARY:🔥 Fizika UNIRI: 15 min učenja (zadrži niz!)',
+    'DESCRIPTION:Otvori START_OVDJE ili jednu od aplikacija (LA1, MA1, Fizika 1, C++, OM) i odradi samo 15 minuta (1 lekcija ili 1 kviz).',
+    'BEGIN:VALARM',
+    'TRIGGER:-PT5M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:🔥 Vrijeme za 15 minuta faksa — sačuvaj svoj niz!',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Fizika_UNIRI_podsjetnik_${hh}-${mm}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+// Optional Browser Notification (for HTTPS / GitHub Pages)
+function enableBrowserNotify() {
+  const btn = document.getElementById('btnNotify');
+  if (!('Notification' in window)) {
+    btn.textContent = 'Koristi .ics alarm';
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if (perm === 'granted') {
+      btn.textContent = '✓ Web obavijesti aktivne';
+      new Notification('🔥 Fizika UNIRI podsjetnik uključen!', {
+        body: 'Podsjetit ćemo te kad otvoriš preglednik ako još nisi skupio današnjih 30 XP.'
+      });
+    } else {
+      btn.textContent = 'Koristi .ics alarm';
+    }
+  }).catch(() => { btn.textContent = 'Koristi .ics alarm'; });
+}
+
+// Subjects Grid (auto-advancing 2026/27 UNIRI DINP milestones)
+const SUBJECTS = [
+  {
+    name: 'Osnove programiranja (C++)',
+    ects: '5 ECTS · Obvezni',
+    color: '#2563eb',
+    milestones: [
+      { date: '2026-12-21', label: '🔥 2. Lab vježba: Datoteke (6 b, bez popravka!)' },
+      { date: '2027-01-11', label: '2. kviz teorije (14 b) · Kolokvij 18. 1. (28 b)' },
+      { date: '2027-01-18', label: 'Kolokvij — praktični dio (28 b)' },
+      { date: '2027-02-08', label: '1. zimski ispitni rok (30 b, prag 15)' },
+      { date: '2027-02-22', label: '2. zimski ispitni rok' }
+    ],
+    app: './cpp/index.html',
+    lab: './cpp/interaktivno.html',
+    quiz: './cpp/kvizovi.html',
+    exam: './cpp/kolokvij_simulacija.html'
+  },
+  {
+    name: 'Linearna algebra I',
+    ects: '8 ECTS · Obvezni',
+    color: '#4f46e5',
+    milestones: [
+      { date: '2027-01-18', label: '2. teorijski (18. 1., 5 b) & 2. kolokvij (25. 1., 30 b)' },
+      { date: '2027-01-25', label: '2. kolokvij (30 b) · Popravni 29. 1.' },
+      { date: '2027-01-29', label: 'Popravne aktivnosti (14:00)' },
+      { date: '2027-02-03', label: '1. zimski ispitni rok (usmeni, 30 b)' },
+      { date: '2027-02-17', label: '2. zimski ispitni rok (usmeni)' }
+    ],
+    app: './la1/index.html',
+    lab: './la1/interaktivno.html',
+    quiz: './la1/kvizovi.html',
+    exam: './la1/kolokvij_simulacija.html'
+  },
+  {
+    name: 'Matematička analiza I',
+    ects: '8 ECTS · Obvezni',
+    color: '#059669',
+    milestones: [
+      { date: '2027-01-21', label: '3. kolokvij (21. 1., 16 b) & Popravni (28. 1.)' },
+      { date: '2027-01-28', label: 'Popravni kolokviji (14:00)' },
+      { date: '2027-02-10', label: '1. zimski ispitni rok (40 b, prag 20)' },
+      { date: '2027-02-24', label: '2. zimski ispitni rok' }
+    ],
+    app: './ma1/index.html',
+    lab: './ma1/interaktivno.html',
+    quiz: './ma1/kvizovi.html',
+    exam: './ma1/kolokvij_simulacija.html'
+  },
+  {
+    name: 'Fizika I: mehanika',
+    ects: '8 ECTS · Obvezni',
+    color: '#d97706',
+    milestones: [
+      { date: '2027-01-27', label: '2. kolokvij (~27. 1., 25 b, prag 10) + Usmeni' },
+      { date: '2027-02-09', label: '1. zimski ispitni rok (usmeni 4×10 b, prag 20)' },
+      { date: '2027-02-23', label: '2. zimski ispitni rok (usmeni)' }
+    ],
+    app: './fiz1/index.html',
+    lab: './fiz1/interaktivno.html',
+    quiz: './fiz1/kvizovi.html',
+    exam: './fiz1/kolokvij_simulacija.html'
+  },
+  {
+    name: 'Osnove matematike',
+    ects: '3 ECTS · Izborni (pomaže Fizici i Analizi)',
+    color: '#0d9488',
+    milestones: [
+      { date: '2027-01-29', label: '2. kolokvij (~29. 1.) + Usmeni' }
+    ],
+    app: './om/index.html',
+    lab: './om/interaktivno.html',
+    quiz: './om/kvizovi.html',
+    exam: './om/kolokvij_simulacija.html'
+  }
+];
+
+function getNextMilestone(subj) {
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  for (const m of subj.milestones) {
+    const t = new Date(m.date + 'T00:00:00');
+    if (t >= now) return m;
+  }
+  return subj.milestones[subj.milestones.length - 1];
+}
+
+function daysUntil(dateStr) {
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const target = new Date(dateStr + 'T00:00:00');
+  const diff = Math.round((target - now) / 86400000);
+  if (diff > 1) return `za ${diff} dana`;
+  if (diff === 1) return 'sutra!';
+  if (diff === 0) return 'danas!';
+  return 'uskoro / popravni';
+}
+
+const grid = document.getElementById('subjGrid');
+SUBJECTS.forEach(s => {
+  const ms = getNextMilestone(s);
+  const card = document.createElement('div');
+  card.className = 'subj-card';
+  card.style.setProperty('--c', s.color);
+  card.innerHTML = `
+    <div class="subj-head">
+      <h3>${s.name}</h3>
+      <span class="ects-pill">${s.ects}</span>
+    </div>
+    <div class="deadline">📅 <strong>${daysUntil(ms.date)}</strong> · ${ms.label}</div>
+    <div class="actions">
+      <a class="act primary" href="${s.app}">📚 Otvori aplikaciju (Tutorijali)</a>
+      ${s.lab ? `<a class="act" href="${s.lab}">🔬 Laboratorij</a>` : `<a class="act" href="${s.quiz}">❓ Kvizovi</a>`}
+      ${s.lab ? `<a class="act" href="${s.quiz}">❓ Kvizovi</a>` : `<a class="act" href="${s.exam}">🎯 Kolokvij</a>`}
+      ${s.lab ? `<a class="act" style="grid-column:1/-1;" href="${s.exam}">🎯 Kolokvij &amp; Usmeni simulator</a>` : ''}
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+renderProgress();
+renderDailyQ();
+(function syncBuildVer() {
+  const el = document.getElementById('buildVer');
+  if (el && el.textContent.trim() === 'v1 (c379a3a)') {
+    el.textContent = window.FIZIKA_BUILD || 'local';
+  }
+})();
+</script>
+<script src="./hub_xp_bridge.js?v=b722b977"></script>
+<script>
+(function () {
+  const el = document.getElementById('buildVer');
+  if (el && (el.textContent.trim() === 'v1 (c379a3a)' || el.textContent.trim() === 'local') && window.FIZIKA_BUILD) {
+    el.textContent = window.FIZIKA_BUILD;
+  }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

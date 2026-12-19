@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Linearna algebra I — Interaktivni laboratorij</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-h: 64px;
+    }
+    [data-theme="dark"] {
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --danger: #f87171;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: calc(var(--nav-h) + 20px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #4f46e5, #6d28d9);
+      color: #fff; font-weight: 800; font-size: 0.85rem; padding: 6px 9px; border-radius: 10px;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; }
+    .brand-sub { font-size: 0.75rem; color: var(--text-muted); }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: 0.9rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--primary); }
+    .hint { font-size: 0.86rem; color: var(--text-muted); margin: 0 0 12px; }
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 14px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .slider-box {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+    .ok { color: var(--success); }
+    .bad { color: var(--danger); }
+
+    /* 3x3 Matrix inputs */
+    .m3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 12px auto;
+    }
+    .m3-grid input {
+      width: 100%;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .step-item {
+      background: var(--surface-2);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      overflow-x: auto;
+    }
+    .step-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .matrix-pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre;
+      margin: 6px 0 0;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      text-decoration: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 0.72rem; font-weight: 600; padding: 4px 2px;
+    }
+    .nav-item .nav-ic { font-size: 1.25rem; line-height: 1.2; }
+    .nav-item.active { color: var(--primary); background: var(--primary-soft); }
+  </style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">LA1</div>
+      <div>
+        <div class="brand-title">🔬 Interaktivni laboratorij</div>
+        <div class="brand-sub">2D transformacije &amp; 3×3 Gauss / Determinanta</div>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Promijeni temu">🌙</button>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="lab2d">📐 2D Transformacije</button>
+      <button class="tab-btn" data-tab="lab3d">🧮 3×3 Gauss &amp; Det</button>
+    </div>
+
+    <!-- LAB 1: 2D Linear Transformation Visualizer -->
+    <section id="lab2d" class="panel active">
+      <div class="card">
+        <h2>Vizualizator 2D linearne transformacije</h2>
+        <p class="hint">
+          Pomiči klizače matrice $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ i gledaj kako se mijenja koordinatna mreža,
+          slike baznih vektora $A\vec{e}_1$ (plavo) i $A\vec{e}_2$ (ljubičasto), te površina jediničnog kvadrata $= |\det(A)|$!
+        </p>
+
+        <div class="presets">
+          <button class="preset-btn" data-m="1,0,0,1">Jedinična $I$</button>
+          <button class="preset-btn" data-m="2,0,0,1.5">Rastezanje</button>
+          <button class="preset-btn" data-m="1,1,0,1">Smicanje (shear)</button>
+          <button class="preset-btn" data-m="0,-1,1,0">Rotacija 90°</button>
+          <button class="preset-btn" data-m="1,0,0,-1">Zrcaljenje</button>
+          <button class="preset-btn" data-m="1,2,0.5,1">Singularna ($\det=0$)</button>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="gridCanvas" width="440" height="440"></canvas>
+        </div>
+
+        <div class="sliders">
+          <div class="slider-box">
+            <label for="slA"><span>$a$ (1,1)</span><span id="valA">1.0</span></label>
+            <input id="slA" type="range" min="-2.5" max="2.5" step="0.1" value="1" />
+          </div>
+          <div class="slider-box">
+            <label for="slB"><span>$b$ (1,2)</span><span id="valB">0.0</span></label>
+            <input id="slB" type="range" min="-2.5" max="2.5" step="0.1" value="0" />
+          </div>
+          <div class="slider-box">
+            <label for="slC"><span>$c$ (2,1)</span><span id="valC">0.0</span></label>
+            <input id="slC" type="range" min="-2.5" max="2.5" step="0.1" value="0" />
+          </div>
+          <div class="slider-box">
+            <label for="slD"><span>$d$ (2,2)</span><span id="valD">1.0</span></label>
+            <input id="slD" type="range" min="-2.5" max="2.5" step="0.1" value="1" />
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">$\det(A) = ad - bc$</div>
+            <div id="stDet" class="stat-val">1.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Rang $r(A)$</div>
+            <div id="stRank" class="stat-val">2</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Invertibilnost</div>
+            <div id="stInv" class="stat-val ok">Regularna</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Orijentacija</div>
+            <div id="stOri" class="stat-val">Sačuvana (+)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB 2: 3x3 Determinant & Gaussian Elimination Step-by-Step -->
+    <section id="lab3d" class="panel">
+      <div class="card">
+        <h2>3×3 Determinanta, Rang i Gaussova eliminacija</h2>
+        <p class="hint">
+          Unesi bilo koju $3 \times 3$ matricu (ili odaberi gotov primjer) i pogledaj korak-po-korak Sarrusov/Laplaceov račun determinante te Gaussovu eliminaciju do stepenastog oblika!
+        </p>
+
+        <div class="m3-grid" id="m3Inputs">
+          <input type="number" step="any" value="1" />
+          <input type="number" step="any" value="2" />
+          <input type="number" step="any" value="-1" />
+          <input type="number" step="any" value="2" />
+          <input type="number" step="any" value="5" />
+          <input type="number" step="any" value="1" />
+          <input type="number" step="any" value="1" />
+          <input type="number" step="any" value="3" />
+          <input type="number" step="any" value="2" />
+        </div>
+
+        <div class="btn-row">
+          <button id="solve3Btn" class="btn">▶ Izračunaj korak po korak</button>
+          <button id="exRegBtn" class="btn btn-outline">Primjer: Regularna</button>
+          <button id="exSingBtn" class="btn btn-outline">Primjer: Rang 2</button>
+        </div>
+
+        <div id="m3Results"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Glavna navigacija">
+    <a class="nav-item" href="./index.html"><span class="nav-ic">📚</span><span>Tutorijali</span></a>
+    <a class="nav-item active" href="./interaktivno.html"><span class="nav-ic">🔬</span><span>Laboratorij</span></a>
+    <a class="nav-item" href="./kvizovi.html"><span class="nav-ic">❓</span><span>Kvizovi</span></a>
+    <a class="nav-item" href="./kolokvij_simulacija.html"><span class="nav-ic">🎯</span><span>Kolokvij &amp; Usmeni</span></a>
+  </nav>
+
+  <script>
+    // Tema
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+      window.__safeStore.setItem('la1_theme', t);
+      draw2D();
+    }
+
+    // Tabovi unutar Laboratorija
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById(b.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ---------------- LAB 1: 2D CANVAS ----------------
+    const canvas = document.getElementById('gridCanvas');
+    const ctx = canvas.getContext('2d');
+    const slA = document.getElementById('slA');
+    const slB = document.getElementById('slB');
+    const slC = document.getElementById('slC');
+    const slD = document.getElementById('slD');
+
+    function toCanvas(x, y) {
+      const w = canvas.width, h = canvas.height;
+      const scale = w / 8; // raspon [-4, 4]
+      return [w / 2 + x * scale, h / 2 - y * scale];
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, label) {
+      const [cx1, cy1] = toCanvas(x1, y1);
+      const [cx2, cy2] = toCanvas(x2, y2);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx1, cy1);
+      ctx.lineTo(cx2, cy2);
+      ctx.stroke();
+
+      const angle = Math.atan2(cy2 - cy1, cx2 - cx1);
+      const head = 10;
+      ctx.beginPath();
+      ctx.moveTo(cx2, cy2);
+      ctx.lineTo(cx2 - head * Math.cos(angle - Math.PI / 6), cy2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(cx2 - head * Math.cos(angle + Math.PI / 6), cy2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(label, cx2 + 6, cy2 - 6);
+      }
+      ctx.restore();
+    }
+
+    function draw2D() {
+      const a = parseFloat(slA.value);
+      const b = parseFloat(slB.value);
+      const c = parseFloat(slC.value);
+      const d = parseFloat(slD.value);
+
+      document.getElementById('valA').textContent = a.toFixed(1);
+      document.getElementById('valB').textContent = b.toFixed(1);
+      document.getElementById('valC').textContent = c.toFixed(1);
+      document.getElementById('valD').textContent = d.toFixed(1);
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Pozadinska referentna mreža
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.1)';
+      ctx.lineWidth = 1;
+      for (let i = -4; i <= 4; i++) {
+        const [x1, y1] = toCanvas(i, -4);
+        const [x2, y2] = toCanvas(i, 4);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const [rx1, ry1] = toCanvas(-4, i);
+        const [rx2, ry2] = toCanvas(4, i);
+        ctx.beginPath(); ctx.moveTo(rx1, ry1); ctx.lineTo(rx2, ry2); ctx.stroke();
+      }
+
+      // Transformirana mreža
+      const tf = (x, y) => [a * x + b * y, c * x + d * y];
+      ctx.strokeStyle = isDark ? 'rgba(99,102,241,0.35)' : 'rgba(79,70,229,0.28)';
+      ctx.lineWidth = 1.4;
+      for (let i = -4; i <= 4; i++) {
+        let [tx1, ty1] = tf(i, -4); let [tx2, ty2] = tf(i, 4);
+        let [p1, q1] = toCanvas(tx1, ty1); let [p2, q2] = toCanvas(tx2, ty2);
+        ctx.beginPath(); ctx.moveTo(p1, q1); ctx.lineTo(p2, q2); ctx.stroke();
+
+        [tx1, ty1] = tf(-4, i); [tx2, ty2] = tf(4, i);
+        [p1, q1] = toCanvas(tx1, ty1); [p2, q2] = toCanvas(tx2, ty2);
+        ctx.beginPath(); ctx.moveTo(p1, q1); ctx.lineTo(p2, q2); ctx.stroke();
+      }
+
+      // Slika jediničnog kvadrata (površina = |det(A)|)
+      const det = a * d - b * c;
+      const [oX, oY] = toCanvas(0, 0);
+      const [e1X, e1Y] = toCanvas(a, c);
+      const [e12X, e12Y] = toCanvas(a + b, c + d);
+      const [e2X, e2Y] = toCanvas(b, d);
+      ctx.fillStyle = Math.abs(det) < 1e-6
+        ? 'rgba(220, 38, 38, 0.25)'
+        : (det > 0 ? 'rgba(79, 70, 229, 0.22)' : 'rgba(245, 158, 11, 0.25)');
+      ctx.beginPath();
+      ctx.moveTo(oX, oY); ctx.lineTo(e1X, e1Y); ctx.lineTo(e12X, e12Y); ctx.lineTo(e2X, e2Y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glavne osi
+      ctx.strokeStyle = isDark ? '#64748b' : '#94a3b8';
+      ctx.lineWidth = 1.6;
+      const [ax1, ay1] = toCanvas(-4, 0); const [ax2, ay2] = toCanvas(4, 0);
+      ctx.beginPath(); ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2); ctx.stroke();
+      const [bx1, by1] = toCanvas(0, -4); const [bx2, by2] = toCanvas(0, 4);
+      ctx.beginPath(); ctx.moveTo(bx1, by1); ctx.lineTo(bx2, by2); ctx.stroke();
+
+      // Transformirani bazni vektori
+      drawArrow(0, 0, a, c, '#2563eb', 'Ae₁');
+      drawArrow(0, 0, b, d, '#9333ea', 'Ae₂');
+
+      // Statistike
+      const stDet = document.getElementById('stDet');
+      const stRank = document.getElementById('stRank');
+      const stInv = document.getElementById('stInv');
+      const stOri = document.getElementById('stOri');
+
+      stDet.textContent = det.toFixed(2);
+      const isZeroMat = Math.abs(a) < 1e-6 && Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6 && Math.abs(d) < 1e-6;
+      const rank = Math.abs(det) > 1e-6 ? 2 : (isZeroMat ? 0 : 1);
+      stRank.textContent = String(rank);
+
+      if (rank === 2) {
+        stInv.textContent = 'Regularna ✓';
+        stInv.className = 'stat-val ok';
+        stOri.textContent = det > 0 ? 'Sačuvana (+)' : 'Obrnuta (−)';
+      } else {
+        stInv.textContent = 'Singularna ✗';
+        stInv.className = 'stat-val bad';
+        stOri.textContent = 'Spljošteno (0)';
+      }
+    }
+
+    [slA, slB, slC, slD].forEach((el) => el.addEventListener('input', draw2D));
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [a, b, c, d] = btn.dataset.m.split(',');
+        slA.value = a; slB.value = b; slC.value = c; slD.value = d;
+        draw2D();
+      });
+    });
+
+    // ---------------- LAB 2: 3x3 DETERMINANT & GAUSS ----------------
+    function fmtNum(v) {
+      if (Math.abs(v) < 1e-9) return '0';
+      const r = Math.round(v * 1000) / 1000;
+      return Number.isInteger(r) ? String(r) : r.toFixed(2);
+    }
+    function formatMat(m) {
+      return m.map((row) => '[ ' + row.map((v) => fmtNum(v).padStart(7, ' ')).join('  ') + ' ]').join('\n');
+    }
+    function getM3() {
+      const vals = [...document.querySelectorAll('#m3Inputs input')].map((i) => parseFloat(i.value) || 0);
+      return [vals.slice(0, 3), vals.slice(3, 6), vals.slice(6, 9)];
+    }
+    function setM3(arr) {
+      const inputs = [...document.querySelectorAll('#m3Inputs input')];
+      arr.forEach((v, i) => { inputs[i].value = v; });
+      solveM3();
+    }
+
+    function solveM3() {
+      const A = getM3();
+      const [[a,b,c],[d,e,f],[g,h,k]] = A;
+      const m11 = e*k - f*h;
+      const m12 = d*k - f*g;
+      const m13 = d*h - e*g;
+      const det = a*m11 - b*m12 + c*m13;
+
+      // Gaussova eliminacija korak po korak
+      const M = A.map((r) => [...r]);
+      const steps = [];
+      steps.push({ title: 'Početna matrica A', text: formatMat(M) });
+
+      let pivotRow = 0;
+      for (let col = 0; col < 3 && pivotRow < 3; col++) {
+        // Pronađi nenul pivot
+        let sel = pivotRow;
+        for (let r = pivotRow; r < 3; r++) {
+          if (Math.abs(M[r][col]) > Math.abs(M[sel][col])) sel = r;
+        }
+        if (Math.abs(M[sel][col]) < 1e-9) continue;
+
+        if (sel !== pivotRow) {
+          const tmp = M[pivotRow]; M[pivotRow] = M[sel]; M[sel] = tmp;
+          steps.push({ title: `Zamjena redaka: R${pivotRow+1} ↔ R${sel+1}`, text: formatMat(M) });
+        }
+
+        for (let r = pivotRow + 1; r < 3; r++) {
+          if (Math.abs(M[r][col]) < 1e-9) continue;
+          const factor = M[r][col] / M[pivotRow][col];
+          for (let j = col; j < 3; j++) {
+            M[r][j] -= factor * M[pivotRow][j];
+            if (Math.abs(M[r][j]) < 1e-9) M[r][j] = 0;
+          }
+          steps.push({
+            title: `Eliminacija: R${r+1} ← R${r+1} − (${fmtNum(factor)}) · R${pivotRow+1}`,
+            text: formatMat(M)
+          });
+        }
+        pivotRow++;
+      }
+
+      const rank = M.filter((r) => r.some((v) => Math.abs(v) > 1e-8)).length;
+
+      const out = document.getElementById('m3Results');
+      out.innerHTML = `
+        <div class="stats-grid" style="margin-bottom: 14px;">
+          <div class="stat-box">
+            <div class="stat-label">Determinanta det(A)</div>
+            <div class="stat-val ${Math.abs(det) > 1e-8 ? 'ok' : 'bad'}">${fmtNum(det)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Rang r(A)</div>
+            <div class="stat-val">${rank}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Inverz A⁻¹</div>
+            <div class="stat-val ${rank === 3 ? 'ok' : 'bad'}">${rank === 3 ? 'Postoji ✓' : 'Ne postoji ✗'}</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-title">Laplaceov razvoj po 1. retku</div>
+          <div>det(A) = (${fmtNum(a)})·(${fmtNum(m11)}) − (${fmtNum(b)})·(${fmtNum(m12)}) + (${fmtNum(c)})·(${fmtNum(m13)}) = <strong>${fmtNum(det)}</strong></div>
+        </div>
+        ${steps.map((s) => `
+          <div class="step-item">
+            <div class="step-title">${s.title}</div>
+            <pre class="matrix-pre">${s.text}</pre>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    document.getElementById('solve3Btn').addEventListener('click', solveM3);
+    document.getElementById('exRegBtn').addEventListener('click', () => setM3([2, 1, -1, 1, 3, 2, 0, -1, 1]));
+    document.getElementById('exSingBtn').addEventListener('click', () => setM3([1, 2, -1, 2, 5, 1, 1, 3, 2]));
+
+    applyTheme(window.__safeStore.getItem('la1_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    window.addEventListener('load', () => {
+      if (typeof window.renderMathInElement === 'function') {
+        window.renderMathInElement(document.body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false
+        });
+      }
+      solveM3();
+    });
+  </script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

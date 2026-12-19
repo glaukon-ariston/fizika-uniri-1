@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>C++ UNIRI — Laboratorij: Lab 2 (&lt;fstream&gt;) &amp; Trace</title>
+<script>
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+})();
+</script>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --border: #dde2ee;
+    --text: #1c2230;
+    --muted: #5a657d;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --bad-border: #fca5a5;
+    --code-bg: #1e2433;
+    --code-text: #e6edf7;
+    --shadow: 0 2px 10px rgba(28, 34, 48, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #111622;
+    --surface: #1a2133;
+    --surface-2: #222b42;
+    --border: #2e3a56;
+    --text: #edf2ff;
+    --muted: #9aa7c4;
+    --primary: #60a5fa;
+    --primary-soft: #1e2d4d;
+    --ok: #4ade80;
+    --ok-bg: #132c20;
+    --ok-border: #22663c;
+    --warn: #fbbf24;
+    --warn-bg: #2f230e;
+    --warn-border: #7a5815;
+    --bad: #f87171;
+    --bad-bg: #32161b;
+    --bad-border: #7f1d1d;
+    --code-bg: #0d111a;
+    --code-text: #e6edf7;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 36px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; justify-content: space-between;
+    align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand-title { font-weight: 800; font-size: 1.02rem; }
+  .badge {
+    font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border);
+  }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 9px; padding: 7px 12px; font-weight: 700; font-size: 0.83rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px; }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+  }
+  @media (max-width: 640px) { .tabs { grid-template-columns: 1fr; } }
+  .tab-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+  .card h3 { margin: 14px 0 6px; font-size: 0.96rem; color: var(--primary); }
+  .muted { color: var(--muted); font-size: 0.86rem; }
+  .alert {
+    padding: 11px 14px; border-radius: 11px; margin-bottom: 14px; font-size: 0.88rem;
+    background: var(--warn-bg); border: 1px solid var(--warn-border);
+  }
+  .alert.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+
+  /* Virtual Terminal & Filesystem Grid */
+  .sim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: 12px; }
+  @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+  .term-box {
+    background: var(--code-bg); color: var(--code-text); border-radius: 12px;
+    padding: 14px; font-family: Consolas, "Cascadia Code", monospace; font-size: 0.84rem;
+    min-height: 230px; white-space: pre-wrap; line-height: 1.55; overflow-x: auto;
+  }
+  .term-in { color: #86efac; font-weight: 700; }
+  .term-err { color: #fca5a5; }
+  .fs-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px 13px; margin-bottom: 10px;
+  }
+  .fs-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.85rem; margin-bottom: 6px; }
+  .fs-pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; font-weight: 800; }
+  .fs-pill.missing { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); }
+  .fs-pill.exists { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .fs-body {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: 8px;
+    padding: 8px 10px; font-family: Consolas, monospace; font-size: 0.82rem;
+    white-space: pre-wrap; min-height: 44px;
+  }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .step-pill {
+    font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+  .tier-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .tier-box {
+    display: none; margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+    background: var(--surface-2); border-left: 4px solid var(--primary); font-size: 0.9rem;
+  }
+  .tier-box.show { display: block; }
+  pre.code {
+    background: var(--code-bg); color: var(--code-text); padding: 12px 14px;
+    border-radius: 10px; overflow-x: auto; font-family: Consolas, monospace;
+    font-size: 0.84rem; line-height: 1.5; margin: 8px 0 4px;
+  }
+  code {
+    font-family: Consolas, monospace; background: var(--surface-2);
+    padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
+  }
+
+  /* Spec checklist */
+  .spec-item { display: flex; align-items: flex-start; gap: 9px; margin: 7px 0; font-size: 0.9rem; cursor: pointer; }
+  .spec-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--ok); }
+
+  /* Bug Hunt */
+  .bug-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .bug-card.solved { border-left: 5px solid var(--ok); }
+  .code-lines {
+    background: var(--code-bg); color: var(--code-text); border-radius: 10px;
+    padding: 8px 0; font-family: Consolas, monospace; font-size: 0.84rem; overflow-x: auto; margin: 10px 0;
+  }
+  .cl {
+    display: flex; gap: 10px; padding: 3px 12px; cursor: pointer; transition: background 0.15s;
+  }
+  .cl:hover { background: rgba(96, 165, 250, 0.18); }
+  .cl.picked-ok { background: rgba(34, 197, 94, 0.25); }
+  .cl.picked-bad { background: rgba(248, 113, 113, 0.25); }
+  .ln { color: #64748b; user-select: none; min-width: 22px; text-align: right; }
+  .bug-fb {
+    display: none; margin-top: 8px; padding: 10px 12px; border-radius: 9px; font-size: 0.87rem;
+  }
+  .bug-fb.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); }
+  .bug-fb.bad { display: block; background: var(--bad-bg); border: 1px solid var(--bad-border); }
+
+  /* Trace & Sort Visualizer */
+  .arr-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .cell {
+    min-width: 56px; padding: 10px 8px; text-align: center; border-radius: 10px;
+    background: var(--surface-2); border: 2px solid var(--border); font-weight: 800;
+  }
+  .cell .idx { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+  .cell.cmp { border-color: var(--warn); background: var(--warn-bg); }
+  .cell.swap { border-color: var(--bad); background: var(--bad-bg); }
+  .cell.sorted { border-color: var(--ok); background: var(--ok-bg); }
+  .cell.mid { border-color: var(--primary); background: var(--primary-soft); }
+  .cell.out { opacity: 0.35; }
+  .var-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+  .var-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .var-box .vname { font-family: Consolas, monospace; font-size: 0.78rem; color: var(--muted); }
+  .var-box .vval { font-family: Consolas, monospace; font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+  .var-box.changed { border-color: var(--ok); background: var(--ok-bg); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-title">🔬 C++ Laboratorij · Lab 2 (&lt;fstream&gt;) &amp; Trace</span>
+    <span class="badge">🔥 2. Lab: 21. 12. 2026. · 6 bodova (nema popravka!)</span>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <a class="btn" href="./index.html" style="text-decoration:none;">← Tutorijali</a>
+    <button class="btn" id="btnTheme" onclick="toggleTheme()">🌙</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="lab2">📂 Lab 2: Loto 7/36 Simulator</button>
+    <button class="tab-btn" data-tab="bughunt">🐛 Lov na &lt;fstream&gt; greške (8)</button>
+    <button class="tab-btn" data-tab="trace">🔍 Trace: &amp;, Bubble &amp; Binary</button>
+  </div>
+
+  <!-- TAB 1: LAB 2 SIMULATOR -->
+  <section id="panel-lab2" class="panel active">
+    <div class="alert">
+      <strong>📋 Službena priprema za 2. laboratorijsku vježbu (Merlin — <code>lab2-priprema-oprog.pdf</code>):</strong>
+      Izradi program za <strong>Loto 7/36</strong> koji (1) čita <code>loto.txt</code> ako postoji, (2) pita želi li korisnik unijeti novu kombinaciju od 7 brojeva i <strong>prebriše</strong> <code>loto.txt</code>, te (3) pita želi li spremiti izvještaj i <strong>nadoda (<code>ios::app</code>)</strong> liniju <code>Nova kombinacija je: ...</code> u datoteku po izboru korisnika.
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>1. Interaktivni simulator datotečnog sustava (Pokretanje 1 i 2)</h2>
+        <span class="step-pill" id="simStepLbl">Korak 0 / 8</span>
+      </div>
+      <p class="muted" style="margin:4px 0 8px;">Klikaj <strong>Sljedeći korak →</strong> i prati kako <code>ifstream</code>, <code>ofstream</code> (prebrisivanje!) i <code>ofstream(..., ios::app)</code> (nadodavanje!) mijenjaju datoteke na disku.</p>
+
+      <div class="ctrl-row">
+        <button class="btn primary" onclick="stepSim(1)">Sljedeći korak →</button>
+        <button class="btn" onclick="stepSim(-1)">← Nazad</button>
+        <button class="btn" onclick="resetSim()">↺ Resetiraj disk</button>
+        <span class="muted" id="simCodeHint" style="font-family:Consolas,monospace;"></span>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="muted" style="font-weight:700; margin-bottom:4px;">🖥️ Konzola (točan ispis iz PDF-a)</div>
+          <div class="term-box" id="termOut">Klikni "Sljedeći korak →" za početak 1. pokretanja programa...</div>
+        </div>
+        <div>
+          <div class="muted" style="font-weight:700; margin-bottom:4px;">💾 Virtualni disk (radna mapa)</div>
+          <div class="fs-card">
+            <div class="fs-head">
+              <span>📄 loto.txt</span>
+              <span class="fs-pill missing" id="lotoStatus">NE POSTOJI</span>
+            </div>
+            <div class="fs-body" id="lotoContent">(datoteka još ne postoji)</div>
+          </div>
+          <div class="fs-card">
+            <div class="fs-head">
+              <span>📄 novo.txt (izvještaj — ios::app)</span>
+              <span class="fs-pill missing" id="novoStatus">NE POSTOJI</span>
+            </div>
+            <div class="fs-body" id="novoContent">(datoteka još ne postoji)</div>
+          </div>
+          <div class="card" style="padding:10px 12px; margin:0; background:var(--primary-soft); border-color:var(--primary);">
+            <strong style="font-size:0.84rem;">💡 Što se upravo dogodilo:</strong>
+            <div id="simExplain" style="font-size:0.85rem; margin-top:4px;">Disk je prazan — <code>loto.txt</code> još ne postoji. Ovo simulira prvo pokretanje programa na laboratorijskoj vježbi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Postupne upute i gotovo referentno rješenje (Loto 7/36)</h2>
+      <p class="muted">Pokušaj prvo sam u Code::Blocks / VS Codeu, pa otvaraj slojeve po potrebi:</p>
+      <div class="tier-row">
+        <button class="btn" onclick="toggleTier('t1')">1️⃣ Plan programa (3 faze)</button>
+        <button class="btn" onclick="toggleTier('t2')">2️⃣ Ključni &lt;fstream&gt; pozivi</button>
+        <button class="btn" onclick="toggleTier('t3')">3️⃣ Česte zamke na labu</button>
+        <button class="btn primary" onclick="toggleTier('t4')">4️⃣ Potpuno C++ rješenje</button>
+      </div>
+      <div id="t1" class="tier-box">
+        <strong>3 faze programa:</strong><br>
+        1) <strong>Čitanje:</strong> Otvori <code>ifstream ulaz("loto.txt");</code>. Ako <code>!ulaz.is_open()</code>, ispiši <code>Otvaranje datoteke loto.txt nije uspjelo!</code>; inače pročitaj 7 brojeva i ispiši <code>Upisana je loto kombinacija: ...</code> pa <strong>zatvori</strong> <code>ulaz.close();</code>!<br>
+        2) <strong>Zamjena:</strong> Pitaj <code>Zelite li zamijeniti kombinaciju? (d/n)</code>. Ako je <code>odg == 'd' || odg == 'D'</code>, učitaj 7 brojeva u <code>int komb[7]</code>, otvori <code>ofstream izlaz("loto.txt");</code> (prebrisuje!), upiši 7 brojeva i zatvori.<br>
+        3) <strong>Izvještaj (samo ako je korisnik zamijenio kombinaciju!):</strong> Pitaj <code>Zelite li ispis izvjestaja u datoteku? (d/n)</code>. Ako da, učitaj <code>string imeDat; cin &gt;&gt; imeDat;</code>, otvori <code>ofstream izv(imeDat, ios::app);</code> i upiši <code>"Nova kombinacija je: "</code> + brojeve + <code>'\n'</code>. Na kraju ispiši <code>Dovidjenja!</code>.
+      </div>
+      <div id="t2" class="tier-box">
+        <pre class="code">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+// 1) Čitanje
+ifstream ulaz("loto.txt");
+if (!ulaz.is_open()) { ... }
+// 2) Prebrisivanje (default = ios::out | ios::trunc)
+ofstream izlaz("loto.txt");
+// 3) Nadodavanje na kraj (NE briše stari sadržaj!)
+ofstream izv(imeDat, ios::app);</pre>
+      </div>
+      <div id="t3" class="tier-box">
+        <strong>Top 4 razloga za gubitak bodova na 2. labu:</strong>
+        <ul style="margin:6px 0 0 18px; padding:0;">
+          <li><strong>Zaboravljen <code>ios::app</code></strong> kod izvještaja → 2. pokretanje pregazi 1. zapis u <code>novo.txt</code>!</li>
+          <li><strong>Zaboravljen <code>ulaz.close()</code></strong> prije otvaranja <code>ofstream izlaz("loto.txt")</code> u istoj funkciji.</li>
+          <li><strong>Pitanje za izvještaj izvan <code>if</code>-a za zamjenu</strong> — PDF izričito kaže: <em>"u slučaju da je korisnik zatražio unos nove kombinacije..."</em>!</li>
+          <li><strong>Različit tekst poruka</strong> — "Program mora raditi identično kao na primjerima." Pazi na bez-kvačica stringove (<code>Zelite</code>, <code>Uspjesno</code>, <code>izvjestaja</code>, <code>Dovidjenja!</code>).</li>
+        </ul>
+      </div>
+      <div id="t4" class="tier-box">
+        <pre class="code">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    int komb[7];
+
+    // 1. Čitanje trenutne kombinacije iz loto.txt
+    ifstream ulaz("loto.txt");
+    if (!ulaz.is_open()) {
+        cout &lt;&lt; "Otvaranje datoteke loto.txt nije uspjelo!" &lt;&lt; endl;
+    } else {
+        cout &lt;&lt; "Upisana je loto kombinacija:";
+        for (int i = 0; i &lt; 7; i++) {
+            ulaz &gt;&gt; komb[i];
+            cout &lt;&lt; " " &lt;&lt; komb[i];
+        }
+        cout &lt;&lt; endl;
+        ulaz.close();
+    }
+
+    // 2. Pitanje za zamjenu kombinacije
+    char odg;
+    cout &lt;&lt; "\nZelite li zamijeniti kombinaciju? (d/n) ";
+    cin &gt;&gt; odg;
+
+    if (odg == 'd' || odg == 'D') {
+        cout &lt;&lt; "Unesite 7 novih brojeva: ";
+        for (int i = 0; i &lt; 7; i++) {
+            cin &gt;&gt; komb[i];
+        }
+
+        ofstream izlaz("loto.txt");
+        if (izlaz.is_open()) {
+            for (int i = 0; i &lt; 7; i++) {
+                izlaz &lt;&lt; komb[i] &lt;&lt; (i &lt; 6 ? " " : "");
+            }
+            izlaz.close();
+            cout &lt;&lt; "Uspjesno zamijenjena kombinacija!" &lt;&lt; endl;
+        }
+
+        // 3. Pitanje za zapis izvještaja (ios::app!)
+        char odgIzv;
+        cout &lt;&lt; "\nZelite li ispis izvjestaja u datoteku? (d/n) ";
+        cin &gt;&gt; odgIzv;
+
+        if (odgIzv == 'd' || odgIzv == 'D') {
+            string imeDat;
+            cout &lt;&lt; "Unesite ime datoteke za upis: ";
+            cin &gt;&gt; imeDat;
+
+            ofstream izv(imeDat, ios::app);
+            if (izv.is_open()) {
+                izv &lt;&lt; "Nova kombinacija je:";
+                for (int i = 0; i &lt; 7; i++) {
+                    izv &lt;&lt; " " &lt;&lt; komb[i];
+                }
+                izv &lt;&lt; endl;
+                izv.close();
+                cout &lt;&lt; "Uspjesno unesen izvjestaj!" &lt;&lt; endl;
+            }
+        }
+    }
+
+    cout &lt;&lt; "\nDovidjenja!" &lt;&lt; endl;
+    return 0;
+}</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Samo-provjera prije predaje na labu (6/6 bodova)</h2>
+      <div id="specList"></div>
+      <div class="ctrl-row">
+        <button class="btn ok" onclick="checkSpecReady()">Provjeri spremnost za 2. lab (+15 XP)</button>
+        <span id="specMsg" class="muted" style="font-weight:700;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Tri vjerojatne varijacije zadatka na samom labu (21. 12.)</h2>
+      <p class="muted">Asistent na labu gotovo uvijek zadrži isti <code>&lt;fstream&gt;</code> kostur (čitaj → opcijski prebriši → opcijski nadodaj izvještaj), a promijeni priču:</p>
+      <ol style="padding-left:20px; margin:8px 0 0; font-size:0.9rem;">
+        <li style="margin-bottom:8px;"><strong>🌡️ Dnevnik temperatura (<code>temp.txt</code>):</strong> Pročitaj 5 temperatura (<code>double</code>), izračunaj prosjek; ponudi unos 5 novih (prebriši <code>temp.txt</code>); ponudi nadodavanje <code>"Prosjek novih mjerenja: ..."</code> u log datoteku (<code>ios::app</code>).</li>
+        <li style="margin-bottom:8px;"><strong>🎓 Evidencija bodova (<code>bodovi.txt</code>):</strong> Pročitaj ime studenta i 4 ocjene/boda; ponudi ažuriranje (prebriši); ako korisnik želi, nadodaj sažetak prolaza (<code>zbroj &gt;= 35</code>) u datoteku izvještaja.</li>
+        <li><strong>📦 Stanje skladišta (<code>stanje.txt</code>):</strong> Pročitaj količine 6 artikala; ponudi unos novog stanja (prebriši); nadodaj u korisničku datoteku samo one artikle čija je količina <code>== 0</code>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- TAB 2: BUG HUNT -->
+  <section id="panel-bughunt" class="panel">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h2>🐛 Lov na &lt;fstream&gt; i C++ greške</h2>
+        <p class="muted" style="margin:0;">Klikni točno na <strong>pogrešan redak koda</strong> u svakom zadatku. Ovo su najčešće greške s 2. laba i 2. kviza teorije!</p>
+      </div>
+      <span class="step-pill" id="bugScore">Riješeno: 0 / 8</span>
+    </div>
+    <div id="bugContainer"></div>
+  </section>
+
+  <!-- TAB 3: TRACE VISUALIZER -->
+  <section id="panel-trace" class="panel">
+    <div class="card">
+      <h2>1. Vrijednost vs. Referenca (<code>int a</code> vs. <code>int &amp;b</code>)</h2>
+      <p class="muted">Iz skripte prof. M. Matetić (pogl. 12 — česta tema na 2. kvizu teorije 11. 1.): prati što se događa u memoriji <code>main()</code>-a!</p>
+      <pre class="code">void promijeni(int x, int &amp;y) {
+    x = x + 10;   // mijenja samo LOKALNU kopiju!
+    y = y * 2;    // mijenja ORIGINALNU varijablu b u main()!
+}
+int main() {
+    int a = 4, b = 5;
+    promijeni(a, b);
+    cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b; // ispisuje: 4 10
+}</pre>
+      <div class="ctrl-row">
+        <button class="btn primary" onclick="stepRefTrace()">Sljedeći korak →</button>
+        <button class="btn" onclick="resetRefTrace()">↺ Reset</button>
+        <span class="step-pill" id="refStepLbl">Korak 0 / 4</span>
+      </div>
+      <div class="var-grid" id="refVars"></div>
+      <div id="refNote" class="muted" style="font-weight:600;"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Bubble Sort &amp; Binarno pretraživanje (Skripta pogl. 10)</h2>
+      <div class="ctrl-row" style="margin-bottom:10px;">
+        <button class="btn primary" id="btnModeBubble" onclick="setAlgoMode('bubble')">🫧 Bubble Sort</button>
+        <button class="btn" id="btnModeBin" onclick="setAlgoMode('binary')">🎯 Binarno pretraživanje (traži 23)</button>
+        <button class="btn" onclick="stepAlgo()">Korak →</button>
+        <button class="btn" onclick="resetAlgo()">↺ Reset</button>
+      </div>
+      <div class="arr-row" id="algoArr"></div>
+      <div id="algoLog" class="card" style="padding:10px 12px; margin:8px 0 0; background:var(--surface-2); font-size:0.88rem;"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const THEME_KEY = "fizika_cpp_theme";
+function applyTheme(dark) {
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = dark ? "☀️" : "🌙";
+  window.__safeStore.setItem(THEME_KEY, dark ? "dark" : "light");
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+}
+applyTheme(window.__safeStore.getItem(THEME_KEY) === "dark");
+
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("panel-" + b.dataset.tab).classList.add("active");
+  });
+});
+
+function toggleTier(id) {
+  document.getElementById(id).classList.toggle("show");
+}
+
+// ==================== TAB 1: LOTO 7/36 VIRTUAL FILESYSTEM SIMULATOR ====================
+const SIM_STEPS = [
+  {
+    code: '— Prije pokretanja —',
+    term: 'Spremno za 1. pokretanje programa (loto.txt još ne postoji na disku).',
+    loto: null, novo: null,
+    exp: 'Radna mapa je prazna. Na 1. pokretanju program mora gracefully obraditi nepostojanje datoteke loto.txt bez rušenja.'
+  },
+  {
+    code: 'ifstream ulaz("loto.txt"); if (!ulaz.is_open()) ...',
+    term: '--- POKRETANJE #1 ---\n<span class="term-err">Otvaranje datoteke loto.txt nije uspjelo!</span>',
+    loto: null, novo: null,
+    exp: 'ifstream NE stvara datoteku ako ne postoji! !ulaz.is_open() vraća true pa ispisujemo poruku i nastavljamo dalje (NE radimo return 1!).'
+  },
+  {
+    code: 'cin >> odg; // korisnik unosi d i 7 brojeva',
+    term: '--- POKRETANJE #1 ---\n<span class="term-err">Otvaranje datoteke loto.txt nije uspjelo!</span>\n\nZelite li zamijeniti kombinaciju? (d/n) <span class="term-in">d</span>\nUnesite 7 novih brojeva: <span class="term-in">4 21 23 7 12 33 12</span>',
+    loto: null, novo: null,
+    exp: 'Brojevi su sada učitani u polje komb[7] u RAM memoriji, ali još nisu zapisani na disk.'
+  },
+  {
+    code: 'ofstream izlaz("loto.txt"); // stvara/prebrisuje!',
+    term: '--- POKRETANJE #1 ---\n<span class="term-err">Otvaranje datoteke loto.txt nije uspjelo!</span>\n\nZelite li zamijeniti kombinaciju? (d/n) <span class="term-in">d</span>\nUnesite 7 novih brojeva: <span class="term-in">4 21 23 7 12 33 12</span>\nUspjesno zamijenjena kombinacija!',
+    loto: '4 21 23 7 12 33 12', novo: null,
+    exp: 'ofstream("loto.txt") automatski stvara loto.txt i upisuje 7 brojeva. Obavezno pozovi izlaz.close()!'
+  },
+  {
+    code: 'ofstream izv(imeDat, ios::app); // stvara novo.txt i dodaje 1. red',
+    term: '--- POKRETANJE #1 ---\n<span class="term-err">Otvaranje datoteke loto.txt nije uspjelo!</span>\n\nZelite li zamijeniti kombinaciju? (d/n) <span class="term-in">d</span>\nUnesite 7 novih brojeva: <span class="term-in">4 21 23 7 12 33 12</span>\nUspjesno zamijenjena kombinacija!\n\nZelite li ispis izvjestaja u datoteku? (d/n) <span class="term-in">d</span>\nUnesite ime datoteke za upis: <span class="term-in">novo.txt</span>\nUspjesno unesen izvjestaj!\n\nDovidjenja!',
+    loto: '4 21 23 7 12 33 12', novo: 'Nova kombinacija je: 4 21 23 7 12 33 12',
+    exp: 'Zastavica ios::app stvara datoteku ako ne postoji, a ako postoji dodaje tekst na KRAJ. Pokretanje #1 je gotovo!'
+  },
+  {
+    code: 'ifstream ulaz("loto.txt"); // ovaj put POSTOJI!',
+    term: '--- POKRETANJE #2 ---\nUpisana je loto kombinacija: 4 21 23 7 12 33 12',
+    loto: '4 21 23 7 12 33 12', novo: 'Nova kombinacija je: 4 21 23 7 12 33 12',
+    exp: 'Sada loto.txt postoji! ulaz.is_open() je true, čitamo 7 brojeva petljom i OBAVEZNO zatvaramo ulaz.close() prije pisanja.'
+  },
+  {
+    code: 'ofstream izlaz("loto.txt"); // PREBRISUJE stari sadržaj!',
+    term: '--- POKRETANJE #2 ---\nUpisana je loto kombinacija: 4 21 23 7 12 33 12\n\nZelite li zamijeniti kombinaciju? (d/n) <span class="term-in">d</span>\nUnesite 7 novih brojeva: <span class="term-in">7 31 5 34 15 3 6</span>\nUspjesno zamijenjena kombinacija!',
+    loto: '7 31 5 34 15 3 6', novo: 'Nova kombinacija je: 4 21 23 7 12 33 12',
+    exp: 'Pogledaj loto.txt: stari brojevi su ZAMIJENJENI novima (default ofstream bez ios::app). novo.txt je još netaknut.'
+  },
+  {
+    code: 'ofstream izv("novo.txt", ios::app); // NADODAJE 2. redak!',
+    term: '--- POKRETANJE #2 ---\nUpisana je loto kombinacija: 4 21 23 7 12 33 12\n\nZelite li zamijeniti kombinaciju? (d/n) <span class="term-in">d</span>\nUnesite 7 novih brojeva: <span class="term-in">7 31 5 34 15 3 6</span>\nUspjesno zamijenjena kombinacija!\n\nZelite li ispis izvjestaja u datoteku? (d/n) <span class="term-in">d</span>\nUnesite ime datoteke za upis: <span class="term-in">novo.txt</span>\nUspjesno unesen izvjestaj!\n\nDovidjenja!',
+    loto: '7 31 5 34 15 3 6',
+    novo: 'Nova kombinacija je: 4 21 23 7 12 33 12\nNova kombinacija je: 7 31 5 34 15 3 6',
+    exp: 'KLJUČNI TRENUTAK: Zahvaljujući ios::app, u novo.txt su sačuvana OBA izvještaja jedan ispod drugog! Bez ios::app prvi bi nestao.'
+  }
+];
+let simIdx = 0;
+function renderSim() {
+  const s = SIM_STEPS[simIdx];
+  document.getElementById("simStepLbl").textContent = `Korak ${simIdx} / ${SIM_STEPS.length - 1}`;
+  document.getElementById("simCodeHint").textContent = s.code;
+  document.getElementById("termOut").innerHTML = s.term;
+  document.getElementById("simExplain").textContent = s.exp;
+  const ls = document.getElementById("lotoStatus");
+  const lc = document.getElementById("lotoContent");
+  if (s.loto === null) { ls.className = "fs-pill missing"; ls.textContent = "NE POSTOJI"; lc.textContent = "(datoteka još ne postoji)"; }
+  else { ls.className = "fs-pill exists"; ls.textContent = "POSTOJI"; lc.textContent = s.loto; }
+  const ns = document.getElementById("novoStatus");
+  const nc = document.getElementById("novoContent");
+  if (s.novo === null) { ns.className = "fs-pill missing"; ns.textContent = "NE POSTOJI"; nc.textContent = "(datoteka još ne postoji)"; }
+  else { ns.className = "fs-pill exists"; ns.textContent = "POSTOJI (" + s.novo.split("\n").length + " red.)"; nc.textContent = s.novo; }
+}
+function stepSim(d) {
+  simIdx = Math.max(0, Math.min(SIM_STEPS.length - 1, simIdx + d));
+  renderSim();
+}
+function resetSim() { simIdx = 0; renderSim(); }
+renderSim();
+
+// Spec checklist
+const SPECS = [
+  'Koristim #include <fstream> i provjeravam !ulaz.is_open() bez prekidanja programa.',
+  'Zatvaram ulaz.close() prije nego otvorim ofstream("loto.txt") za zamjenu.',
+  'Zamjena u loto.txt koristi obični ofstream (prebriše staru kombinaciju).',
+  'Pitanje za izvještaj se pojavljuje SAMO ako je korisnik odabrao unos nove kombinacije.',
+  'Izvještaj se otvara s ios::app i upisuje točan format "Nova kombinacija je: ..." + endl.',
+  'Testirao sam program DVA puta zaredom: 1. put bez loto.txt, 2. put s postojećim loto.txt i novo.txt.'
+];
+const SPEC_KEY = "cpp_lab2_specs_v1";
+let specState = {};
+try { specState = JSON.parse(window.__safeStore.getItem(SPEC_KEY) || "{}"); } catch (e) {}
+const specWrap = document.getElementById("specList");
+SPECS.forEach((txt, i) => {
+  const lbl = document.createElement("label");
+  lbl.className = "spec-item";
+  lbl.innerHTML = `<input type="checkbox" ${specState[i] ? "checked" : ""}> <span>${txt}</span>`;
+  lbl.querySelector("input").addEventListener("change", e => {
+    specState[i] = e.target.checked;
+    window.__safeStore.setItem(SPEC_KEY, JSON.stringify(specState));
+  });
+  specWrap.appendChild(lbl);
+});
+function checkSpecReady() {
+  const done = SPECS.filter((_, i) => specState[i]).length;
+  const msg = document.getElementById("specMsg");
+  if (done === SPECS.length) {
+    msg.textContent = "✅ 6/6 spremno za maksimalnih 6 bodova na 2. labu!";
+    msg.style.color = "var(--ok)";
+    if (typeof window.fizikaAwardXP === "function") window.fizikaAwardXP(15, "C++ Lab 2 spreman", "cpp:lab2spec");
+  } else {
+    msg.textContent = `Označeno ${done}/${SPECS.length} — provjeri preostale točke!`;
+    msg.style.color = "var(--warn)";
+  }
+}
+
+// ==================== TAB 2: BUG HUNT ====================
+const BUGS = [
+  {
+    title: "1. Izvještaj pregazi stari zapis (Lab 2 zamka #1)",
+    lines: [
+      'string imeDat;',
+      'cin >> imeDat;',
+      'ofstream izv(imeDat);',
+      'izv << "Nova kombinacija je: " << x << endl;'
+    ],
+    bugLine: 2,
+    why: 'Redak 3: Bez <code>ios::app</code>, <code>ofstream</code> briše prethodne izvještaje! Ispravno: <code>ofstream izv(imeDat, ios::app);</code>.'
+  },
+  {
+    title: "2. Obrnuta provjera otvaranja datoteke",
+    lines: [
+      'ifstream ulaz("loto.txt");',
+      'if (ulaz.is_open()) {',
+      '    cout << "Otvaranje nije uspjelo!" << endl;',
+      '}'
+    ],
+    bugLine: 1,
+    why: 'Redak 2: Fali operator negacije <code>!</code>! Ispravno je <code>if (!ulaz.is_open())</code>.'
+  },
+  {
+    title: "3. Zamka while (!ulaz.eof()) — dvostruki zadnji broj",
+    lines: [
+      'int x;',
+      'while (!ulaz.eof()) {',
+      '    ulaz >> x;',
+      '    cout << x << " ";',
+      '}'
+    ],
+    bugLine: 1,
+    why: 'Redak 2: <code>eof()</code> postaje <code>true</code> tek NAKON što čitanje ne uspije, pa se zadnji broj ispiše dvaput! Ispravno: <code>while (ulaz >> x)</code>.'
+  },
+  {
+    title: "4. Zaboravljeno zatvaranje prije ponovnog otvaranja iste datoteke",
+    lines: [
+      'ifstream ulaz("loto.txt");',
+      'for (int i = 0; i < 7; i++) ulaz >> a[i];',
+      'ofstream izlaz("loto.txt");',
+      'for (int i = 0; i < 7; i++) izlaz << a[i] << " ";'
+    ],
+    bugLine: 2,
+    why: 'Redak 3: Prije otvaranja iste datoteke <code>loto.txt</code> za pisanje, potrebno je zatvoriti ulazni tok pozivom <code>ulaz.close();</code>!'
+  },
+  {
+    title: "5. Prosljeđivanje konstante u referentni parametar (Kviz 2 zamka)",
+    lines: [
+      'void udvostruci(int &n) { n = n * 2; }',
+      'int main() {',
+      '    udvostruci(10);',
+      '    return 0;',
+      '}'
+    ],
+    bugLine: 2,
+    why: 'Redak 3: Referentni parametar <code>int &amp;n</code> zahtijeva varijablu (l-vrijednost), ne literal <code>10</code>! Ispravno: <code>int k = 10; udvostruci(k);</code>.'
+  },
+  {
+    title: "6. Indeks polja izvan dopuštenog raspona (Skripta pogl. 10)",
+    lines: [
+      'int komb[7];',
+      'for (int i = 0; i <= 7; i++) {',
+      '    cin >> komb[i];',
+      '}'
+    ],
+    bugLine: 1,
+    why: 'Redak 2: Polje veličine 7 ima indekse <code>0..6</code>! Uvjet <code>i &lt;= 7</code> piše u <code>komb[7]</code> izvan polja. Ispravno: <code>i &lt; 7</code>.'
+  },
+  {
+    title: "7. Cjelobrojno dijeljenje u prosjeku",
+    lines: [
+      'int suma = 15, n = 4;',
+      'double prosjek = suma / n;',
+      'cout << prosjek << endl;'
+    ],
+    bugLine: 1,
+    why: 'Redak 2: Oba operanda su <code>int</code> pa je <code>15 / 4 == 3</code> (gubi se .75)! Ispravno: <code>(double)suma / n</code>.'
+  },
+  {
+    title: "8. Prazan getline() nakon cin >>",
+    lines: [
+      'int n; string ime;',
+      'cin >> n;',
+      'getline(cin, ime);',
+      'cout << ime << endl;'
+    ],
+    bugLine: 2,
+    why: 'Redak 3: <code>cin &gt;&gt; n</code> ostavlja <code>\'\\n\'</code> u bufferu pa <code>getline</code> odmah pročita prazan string! Dodaj <code>cin.ignore();</code> prije <code>getline</code>.'
+  }
+];
+const BUG_KEY = "cpp_lab2_bugs_v1";
+let solvedBugs = {};
+try { solvedBugs = JSON.parse(window.__safeStore.getItem(BUG_KEY) || "{}"); } catch (e) {}
+
+function renderBugs() {
+  const wrap = document.getElementById("bugContainer");
+  wrap.innerHTML = "";
+  const cnt = Object.keys(solvedBugs).filter(k => solvedBugs[k]).length;
+  document.getElementById("bugScore").textContent = `Riješeno: ${cnt} / ${BUGS.length}`;
+  BUGS.forEach((b, bi) => {
+    const card = document.createElement("div");
+    card.className = "bug-card" + (solvedBugs[bi] ? " solved" : "");
+    card.innerHTML = `<div style="font-weight:800; font-size:0.95rem;">${b.title} ${solvedBugs[bi] ? "✅" : ""}</div><div class="code-lines" id="bl-${bi}"></div><div class="bug-fb ${solvedBugs[bi] ? "ok" : ""}" id="bfb-${bi}">${solvedBugs[bi] ? "✅ " + b.why : ""}</div>`;
+    const clWrap = card.querySelector(`#bl-${bi}`);
+    b.lines.forEach((ln, li) => {
+      const row = document.createElement("div");
+      row.className = "cl" + (solvedBugs[bi] && li === b.bugLine ? " picked-ok" : "");
+      row.innerHTML = `<span class="ln">${li + 1}</span><span>${ln.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</span>`;
+      row.onclick = () => {
+        const fb = document.getElementById(`bfb-${bi}`);
+        if (li === b.bugLine) {
+          row.classList.add("picked-ok");
+          fb.className = "bug-fb ok";
+          fb.innerHTML = "✅ Točno! " + b.why;
+          if (!solvedBugs[bi]) {
+            solvedBugs[bi] = true;
+            window.__safeStore.setItem(BUG_KEY, JSON.stringify(solvedBugs));
+            const newCnt = Object.keys(solvedBugs).filter(k => solvedBugs[k]).length;
+            document.getElementById("bugScore").textContent = `Riješeno: ${newCnt} / ${BUGS.length}`;
+            card.classList.add("solved");
+            if (typeof window.fizikaAwardXP === "function") window.fizikaAwardXP(5, "Pronađen C++ bug", "cpp:bug:" + bi);
+          }
+        } else {
+          row.classList.add("picked-bad");
+          fb.className = "bug-fb bad";
+          fb.innerHTML = "❌ Taj redak je ispravan — pogledaj pažljivije drugi redak!";
+        }
+      };
+      clWrap.appendChild(row);
+    });
+    wrap.appendChild(card);
+  });
+}
+renderBugs();
+
+// ==================== TAB 3: TRACE & ALGO VISUALIZER ====================
+const REF_STEPS = [
+  { vars: [{n:'main::a', v:4}, {n:'main::b', v:5}], note: 'Početno stanje u main(): a = 4, b = 5.' },
+  { vars: [{n:'main::a', v:4}, {n:'main::b', v:5}, {n:'x (kopija a)', v:4, c:1}, {n:'&y (alias za b)', v:5, c:1}], note: 'Poziv promijeni(a, b): x dobiva KOPIJU od a, dok y postaje REFERENCA (drugo ime) za main::b!' },
+  { vars: [{n:'main::a', v:4}, {n:'main::b', v:5}, {n:'x (kopija a)', v:14, c:1}, {n:'&y (alias za b)', v:5}], note: 'x = x + 10 mijenja samo x (14). Originalni main::a ostaje 4!' },
+  { vars: [{n:'main::a', v:4}, {n:'main::b', v:10, c:1}, {n:'x (kopija a)', v:14}, {n:'&y (alias za b)', v:10, c:1}], note: 'y = y * 2 mijenja izravno main::b na 10!' },
+  { vars: [{n:'main::a', v:4}, {n:'main::b', v:10, c:1}], note: 'Povratak u main(): lokalni x nestaje, cout ispisuje "4 10"!' }
+];
+let refIdx = 0;
+function renderRef() {
+  const s = REF_STEPS[refIdx];
+  document.getElementById("refStepLbl").textContent = `Korak ${refIdx} / ${REF_STEPS.length - 1}`;
+  document.getElementById("refVars").innerHTML = s.vars.map(v => `<div class="var-box ${v.c ? "changed" : ""}"><div class="vname">${v.n}</div><div class="vval">${v.v}</div></div>`).join("");
+  document.getElementById("refNote").textContent = s.note;
+}
+function stepRefTrace() { refIdx = (refIdx + 1) % REF_STEPS.length; renderRef(); }
+function resetRefTrace() { refIdx = 0; renderRef(); }
+renderRef();
+
+let algoMode = 'bubble';
+const BUBBLE_STEPS = [
+  { arr:[9, 4, 7, 2, 5], cmp:[0,1], sorted:[], log:'Početno polje [9, 4, 7, 2, 5]. Prolaz 1: uspoređujemo indekse 0 i 1 (9 > 4 → zamjena!).' },
+  { arr:[4, 9, 7, 2, 5], swap:[0,1], sorted:[], log:'Zamijenjeno! Sljedeće uspoređujemo 9 i 7 (9 > 7 → zamjena!).' },
+  { arr:[4, 7, 9, 2, 5], swap:[1,2], sorted:[], log:'Zamijenjeno! Sada uspoređujemo 9 i 2 (9 > 2 → zamjena!).' },
+  { arr:[4, 7, 2, 9, 5], swap:[2,3], sorted:[], log:'Zamijenjeno! Zadnji par u 1. prolazu: 9 i 5 (9 > 5 → zamjena!).' },
+  { arr:[4, 7, 2, 5, 9], sorted:[4], log:'Kraj 1. prolaza: najveći element (9) je "isplivao" na kraj! Zato unutarnja petlja u idućem prolazu ide 1 korak kraće.' },
+  { arr:[4, 2, 5, 7, 9], sorted:[3,4], log:'Kraj 2. prolaza: 7 je na svom mjestu! Ostaje još srediti [4, 2, 5].' },
+  { arr:[2, 4, 5, 7, 9], sorted:[0,1,2,3,4], log:'✅ Sortirano! Bubble Sort za n elemenata ima najviše n−1 prolaza i O(n²) usporedbi.' }
+];
+const BIN_STEPS = [
+  { arr:[3, 8, 12, 17, 23, 31, 45], lo:0, hi:6, mid:3, log:'Sortirano polje (OBAVEZAN preduvjet!). low=0, high=6 ⇒ mid = (0+6)/2 = 3. a[3] = 17 < 23 ⇒ odbacujemo lijevu polovicu (0..3)!' },
+  { arr:[3, 8, 12, 17, 23, 31, 45], lo:4, hi:6, mid:5, log:'Novi raspon: low=4, high=6 ⇒ mid = (4+6)/2 = 5. a[5] = 31 > 23 ⇒ odbacujemo desnu polovicu (5..6)!' },
+  { arr:[3, 8, 12, 17, 23, 31, 45], lo:4, hi:4, mid:4, found:true, log:'✅ low=4, high=4 ⇒ mid=4. a[4] == 23 PRONAĐENO u samo 3 usporedbe (umjesto 5 kod sekvencijalnog)!' }
+];
+let algoIdx = 0;
+function setAlgoMode(m) {
+  algoMode = m; algoIdx = 0;
+  document.getElementById("btnModeBubble").className = "btn" + (m === "bubble" ? " primary" : "");
+  document.getElementById("btnModeBin").className = "btn" + (m === "binary" ? " primary" : "");
+  renderAlgo();
+}
+function renderAlgo() {
+  const wrap = document.getElementById("algoArr");
+  if (algoMode === "bubble") {
+    const s = BUBBLE_STEPS[algoIdx];
+    wrap.innerHTML = s.arr.map((v, i) => {
+      let cls = "cell";
+      if ((s.sorted||[]).includes(i)) cls += " sorted";
+      else if ((s.swap||[]).includes(i)) cls += " swap";
+      else if ((s.cmp||[]).includes(i)) cls += " cmp";
+      return `<div class="${cls}"><span class="idx">[${i}]</span>${v}</div>`;
+    }).join("");
+    document.getElementById("algoLog").textContent = s.log;
+  } else {
+    const s = BIN_STEPS[algoIdx];
+    wrap.innerHTML = s.arr.map((v, i) => {
+      let cls = "cell";
+      if (i < s.lo || i > s.hi) cls += " out";
+      else if (i === s.mid) cls += s.found ? " sorted" : " mid";
+      return `<div class="${cls}"><span class="idx">[${i}]</span>${v}</div>`;
+    }).join("");
+    document.getElementById("algoLog").textContent = s.log;
+  }
+}
+function stepAlgo() {
+  const max = (algoMode === "bubble" ? BUBBLE_STEPS.length : BIN_STEPS.length);
+  algoIdx = (algoIdx + 1) % max;
+  renderAlgo();
+}
+function resetAlgo() { algoIdx = 0; renderAlgo(); }
+renderAlgo();
+</script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>

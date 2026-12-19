@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Linearna algebra I — Kvizovi i Teorijski testovi</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-h: 64px;
+    }
+    [data-theme="dark"] {
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.18);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: calc(var(--nav-h) + 20px);
+    }
+    header {
+      position: sticky; top: 0; z-index: 30; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #4f46e5, #6d28d9);
+      color: #fff; font-weight: 800; font-size: 0.85rem; padding: 6px 9px; border-radius: 10px;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; }
+    .brand-sub { font-size: 0.75rem; color: var(--text-muted); }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: 0.9rem;
+    }
+    .container { max-width: 860px; margin: 0 auto; padding: 16px; }
+    .sec-title { font-size: 1.05rem; font-weight: 800; margin: 14px 0 10px; color: var(--primary); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer; box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .q-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .q-card.test-card { border-left: 4px solid var(--warn); }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pill {
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+    }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .score-tag { font-size: 0.78rem; font-weight: 700; color: var(--success); }
+    .q-title { font-weight: 700; font-size: 0.98rem; }
+    .q-desc { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Runner */
+    .hidden { display: none !important; }
+    .runner-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .timer-pill {
+      background: var(--warn-soft); color: var(--warn);
+      font-weight: 800; padding: 6px 12px; border-radius: 99px; font-size: 0.9rem;
+    }
+    .question-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .q-meta { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+    .q-stem { font-size: 1.02rem; font-weight: 600; margin-bottom: 14px; }
+    .q-visual {
+      margin: 0 auto 14px;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .q-visual svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+    .opt-list { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      text-align: left; background: var(--surface-2); border: 2px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 12px 14px; cursor: pointer;
+      font-size: 0.94rem; transition: border-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-soft); }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .opt-btn:disabled { cursor: default; }
+    .explain-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      font-size: 0.9rem; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .explain-box.ok { border-left: 4px solid var(--success); }
+    .explain-box.err { border-left: 4px solid var(--danger); }
+    .hint-area { margin-top: 12px; }
+    .hint-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      font-size: 0.88rem;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 9px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .summary-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; text-align: center; box-shadow: var(--shadow);
+    }
+    .big-score { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      text-decoration: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 0.72rem; font-weight: 600; padding: 4px 2px;
+    }
+    .nav-item .nav-ic { font-size: 1.25rem; line-height: 1.2; }
+    .nav-item.active { color: var(--primary); background: var(--primary-soft); }
+  </style>
+<script>
+// Safe storage fallback for VS Code internal browser / sandboxed iframes / file://
+window.__safeStore = (function() {
+  const mem = {};
+  let ok = false;
+  try { const k = '__t_' + Date.now(); window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); ok = true; } catch (e) {}
+  return {
+    getItem(k) { try { return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
+    removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} }
+  };
+})();
+</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">LA1</div>
+      <div>
+        <div class="brand-title">❓ Kvizovi &amp; Teorijski testovi</div>
+        <div class="brand-sub">7 tema + 2 simulacije UNIRI testova (5 bodova)</div>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Promijeni temu">🌙</button>
+  </header>
+
+  <main class="container">
+    <section id="menuView">
+      <div class="sec-title">⏱️ Simulacije UNIRI Teorijskih testova (5 bodova, 15 min)</div>
+      <div id="testGrid" class="grid"></div>
+
+      <div class="sec-title">🧩 Tematski kvizovi po lekcijama (01–07)</div>
+      <div id="quizGrid" class="grid"></div>
+    </section>
+
+    <section id="runnerView" class="hidden">
+      <div class="runner-top">
+        <button id="exitBtn" class="btn btn-outline">← Natrag</button>
+        <div id="runnerTitle" style="font-weight:700;"></div>
+        <div id="timerBox" class="timer-pill hidden">⏱️ 15:00</div>
+      </div>
+
+      <div id="questionArea"></div>
+      <div id="summaryArea" class="hidden"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Glavna navigacija">
+    <a class="nav-item" href="./index.html"><span class="nav-ic">📚</span><span>Tutorijali</span></a>
+    <a class="nav-item" href="./interaktivno.html"><span class="nav-ic">🔬</span><span>Laboratorij</span></a>
+    <a class="nav-item active" href="./kvizovi.html"><span class="nav-ic">❓</span><span>Kvizovi</span></a>
+    <a class="nav-item" href="./kolokvij_simulacija.html"><span class="nav-ic">🎯</span><span>Kolokvij &amp; Usmeni</span></a>
+  </nav>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+      window.__safeStore.setItem('la1_theme', t);
+    }
+    applyTheme(window.__safeStore.getItem('la1_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    function renderMath(el) {
+      if (typeof window.renderMathInElement === 'function') {
+        window.renderMathInElement(el, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false
+        });
+      }
+    }
+
+    const QUIZZES = [
+      // 2 TEORIJSKA TESTA (5 bodova, 15 min)
+      {
+        id: 'tt1', isTest: true, timeSec: 900, badge: 'TT1 • 5 bodova',
+        title: '1. teorijski test (16.11.)',
+        desc: 'Grupe, homomorfizmi, polja, vektorski prostori, potprostori i baza.',
+        questions: [
+          {
+            stem: 'Neka je $f : (G, \\circ) \\to (H, *)$ homomorfizam grupa. Koja je tvrdnja ekvivalentna tome da je $f$ monomorfizam (injekcija)?',
+            options: [
+              '$\\ker f = \\{e_G\\}$',
+              '$\\operatorname{Im} f = H$',
+              '$f(e_G) = e_H$',
+              '$\\ker f = G$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Homomorfizam grupa je injekcija ako i samo ako mu je jezgra trivijalna, tj. $\\ker f = \\{e_G\\}$.',
+              'Netočno: $\\operatorname{Im} f = H$ znači da je $f$ epimorfizam (surjekcija), a ne nužno monomorfizam.',
+              'Netočno: $f(e_G) = e_H$ vrijedi za SVAKI homomorfizam grupa, čak i za nul-homomorfizam koji nije injekcija.',
+              'Netočno: $\\ker f = G$ znači da se svi elementi slikaju u $e_H$ (trivijalni homomorfizam).'
+            ],
+            hints: [
+              'Podsjeti se definicije jezgre $\\ker f = \\{x \\in G : f(x) = e_H\\}$.',
+              'Ako je $f(a) = f(b)$, tada je $f(a \\circ b^{-1}) = e_H$, pa je $a \\circ b^{-1} \\in \\ker f$.',
+              'Da bi iz $a \\circ b^{-1} \\in \\ker f$ slijedilo $a = b$, u jezgri smije biti samo neutralni element $e_G$.'
+            ]
+          },
+          {
+            stem: 'Koji od sljedećih prstena NIJE polje?',
+            options: [
+              '$(\\mathbb{Z}_5, +_5, \\cdot_5)$',
+              '$(\\mathbb{Z}_7, +_7, \\cdot_7)$',
+              '$(\\mathbb{Z}_6, +_6, \\cdot_6)$',
+              '$(\\mathbb{Q}, +, \\cdot)$'
+            ],
+            correct: 2,
+            explanations: [
+              'Netočno: $5$ je prost broj, pa je $\\mathbb{Z}_5$ polje.',
+              'Netočno: $7$ je prost broj, pa je $\\mathbb{Z}_7$ polje.',
+              'Točno! $6$ je složen broj: u $\\mathbb{Z}_6$ vrijedi $2 \\cdot 3 \\equiv 0$, pa ima djelitelje nule i nije polje.',
+              'Netočno: racionalni brojevi $\\mathbb{Q}$ su standardno polje.'
+            ],
+            hints: [
+              'Kada je konačni prsten $\\mathbb{Z}_n$ polje?',
+              'Polje ne smije imati djelitelje nule ($a \\cdot b = 0$ uz $a, b \\neq 0$).',
+              'Provjeri je li $n$ prost ili složen u ponuđenim opcijama.'
+            ]
+          },
+          {
+            stem: 'Koji od sljedećih podskupova JEST potprostor od $\\mathbb{R}^3$?',
+            options: [
+              '$W_1 = \\{(x,y,z) : x + y + z = 1\\}$',
+              '$W_2 = \\{(x,y,z) : 3x - y + 2z = 0\\}$',
+              '$W_3 = \\{(x,y,z) : x \\ge 0, y \\ge 0, z \\ge 0\\}$',
+              '$W_4 = \\{(x,y,z) : x^2 + y^2 = z\\}$'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: nulvektor $(0,0,0) \\notin W_1$ jer $0+0+0 \\neq 1$.',
+              'Točno! To je homogena linearna jednadžba (ravnina kroz ishodište), zatvorena na zbrajanje i množenje skalarom.',
+              'Netočno: nije zatvoreno na množenje negativnim skalarom (npr. $-1 \\cdot (1,1,1) \\notin W_3$).',
+              'Netočno: nije zatvoreno na množenje skalarom (npr. $(1,0,1) \\in W_4$, ali $2(1,0,1) = (2,0,2)$ ima $2^2+0^2 = 4 \\neq 2$).'
+            ],
+            hints: [
+              'Prvi brzi test za potprostor je: pripada li nulvektor $(0,0,0)$ skupu?',
+              'Drugi test je zatvorenost na množenje skalarom $\\alpha \\in \\mathbb{R}$ (uključujući negativne i $\\alpha=2$).',
+              'Homogene linearne jednadžbe ($ax+by+cz=0$) uvijek definiraju potprostor!'
+            ]
+          },
+          {
+            stem: 'Kolika je dimenzija vektorskog prostora polinoma $\\mathcal{P}_3(\\mathbb{R})$ (polinomi stupnja $\\le 3$)?',
+            options: ['$3$', '$4$', '$2$', 'beskonačna'],
+            correct: 1,
+            explanations: [
+              'Netočno (česta zamka!): zaboravio si konstantni član $1 = x^0$.',
+              'Točno! Kanonska baza je $(1, x, x^2, x^3)$, koja ima $3 + 1 = 4$ elementa.',
+              'Netočno: $\\mathcal{P}_3$ sadrži $1, x, x^2, x^3$.',
+              'Netočno: samo prostor SVIH polinoma $\\mathcal{P}(\\mathbb{R})$ bez ograničenja stupnja je beskonačnodimenzionalan.'
+            ],
+            hints: [
+              'Zapiši opći oblik polinoma stupnja $\\le 3$: $a_0 + a_1 x + a_2 x^2 + a_3 x^3$.',
+              'Prebroji koliko slobodnih realnih koeficijenata ima taj polinom.',
+              'Opća formula je $\\dim \\mathcal{P}_n(\\mathbb{R}) = n + 1$.'
+            ]
+          },
+          {
+            stem: 'Ako je skup $\\{v_1, v_2, v_3\\}$ linearno nezavisan u $V$, a $\\{w_1, \\dots, w_n\\}$ razapinje $V$, što tvrdi Steinitzov teorem?',
+            options: [
+              '$3 \\ge n$',
+              '$3 \\le n$',
+              '$3 = n$',
+              '$n$ mora biti paran broj'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: linearno nezavisan skup ne može imati više elemenata od skupa izvodnica.',
+              'Točno! Broj linearno nezavisnih vektora $m$ je uvijek $\\le$ broja vektora koji razapinju prostor $n$.',
+              'Netočno: jednakost vrijedi samo ako su oba skupa baze.',
+              'Netočno: parnost dimenzije nema veze sa Steinitzovim teoremom.'
+            ],
+            hints: [
+              'Usporedi maksimalnu veličinu linearno nezavisnog skupa i minimalnu veličinu skupa koji razapinje $V$.',
+              'U $\\mathbb{R}^3$ ne možeš imati 4 linearno nezavisna vektora, ali možeš imati 2.',
+              'Dakle $m \\le n$.'
+            ]
+          },
+          {
+            stem: '(UNIRI 1. test) Zadano je $\\Phi : (\\mathbb{Z}_2\\times\\mathbb{Z}_2, +_2) \\to (\\mathbb{Z}_2\\times\\mathbb{Z}_2\\times\\mathbb{Z}_2, +_2)$ s $\\Phi(a,b) = (a, b, a +_2 b)$. Kolika je jezgra $\\ker\\Phi$ i koliko elemenata ima slika $\\operatorname{Im}\\Phi$?',
+            options: [
+              '$\\ker\\Phi = \\{(0,0)\\}$, $|\\operatorname{Im}\\Phi| = 4$ (monomorfizam)',
+              '$\\ker\\Phi = \\{(0,0), (1,1)\\}$, $|\\operatorname{Im}\\Phi| = 2$',
+              '$\\Phi$ nije homomorfizam',
+              '$\\operatorname{Im}\\Phi = \\mathbb{Z}_2^3$ (epimorfizam)'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $(a,b,a+_2 b) = (0,0,0) \\implies a=0, b=0$, pa je jezgra trivijalna, $\\Phi$ je monomorfizam, a slika ima 4 elementa $\\{(0,0,0),(1,0,1),(0,1,1),(1,1,0)\\}$.',
+              'Netočno: za $(1,1)$ je $\\Phi(1,1)=(1,1,0) \\neq (0,0,0)$.',
+              'Netočno: svaka komponenta je linearna mod 2 pa $\\Phi$ čuva $+_2$.',
+              'Netočno: domena ima 4 elementa, a kodomena 8, pa ne može biti surjekcija.'
+            ],
+            hints: [
+              'Riješi $\\Phi(a,b) = (0,0,0)$ u $\\mathbb{Z}_2^3$.',
+              'Prve dvije koordinate odmah daju $a = 0$ i $b = 0$!',
+              'Trivijalna jezgra $\\implies$ injekcija, pa $|\\operatorname{Im}\\Phi| = |\\mathbb{Z}_2^2| = 4$.'
+            ]
+          },
+          {
+            stem: '(UNIRI 1. test) Ako je $H$ podgrupa od $G$, a $N$ normalna podgrupa od $G$ ($N \\trianglelefteq G$), vrijedi li da je $NH = \\{nh : n\\in N, h\\in H\\}$ podgrupa od $G$?',
+            options: [
+              'Da, uvijek — jer normalnost daje $hN = Nh$ pa je $NH$ zatvoren na množenje i inverze',
+              'Ne, nikad osim ako je $G$ Abelova',
+              'Samo ako je $N \\cap H = \\{e\\}$',
+              'Samo ako je $H$ također normalna u $G$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $(n_1h_1)(n_2h_2) = n_1(h_1 n_2 h_1^{-1})(h_1 h_2) \\in NH$ jer $h_1 n_2 h_1^{-1} \\in N$, a $(nh)^{-1} = h^{-1}n^{-1} = (h^{-1}n^{-1}h)h^{-1} \\in NH$.',
+              'Netočno: dovoljna je normalnost JEDNE od podgrupa ($N \\trianglelefteq G$).',
+              'Netočno: presjek ne mora biti trivijalan.',
+              'Netočno: dovoljno je da je samo $N$ normalna (ili samo $H$ normalna).'
+            ],
+            hints: [
+              'Kod $(n_1 h_1)(n_2 h_2)$ trebaš "progurati" $h_1$ desno pokraj $n_2$.',
+              'Normalnost $N \\trianglelefteq G$ jamči $h_1 N = N h_1$, tj. $h_1 n_2 = n_2\' h_1$.',
+              'Zato je $NH$ uvijek podgrupa od $G$!'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tt2', isTest: true, timeSec: 900, badge: 'TT2 • 5 bodova',
+        title: '2. teorijski test (18.1.)',
+        desc: 'Linearni operatori, determinanta, rang, inverz, promjena baze i slične matrice.',
+        questions: [
+          {
+            stem: 'Neka je $A : V \\to W$ linearan operator i $\\dim V = 5$, $\\dim \\ker A = 2$. Koliko iznosi $\\dim \\operatorname{Im} A$?',
+            svg: '<svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="155" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><ellipse cx="105" cy="82" rx="84" ry="52" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="105" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#312e81">V (dim = 5)</text><ellipse cx="105" cy="96" rx="54" ry="24" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/><text x="105" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#991b1b">ker(A)</text><text x="105" y="108" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#b91c1c">dim = 2</text><ellipse cx="355" cy="82" rx="84" ry="52" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/><text x="355" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#334155">W</text><ellipse cx="355" cy="88" rx="60" ry="30" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/><text x="355" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#065f46">Im(A)</text><text x="355" y="100" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#059669">dim = ?</text><path d="M 162 56 Q 230 34 296 66" fill="none" stroke="#10b981" stroke-width="2.2"/><path d="M 160 100 Q 235 122 315 104" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3"/><text x="230" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#059669">A</text><text x="235" y="128" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#dc2626">→ 0_W</text></svg>',
+            options: ['$2$', '$3$', '$5$', '$7$'],
+            correct: 1,
+            explanations: [
+              'Netočno: $2$ je defekt ($\\dim \\ker A$).',
+              'Točno! Po teoremu o rangu i defektu: $\\dim V = \\dim \\ker A + \\dim \\operatorname{Im} A \\implies 5 = 2 + 3$.',
+              'Netočno: $\\dim \\operatorname{Im} A = 5$ bilo bi samo kad bi $\\dim \\ker A = 0$.',
+              'Netočno: dimenzije se zbrajaju do $\\dim V$, ne oduzimaju obrnuto.'
+            ],
+            hints: [
+              'Sjeti se teorema o rangu i defektu.',
+              'Formula glasi: $\\dim V = \\dim \\ker A + \\dim \\operatorname{Im} A$.',
+              'Uvrsti $\\dim V = 5$ i $\\dim \\ker A = 2$.'
+            ]
+          },
+          {
+            stem: 'Ako je $A$ kvadratna matrica tipa $4 \\times 4$ i $\\det(A) = 3$, koliko iznosi $\\det(2A)$?',
+            options: ['$6$', '$12$', '$24$', '$48$'],
+            correct: 3,
+            explanations: [
+              'Netočno (najčešća zamka!): zaboravio si potenciju $n = 4$!',
+              'Netočno: $4 \\cdot 3 = 12$, ali množenje matrice s $2$ množi svaki od 4 retka s $2$.',
+              'Netočno: $2^3 \\cdot 3 = 24$ vrijedi za $3 \\times 3$ matricu.',
+              'Točno! $\\det(\\alpha A) = \\alpha^n \\det(A) = 2^4 \\cdot 3 = 16 \\cdot 3 = 48$.'
+            ],
+            hints: [
+              'Množenje JEDNOG retka s $2$ množi determinantu s $2$.',
+              'Koliko redaka ima $4 \\times 4$ matrica?',
+              'Primijeni $\\det(2A) = 2^4 \\det(A)$.'
+            ]
+          },
+          {
+            stem: 'Po Kronecker–Capellijevom teoremu, sustav $Ax = b$ s $n$ nepoznanica ima jedinstveno rješenje ako i samo ako je:',
+            options: [
+              '$r(A) = r([A \\mid b]) < n$',
+              '$r(A) = r([A \\mid b]) = n$',
+              '$r(A) < r([A \\mid b])$',
+              '$r(A) = 0$'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: tada sustav ima beskonačno mnogo rješenja ($n - r$ parametara).',
+              'Točno! Jednakost rangova jamči postojanje rješenja, a jednakost s $n$ jamči da nema slobodnih varijabli.',
+              'Netočno: tada sustav uopće nema rješenja.',
+              'Netočno: tada je $A$ nul-matrica.'
+            ],
+            hints: [
+              'Prvi uvjet za postojanje rješenja je $r(A) = r([A \\mid b])$.',
+              'Broj slobodnih varijabli jednak je $n - r(A)$.',
+              'Za jedinstveno rješenje broj slobodnih varijabli mora biti $0$.'
+            ]
+          },
+          {
+            stem: 'Neka su $A$ i $B$ regularne $n \\times n$ matrice. Čemu je jednako $(AB)^{-1}$?',
+            options: [
+              '$A^{-1} B^{-1}$',
+              '$B^{-1} A^{-1}$',
+              '$(BA)^{-1}$',
+              '$A^T B^T$'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: množenje matrica nije komutativno, pa $(AB)(A^{-1}B^{-1})$ općenito nije $I_n$.',
+              'Točno! $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AA^{-1} = I_n$.',
+              'Netočno: $(BA)^{-1} = A^{-1}B^{-1}$.',
+              'Netočno: transponiranje općenito ne daje inverz (osim za ortogonalne matrice).'
+            ],
+            hints: [
+              'Sjeti se „pravila čarapa i cipela” iz grupa.',
+              'Pomnoži $AB$ zdesna s ponuđenim kandidatom i provjeri poništava li se $B$ s $B^{-1}$.',
+              'Redoslijed se obrće: $B^{-1} A^{-1}$.'
+            ]
+          },
+          {
+            stem: 'Ako su matrice $A$ i $A\'$ slične ($A\' = P^{-1} A P$), koja tvrdnja NE MORA uvijek vrijediti?',
+            options: [
+              '$\\det(A\') = \\det(A)$',
+              '$r(A\') = r(A)$',
+              '$\\operatorname{tr}(A\') = \\operatorname{tr}(A)$',
+              '$A\' = A^T$'
+            ],
+            correct: 3,
+            explanations: [
+              'Netočno (tvrdnja vrijedi): $\\det(P^{-1}AP) = \\det(P^{-1})\\det(A)\\det(P) = \\det(A)$.',
+              'Netočno (tvrdnja vrijedi): množenje regularnim matricama čuva rang.',
+              'Netočno (tvrdnja vrijedi): trag je invarijanta sličnih matrica.',
+              'Točno! Slične matrice predstavljaju isti operator u drugoj bazi, ali općenito nisu transponirane jedna drugoj.'
+            ],
+            hints: [
+              'Prisjeti se invarijanti sličnih matrica (što ostaje isto kod $P^{-1}AP$).',
+              'Determinanta, rang i trag su uvijek isti za slične matrice.',
+              'Transponiranje je potpuno druga operacija.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tt2_uniri', isTest: true, timeSec: 900, badge: '🔥 UNIRI TT2 Arhiv (2022–2026)',
+        title: '2. teorijski test — Pravi UNIRI zadaci (Grupe A & B)',
+        desc: 'Svih 5 pravih PDF testova (2022/23–2025/26 + M. Butorac): Hom(U,V), Grassmann, redne op. u det, transponiranje, A·Ã i rang kompozicije.',
+        questions: [
+          {
+            stem: '(UNIRI 2. test 2025/26 · Grupa A/B) Neka su $f_1, f_2 \\in \\operatorname{Hom}(\\mathbb{R}^5, \\mathbb{R})$ nenul-operatori s $\\ker(f_1) \\neq \\ker(f_2)$. Koliko iznosi $\\dim(\\ker f_1 \\cap \\ker f_2)$?',
+            options: ['$2$', '$3$', '$4$', 'Ne može se odrediti'],
+            correct: 1,
+            explanations: [
+              'Netočno (to je bila lažna tvrdnja u Grupi B 2025/26!).',
+              'Točno (Grupa A = TOČNO, Grupa B = NETOČNO)! Svaki $f_i \\neq 0$ ima $r(f_i)=1 \\implies \\dim\\ker f_i = 5 - 1 = 4$. Kako su jezgre različite, $\\dim(\\ker f_1 + \\ker f_2) = 5$, pa po Grassmannu: $4 + 4 - 5 = 3$.',
+              'Netočno: $4$ bi bilo samo kad bi $\\ker f_1 = \\ker f_2$.',
+              'Netočno: Grassmannova formula jednoznačno daje $3$.'
+            ],
+            hints: [
+              'Koliki je rang nenul-operatora u $\\mathbb{R}$ (dimenzije $1$)?',
+              'Po teoremu o rangu i defektu: $\\dim\\ker f_1 = \\dim\\ker f_2 = 5 - 1 = 4$.',
+              'Primijeni Grassmannovu formulu: $\\dim(U\\cap W) = \\dim U + \\dim W - \\dim(U+W)$ uz $\\dim(U+W)=5$.'
+            ]
+          },
+          {
+            stem: '(UNIRI 2. test 2025/26 · Grupa A) Za $A \\in M_n(F)$ i fiksni $k \\in \\{2,\\dots,n\\}$ definiramo $B$ tako da $k$-ti redak postane $\\frac{a_{kj} + a_{1j}}{\\lambda}$ ($\\lambda \\neq 0$), a ostali ostanu isti. Koliki je $\\det(B)$?',
+            options: [
+              '$\\frac{1}{\\lambda}\\det(A)$',
+              '$\\lambda\\det(A)$',
+              '$\\frac{1}{\\lambda^n}\\det(A)$',
+              '$\\frac{2}{\\lambda}\\det(A)$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Dodavanje $1.$ retka $k$-tom ($k\\neq 1$) ne mijenja determinantu, a dijeljenje JEDNOG retka s $\\lambda$ daje $\\frac{1}{\\lambda}\\det(A)$. (Pazi: za $k=1$ bilo bi $\\frac{2}{\\lambda}\\det A$!)',
+              'Netočno: $\\lambda\\det(A)$ je rezultat za Grupu B gdje se redak MNOŽI s $\\lambda$.',
+              'Netočno: dijeli se samo jedan redak, ne svih $n$ redaka.',
+              'Netočno za $k\\neq 1$ (to vrijedi JEDINO u rubnom slučaju $k = 1$, kad $a_{1j}+a_{1j} = 2a_{1j}$!).'
+            ],
+            hints: [
+              'Razdvoji transformaciju $k$-tog retka na dva koraka: zbrajanje s 1. retkom i množenje sa $1/\\lambda$.',
+              'Dodavanje drugog retka ne mijenja determinantu (ako $k \\neq 1$!).',
+              'Množenje JEDNOG retka sa $1/\\lambda$ množi $\\det(A)$ s $1/\\lambda$.'
+            ]
+          },
+          {
+            stem: '(UNIRI 2. test 2024/25 · Grupa A) Neka je $f \\in \\operatorname{Hom}(\\mathbb{C}^4, \\mathbb{C}^3)$. Koja je tvrdnja TOČNA?',
+            options: [
+              'Matrični prikaz je tipa $3\\times 4$; $f$ je epimorfizam $\\iff r(f)=3$ ($d(f)=1$); $f$ NE MOŽE biti monomorfizam.',
+              'Matrični prikaz je tipa $4\\times 3$; $f$ može biti monomorfizam ako je $r(f)=4$.',
+              'Matrični prikaz je tipa $3\\times 4$; $f$ može biti izomorfizam.',
+              'Matrični prikaz je tipa $3\\times 4$; $f$ je monomorfizam $\\iff d(f)=1$.'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Iz $\\mathbb{C}^4$ u $\\mathbb{C}^3$ matrica je $3\\times 4$ (dim kodomene $\\times$ dim domene). Kako $r(f)\\le 3$, uvijek je $d(f) = 4 - r(f) \\ge 1 > 0$, pa $f$ nikad nije monomorfizam; epimorfizam je $\\iff r(f)=3 \\iff d(f)=1$.',
+              'Netočno: zamijenjene dimenzije matrice ($\\dim W \\times \\dim V$), a rang ne može biti $4 > 3$.',
+              'Netočno: za izomorfizam mora vrijediti $\\dim V = \\dim W$.',
+              'Netočno: monomorfizam traži $d(f) = 0$.'
+            ],
+            hints: [
+              'Matrica operatora $f: U \\to V$ ima tip $(\\dim V) \\times (\\dim U)$.',
+              'Usporedi maksimalni mogući rang $r(f) \\le \\min(4,3) = 3$ s $\\dim U = 4$.',
+              '$d(f) = 4 - r(f) \\ge 1 \\implies \\ker f$ nije trivijalna!'
+            ]
+          },
+          {
+            stem: '(UNIRI 2. test 2024/25 · Grupa A) Za koje tipove matrica $A, B$ nad poljem $F$ su definirane $(\\lambda A)B^T$ i $(B(\\lambda A)^T)^T$, i jesu li one jednake?',
+            options: [
+              'Ako $A \\in M_{mn}, B \\in M_{kn}$ (isti broj stupaca $n$); tada su obje tipa $m\\times k$ i JEDNAKE su.',
+              'Ako $A \\in M_{mn}, B \\in M_{np}$; tada su jednake.',
+              'Samo za kvadratne matrice; općenito nisu jednake.',
+              'Definirane su za $A \\in M_{mn}, B \\in M_{kn}$, ali se razlikuju po predznaku.'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $B^T$ je $n\\times k$, pa je $(\\lambda A)B^T$ tipa $m\\times k$. Za drugu: $(\\lambda A)^T$ je $n\\times m$, $B(\\lambda A)^T$ je $k\\times m$, a njezina transponirana je $m\\times k$. Po $(XY)^T = Y^T X^T$: $(B(\\lambda A)^T)^T = ((\\lambda A)^T)^T B^T = (\\lambda A) B^T$!',
+              'Netočno: ako je $B$ tipa $n\\times p$, onda $B^T$ ima $p$ redaka, što nije ulančano s $A \\in M_{mn}$ (osim ako $p=n$).',
+              'Netočno: vrijedi za pravokutne matrice čim imaju isti broj stupaca.',
+              'Netočno: transponiranje ne mijenja predznak.'
+            ],
+            hints: [
+              'Provjeri broj stupaca prve i broj redaka druge matrice u $(\\lambda A)B^T$.',
+              'Ako je $A$ tipa $m\\times n$, onda $B^T$ mora imati $n$ redaka $\\implies B$ ima $n$ stupaca ($k\\times n$).',
+              'Primijeni $(XY)^T = Y^T X^T$ i $(X^T)^T = X$.'
+            ]
+          },
+          {
+            stem: '(UNIRI 2. test 2023/24 · Grupa A) Neka su $B \\in M_{mn}(\\mathbb{C})$ i $C \\in M_{np}(\\mathbb{C})$, a $X^* = \\overline{X}^T$ (hermitski adjungirana). Vrijedi li $(BC)^* = C^* B^*$?',
+            options: [
+              'Da, uvijek: $((BC)^*)_{ij} = \\overline{(BC)_{ji}} = \\sum_k \\overline{b_{jk}}\\,\\overline{c_{ki}} = (C^*B^*)_{ij}$.',
+              'Ne, vrijedi $(BC)^* = B^* C^*$.',
+              'Samo ako su $B$ i $C$ realne matrice.',
+              'Samo ako su $B$ i $C$ kvadratne.'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! I konjugiranje ($\\overline{zw}=\\bar{z}\\bar{w}$) i transponiranje ($(BC)^T=C^T B^T$) zajedno daju $(BC)^* = C^* B^*$ za sve ulančane kompleksne matrice.',
+              'Netočno: transponiranje obrće redoslijed množenja!',
+              'Netočno: vrijedi za sve kompleksne matrice (za realne se svodi na $(BC)^T = C^T B^T$).',
+              'Netočno: vrijedi za svake ulančane $m\\times n$ i $n\\times p$ matrice.'
+            ],
+            hints: [
+              'Sjeti se definicije $X^* = \\overline{X^T}$.',
+              'Primijeni $(BC)^T = C^T B^T$, a zatim kompleksno konjugiraj produkt.',
+              'Konjugat zbroja/produkta je zbroj/produkt konjugata, pa $(BC)^* = C^* B^*$.'
+            ]
+          },
+          {
+            stem: '(UNIRI 2. kolokvij 2022/23 · Teorijsko pitanje) Ako je $A \\in M_3(F)$ i $\\tilde{A}$ njezina adjungirana matrica, čemu je jednako $A\\tilde{A}$ i zašto su vandijagonalni elementi $0$?',
+            options: [
+              '$A\\tilde{A} = (\\det A)I_3$; za $i\\neq j$ zbroj $\\sum_k a_{ik}A_{jk}$ je razvoj determinante matrice s dva jednaka retka ($=0$).',
+              '$A\\tilde{A} = I_3$ za svaku matricu $A$.',
+              '$A\\tilde{A} = (\\det A)^3 I_3$.',
+              '$A\\tilde{A} = \\tilde{A}A$ vrijedi samo za simetrične matrice.'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Za $i=j$ suma $\\sum_k a_{ik}A_{ik} = \\det A$ (Laplaceov razvoj po $i$-tom retku); za $i\\neq j$ suma $\\sum_k a_{ik}A_{jk} = 0$ (lažni razvoj — matrica s dvaput zapisanim $i$-tim retkom).',
+              'Netočno: fali faktor $\\det A$!',
+              'Netočno: determinanta se ne diže na kub.',
+              'Netočno: $A\\tilde{A} = \\tilde{A}A = (\\det A)I_n$ vrijedi za SVAKU kvadratnu matricu $A$.'
+            ],
+            hints: [
+              'Kako glasi opći element $(A\\tilde{A})_{ij}$? Podsjeti se da je $(\\tilde{A})_{kj} = A_{jk}$!',
+              'Što dobiješ kad množiš $i$-ti redak s kofaktorima $i$-tog retka ($i=j$)?',
+              'A kad množiš $i$-ti redak s kofaktorima $j$-tog retka ($i\\neq j$)? Dobivaš $0$!'
+            ]
+          },
+          {
+            stem: '(M. Butorac — dodatni zadaci za 2. test) Je li produkt dviju donjetrokutastih matrica uvijek donjetrokutast, a produkt dviju simetričnih uvijek simetričan?',
+            options: [
+              'Donjetrokutaste: DA uvijek; Simetrične: NE općenito (samo ako $AB = BA$).',
+              'Oboje: DA uvijek.',
+              'Donjetrokutaste: NE; Simetrične: DA uvijek.',
+              'Oboje: NE.'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Ako su $A,B$ donjetrokutaste ($a_{ik}=0$ za $k>i$, $b_{kj}=0$ za $j>k$), onda za $j>i$ u $\\sum_k a_{ik}b_{kj}$ svaki član ima $k>i$ ili $k<j$ pa je produkt $0$. Za simetrične: $(AB)^T = B^T A^T = BA$, što je jednako $AB \\iff AB=BA$.',
+              'Netočno: za simetrične matrica $AB$ nije nužno simetrična ako ne komutiraju!',
+              'Netočno: obrnuto je za donjetrokutaste.',
+              'Netočno: donjetrokutaste su uvijek zatvorene na množenje.'
+            ],
+            hints: [
+              'Za simetrične provjeri $(AB)^T$ koristeći $A^T=A$ i $B^T=B$.',
+              '$(AB)^T = B^T A^T = BA$ — je li $BA$ uvijek jednako $AB$?',
+              'Za donjetrokutaste provjeri element $(AB)_{ij}$ kad je $i < j$ (iznad dijagonale).'
+            ]
+          },
+          {
+            stem: '(M. Butorac — dodatni zadaci za 2. test) Za $f\\in\\operatorname{Hom}(U,V)$ i $g\\in\\operatorname{Hom}(V,W)$, kad vrijedi jednakost $r(g\\circ f) = r(f)$?',
+            options: [
+              'Ako i samo ako je $\\operatorname{Im}(f) \\cap \\ker(g) = \\{\\Theta_V\\}$',
+              'Ako i samo ako je $g$ epimorfizam',
+              'Uvijek, bez dodatnih uvjeta',
+              'Samo ako je $\\dim U = \\dim W$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Restrikcija $g|_{\\operatorname{Im} f}$ ne smanjuje dimenziju slike ako i samo ako je injektivna na $\\operatorname{Im}(f)$, tj. $\\ker(g|_{\\operatorname{Im} f}) = \\operatorname{Im}(f)\\cap\\ker(g) = \\{\\Theta_V\\}$.',
+              'Netočno: surjektivnost $g$ ne sprječava da $g$ "spljošti" dio slike $\\operatorname{Im}(f)$ u nulu.',
+              'Netočno: općenito vrijedi samo $r(g\\circ f) \\le \\min\\{r(f), r(g)\\}$.',
+              'Netočno: dimenzije $U$ i $W$ ne moraju biti jednake.'
+            ],
+            hints: [
+              'Primijeni teorem o rangu i defektu na restrikciju $g|_{\\operatorname{Im} f}: \\operatorname{Im}(f) \\to W$.',
+              '$\\dim\\operatorname{Im}(f) = \\dim\\operatorname{Im}(g\\circ f) + \\dim(\\operatorname{Im}(f)\\cap\\ker(g))$.',
+              'Dakle $r(g\\circ f) = r(f) \\iff \\dim(\\operatorname{Im}(f)\\cap\\ker(g)) = 0$.'
+            ]
+          }
+        ]
+      },
+
+      // 7 TEMATSKIH KVIZOVA (01–07)
+      {
+        id: 'q01', isTest: false, badge: 'Lekcija 01',
+        title: '01. Grupe i homomorfizmi',
+        desc: 'Aksiomi grupe, neutralni/inverzni element, podgrupe i homomorfizmi.',
+        questions: [
+          {
+            stem: 'Zašto $(\\mathbb{Z}, \\cdot)$ NIJE grupa?',
+            options: [
+              'Množenje nije asocijativno na $\\mathbb{Z}$.',
+              'Ne postoji neutralni element u $\\mathbb{Z}$.',
+              'Elementi poput $2 \\in \\mathbb{Z}$ nemaju multiplikativni inverz u $\\mathbb{Z}$.',
+              'Množenje nije zatvoreno na $\\mathbb{Z}$.'
+            ],
+            correct: 2,
+            explanations: [
+              'Netočno: množenje cijelih brojeva jest asocijativno.',
+              'Netočno: neutralni element postoji i iznosi $e = 1 \\in \\mathbb{Z}$.',
+              'Točno! Jednadžba $2 \\cdot x = 1$ nema rješenje u $\\mathbb{Z}$ jer $\\frac{1}{2} \\notin \\mathbb{Z}$.',
+              'Netočno: umnožak dvaju cijelih brojeva je uvijek cijeli broj.'
+            ],
+            hints: [
+              'Provjeri 4 aksioma redom: zatvorenost, asocijativnost, neutralni ($1$), inverz.',
+              'Koji bi broj pomnožen s $2$ dao $1$?',
+              'Pripada li $\\frac{1}{2}$ skupu cijelih brojeva $\\mathbb{Z}$?'
+            ]
+          },
+          {
+            stem: 'Na $G = \\mathbb{R} \\setminus \\{0\\}$ zadana je operacija $a \\circ b = 2ab$. Koliki je neutralni element $e$?',
+            options: ['$1$', '$0$', '$\\frac{1}{2}$', '$2$'],
+            correct: 2,
+            explanations: [
+              'Netočno: $a \\circ 1 = 2a \\neq a$.',
+              'Netočno: $0 \\notin G$, a i $a \\circ 0 = 0 \\neq a$.',
+              'Točno! $a \\circ \\frac{1}{2} = 2a \\cdot \\frac{1}{2} = a$ za svaki $a \\in G$.',
+              'Netočno: $a \\circ 2 = 4a \\neq a$.'
+            ],
+            hints: [
+              'Zapiši jednadžbu za neutralni element: $a \\circ e = a$.',
+              'Uvrsti definiciju operacije: $2ae = a$.',
+              'Budući da je $a \\neq 0$, podijeli obje strane s $2a$.'
+            ]
+          },
+          {
+            stem: 'Za homomorfizam $f : (\\mathbb{R}, +) \\to (\\mathbb{R}^+, \\cdot)$ zadan s $f(x) = e^x$, kolika je jezgra $\\ker f$?',
+            options: ['$\\{1\\}$', '$\\{0\\}$', '$\\emptyset$', '$\\mathbb{R}^+$'],
+            correct: 1,
+            explanations: [
+              'Netočno: $f(1) = e^1 = e \\neq 1$.',
+              'Točno! Neutralni element kodomene $(\\mathbb{R}^+, \\cdot)$ je $1$, pa rješavamo $e^x = 1 \\implies x = 0$.',
+              'Netočno: jezgra homomorfizma nikad nije prazna — uvijek sadrži $e_G$.',
+              'Netočno: $\\mathbb{R}^+$ je slika $\\operatorname{Im} f$, a ne jezgra.'
+            ],
+            hints: [
+              'Koji je neutralni element u kodomeni $(\\mathbb{R}^+, \\cdot)$?',
+              'Neutralni element za množenje je $1$, pa rješavaš $f(x) = 1$.',
+              'Za koji realni $x$ vrijedi $e^x = 1$?'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'q02', isTest: false, badge: 'Lekcija 02',
+        title: '02. Polja i kompleksni brojevi',
+        desc: 'Račun u $\\mathbb{Z}_p$, djelitelji nule i kompleksni brojevi $\\mathbb{C}$.',
+        questions: [
+          {
+            stem: 'Koliki je multiplikativni inverz $2^{-1}$ u konačnom polju $\\mathbb{Z}_5$?',
+            options: ['$2$', '$3$', '$4$', 'Ne postoji'],
+            correct: 1,
+            explanations: [
+              'Netočno: $2 \\cdot 2 = 4 \\not\\equiv 1 \\pmod 5$.',
+              'Točno! $2 \\cdot 3 = 6 \\equiv 1 \\pmod 5$.',
+              'Netočno: $2 \\cdot 4 = 8 \\equiv 3 \\pmod 5$.',
+              'Netočno: $5$ je prost broj, pa svaki nenul-element u $\\mathbb{Z}_5$ ima inverz.'
+            ],
+            hints: [
+              'Tražimo $x \\in \\{1,2,3,4\\}$ takav da $2x \\equiv 1 \\pmod 5$.',
+              'Isprobaj $2 \\cdot 1 = 2$, $2 \\cdot 2 = 4$, $2 \\cdot 3 = 6$.',
+              'Koliki je ostatak pri dijeljenju broja $6$ s $5$?'
+            ]
+          },
+          {
+            stem: 'Koliki je realni i imaginarni dio broja $z = \\frac{1}{1 + i}$?',
+            options: [
+              '$\\operatorname{Re}(z) = \\frac{1}{2},\\ \\operatorname{Im}(z) = -\\frac{1}{2}$',
+              '$\\operatorname{Re}(z) = \\frac{1}{2},\\ \\operatorname{Im}(z) = \\frac{1}{2}$',
+              '$\\operatorname{Re}(z) = 1,\\ \\operatorname{Im}(z) = -1$',
+              '$\\operatorname{Re}(z) = \\frac{1}{2},\\ \\operatorname{Im}(z) = -\\frac{1}{2}i$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $\\frac{1}{1+i} = \\frac{1-i}{(1+i)(1-i)} = \\frac{1-i}{2} = \\frac{1}{2} - \\frac{1}{2}i$.',
+              'Netočno: konjugirani broj od $1+i$ je $1-i$ (minus u brojniku!).',
+              'Netočno: zaboravio si podijeliti s $|1+i|^2 = 1^2 + 1^2 = 2$.',
+              'Netočno (česta zamka!): $\\operatorname{Im}(z)$ je REALAN broj bez $i$.'
+            ],
+            hints: [
+              'Pomnoži brojnik i nazivnik s konjugiranim nazivnikom $1 - i$.',
+              'U nazivniku dobiješ $(1+i)(1-i) = 1 - i^2 = 2$.',
+              'Pazi: imaginarni dio je koeficijent uz $i$, bez samog $i$!'
+            ]
+          },
+          {
+            stem: 'Zašto je skup $\\mathbb{Q}(\\sqrt{2}) = \\{a + b\\sqrt{2} : a, b \\in \\mathbb{Q}\\}$ zatvoren na inverze nenul-elemenata?',
+            options: [
+              'Jer je $a^2 + 2b^2 > 0$.',
+              'Jer je $\\frac{1}{a+b\\sqrt{2}} = \\frac{a - b\\sqrt{2}}{a^2 - 2b^2}$, a $a^2 - 2b^2 \\neq 0$ zbog iracionalnosti $\\sqrt{2}$.',
+              'Jer je svaki realan broj racionalan.',
+              'Nije zatvoren na inverze.'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: racionalizacija daje $a^2 - 2b^2$ (razliku kvadrata!), ne zbroj.',
+              'Točno! Racionalizacijom nazivnika dobivamo oblik $c + d\\sqrt{2}$ s $c, d \\in \\mathbb{Q}$, a nazivnik nije $0$ jer $\\sqrt{2} \\notin \\mathbb{Q}$.',
+              'Netočno: $\\sqrt{2}$ je iracionalan.',
+              'Netočno: $\\mathbb{Q}(\\sqrt{2})$ jest polje!'
+            ],
+            hints: [
+              'Proširi razlomak $\\frac{1}{a + b\\sqrt{2}}$ s $a - b\\sqrt{2}$.',
+              'U nazivniku dobiješ $a^2 - 2b^2$.',
+              'Može li za racionalne $a, b$ (ne oba nula) biti $a^2 = 2b^2$?'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'q03', isTest: false, badge: 'Lekcija 03',
+        title: '03. Vektori, ravnine i potprostori',
+        desc: 'Skalarni i vektorski produkt, jednadžba ravnine i provjera potprostora.',
+        questions: [
+          {
+            stem: 'Za vektore $\\vec{a} = (1, 2, -1)$ i $\\vec{b} = (2, -1, 0)$, čemu je jednak $\\vec{a} \\cdot \\vec{b}$ i što to znači?',
+            options: [
+              '$0$ — vektori su okomiti ($\\vec{a} \\perp \\vec{b}$)',
+              '$0$ — vektori su kolinearni ($\\vec{a} \\parallel \\vec{b}$)',
+              '$4$ — vektori zatvaraju šiljasti kut',
+              '$-1$ — vektori zatvaraju tupi kut'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $1\\cdot 2 + 2\\cdot(-1) + (-1)\\cdot 0 = 2 - 2 + 0 = 0$, pa su vektori okomiti.',
+              'Netočno: kolinearnost znači $\\vec{a} \\times \\vec{b} = \\vec{0}$, ne $\\vec{a}\\cdot\\vec{b} = 0$.',
+              'Netočno: provjeri predznak drugog člana $2 \\cdot (-1) = -2$.',
+              'Netočno: zadnji član je $(-1)\\cdot 0 = 0$.'
+            ],
+            hints: [
+              'Skalarni produkt je $a_1 b_1 + a_2 b_2 + a_3 b_3$.',
+              'Izračunaj $1\\cdot 2 + 2\\cdot(-1) + (-1)\\cdot 0$.',
+              'Kad je $\\cos\\varphi = 0$, kut između vektora je $90^\\circ$.'
+            ]
+          },
+          {
+            stem: 'Koja je jednadžba ravnine kroz točku $P(1, 0, -1)$ s vektorom normale $\\vec{n} = (2, -3, 1)$?',
+            options: [
+              '$2x - 3y + z - 1 = 0$',
+              '$2x - 3y + z + 1 = 0$',
+              '$x - z = 0$',
+              '$2x - 3y + z - 3 = 0$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $2(x-1) - 3(y-0) + 1(z+1) = 2x - 2 - 3y + z + 1 = 2x - 3y + z - 1 = 0$.',
+              'Netočno: provjeri uvrštavanjem točke $P(1,0,-1)$: $2(1)-0+(-1)+1 = 2 \\neq 0$.',
+              'Netočno: to nije normala $(2,-3,1)$.',
+              'Netočno: provjeri predznak u $z - (-1) = z + 1$.'
+            ],
+            hints: [
+              'Formula ravnine je $A(x-x_0) + B(y-y_0) + C(z-z_0) = 0$.',
+              'Uvrsti $(A,B,C)=(2,-3,1)$ i $(x_0,y_0,z_0)=(1,0,-1)$.',
+              'Najbrža provjera: uvrsti točku $P(1,0,-1)$ u ponuđene jednadžbe!'
+            ]
+          },
+          {
+            stem: 'Zašto skup $W = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (prikazan na slici) NIJE potprostor od $\\mathbb{R}^2$?',
+            svg: '<svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="210" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">Skup W = {(x, y) : xy = 0} (obje koordinatne osi)</text><line x1="70" y1="115" x2="350" y2="115" stroke="#4f46e5" stroke-width="4"/><line x1="170" y1="34" x2="170" y2="162" stroke="#4f46e5" stroke-width="4"/><circle cx="170" cy="115" r="4.5" fill="#1e293b"/><circle cx="240" cy="115" r="5.5" fill="#10b981"/><text x="240" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">u=(1,0) ∈ W</text><circle cx="170" cy="55" r="5.5" fill="#10b981"/><text x="122" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#059669">v=(0,1) ∈ W</text><line x1="240" y1="115" x2="240" y2="55" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4,3"/><line x1="170" y1="55" x2="240" y2="55" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4,3"/><circle cx="240" cy="55" r="6" fill="#ef4444"/><text x="305" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">u+v = (1,1) ∉ W!</text></svg>',
+            options: [
+              'Jer $(0,0) \\notin W$.',
+              'Jer nije zatvoren na množenje skalarom.',
+              'Jer nije zatvoren na zbrajanje: $(1,0) \\in W$ i $(0,1) \\in W$, ali $(1,1) \\notin W$.',
+              'Zapravo jest potprostor.'
+            ],
+            correct: 2,
+            explanations: [
+              'Netočno: $(0,0)$ jest u $W$ jer $0\\cdot 0 = 0$.',
+              'Netočno: ako $xy=0$, onda $(\\alpha x)(\\alpha y) = \\alpha^2 xy = 0$.',
+              'Točno! Unija $x$-osi i $y$-osi nije zatvorena na zbrajanje.',
+              'Netočno: potprostor mora biti zatvoren na zbrajanje.'
+            ],
+            hints: [
+              'Provjeri $(0,0) \\in W$: vrijedi $0 \\cdot 0 = 0$.',
+              'Uzmi jedan vektor na $x$-osi i jedan na $y$-osi.',
+              'Zbroji $(1,0) + (0,1)$ i provjeri je li umnožak koordinata jednak $0$.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'q04', isTest: false, badge: 'Lekcija 04',
+        title: '04. Nezavisnost, baza i koordinate',
+        desc: 'Linearna nezavisnost, dimenzija potprostora i koordinate u bazi.',
+        questions: [
+          {
+            stem: 'Ako je $B = ((1, 1), (1, -1))$ baza od $\\mathbb{R}^2$, kolike su koordinate vektora $v = (4, 2)$ u bazi $B$?',
+            svg: '<svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><line x1="40" y1="115" x2="380" y2="115" stroke="#94a3b8" stroke-width="1.2"/><line x1="100" y1="162" x2="100" y2="22" stroke="#94a3b8" stroke-width="1.2"/><line x1="100" y1="115" x2="150" y2="65" stroke="#10b981" stroke-width="3"/><circle cx="150" cy="65" r="4" fill="#10b981"/><text x="134" y="58" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#059669">b₁=(1,1)</text><line x1="100" y1="115" x2="150" y2="160" stroke="#0ea5e9" stroke-width="3"/><circle cx="150" cy="160" r="4" fill="#0ea5e9"/><text x="158" y="160" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#0284c7">b₂=(1,-1)</text><line x1="100" y1="115" x2="300" y2="15" stroke="#f59e0b" stroke-width="3"/><circle cx="300" cy="15" r="4.5" fill="#d97706"/><text x="310" y="24" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#b45309">v=(4,2)</text><text x="295" y="148" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#475569">v = α₁b₁ + α₂b₂ → [v]_B = ?</text></svg>',
+            options: [
+              '$[v]_B = \\begin{pmatrix} 3 \\\\ 1 \\end{pmatrix}$',
+              '$[v]_B = \\begin{pmatrix} 1 \\\\ 3 \\end{pmatrix}$',
+              '$[v]_B = \\begin{pmatrix} 4 \\\\ 2 \\end{pmatrix}$',
+              '$[v]_B = \\begin{pmatrix} 2 \\\\ 2 \\end{pmatrix}$'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $3(1,1) + 1(1,-1) = (3+1, 3-1) = (4, 2)$.',
+              'Netočno: $1(1,1) + 3(1,-1) = (4, -2) \\neq (4,2)$.',
+              'Netočno: $(4,2)$ su koordinate u kanonskoj bazi, ne u bazi $B$.',
+              'Netočno: $2(1,1) + 2(1,-1) = (4, 0) \\neq (4,2)$.'
+            ],
+            hints: [
+              'Postavi jednadžbu $\\alpha_1(1,1) + \\alpha_2(1,-1) = (4,2)$.',
+              'Dobiješ sustav $\\alpha_1 + \\alpha_2 = 4$ i $\\alpha_1 - \\alpha_2 = 2$.',
+              'Zbroji dvije jednadžbe da dobiješ $2\\alpha_1 = 6$.'
+            ]
+          },
+          {
+            stem: 'Kolika je dimenzija potprostora $W = \\{(x,y,z,w) \\in \\mathbb{R}^4 : x + y - z = 0\\}$?',
+            options: ['$1$', '$2$', '$3$', '$4$'],
+            correct: 2,
+            explanations: [
+              'Netočno: jedna jednadžba smanjuje dimenziju za $1$, ne na $1$.',
+              'Netočno: dimenzija 2 bi bila kad bismo imali 2 nezavisne jednadžbe.',
+              'Točno! U $\\mathbb{R}^4$ imamo $4$ varijable i $1$ linearnu jednadžbu $\\implies 4 - 1 = 3$ slobodne varijable.',
+              'Netočno: $W$ je pravi potprostor od $\\mathbb{R}^4$, pa $\\dim W < 4$.'
+            ],
+            hints: [
+              'Izrazi $x = z - y$.',
+              'Koje varijable ostaju potpuno slobodne?',
+              'Slobodne su $y, z, w$ — ukupno 3 parametra!'
+            ]
+          },
+          {
+            stem: 'Je li skup $\\{(1, 2, 3), (0, 0, 0), (4, 5, 6)\\}$ u $\\mathbb{R}^3$ linearno nezavisan?',
+            options: [
+              'Da, jer ima 3 vektora u $\\mathbb{R}^3$.',
+              'Ne, jer svaki skup koji sadrži nulvektor je linearno zavisan.',
+              'Da, jer $(1,2,3)$ i $(4,5,6)$ nisu proporcionalni.',
+              'Ne može se odrediti.'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: 3 vektora u $\\mathbb{R}^3$ nisu automatski nezavisna.',
+              'Točno! Možemo uzeti $0\\cdot(1,2,3) + 1\\cdot(0,0,0) + 0\\cdot(4,5,6) = 0$ (netrivijalna kombinacija!).',
+              'Netočno: prisutnost nulvektora automatski ruši nezavisnost.',
+              'Netočno: odgovor je odmah jasan bez računanja.'
+            ],
+            hints: [
+              'Pogledaj srednji vektor u skupu!',
+              'U jednadžbi $\\alpha_1 v_1 + \\alpha_2 \\cdot 0 + \\alpha_3 v_3 = 0$, može li $\\alpha_2$ biti različit od $0$?',
+              'Ako uzmeš $\\alpha_1 = 0, \\alpha_2 = 1, \\alpha_3 = 0$, dobiš netrivijalno rješenje!'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'q05', isTest: false, badge: 'Lekcija 05',
+        title: '05. Matrice, Gauss i inverz',
+        desc: 'Množenje matrica, rang, Gaussova eliminacija i matrične jednadžbe.',
+        questions: [
+          {
+            stem: 'Ako je $A$ matrica tipa $2 \\times 3$, a $B$ tipa $3 \\times 4$, kojeg je tipa produkt $AB$?',
+            options: ['$3 \\times 3$', '$2 \\times 4$', '$4 \\times 2$', 'Produkt ne postoji'],
+            correct: 1,
+            explanations: [
+              'Netočno: unutarnje dimenzije ($3$) se „ponište”, ostaju vanjske.',
+              'Točno! $(2 \\times 3) \\cdot (3 \\times 4) = (2 \\times 4)$.',
+              'Netočno: obrnuo si retke i stupce.',
+              'Netočno: broj stupaca od $A$ ($3$) jednak je broju redaka od $B$ ($3$), pa produkt postoji.'
+            ],
+            hints: [
+              'Zapiši dimenzije jednu do druge: $(2 \\times 3)(3 \\times 4)$.',
+              'Unutarnji brojevi moraju biti jednaki ($3 = 3$).',
+              'Rezultat ima vanjske dimenzije!'
+            ]
+          },
+          {
+            stem: 'Ako je $A$ regularna matrica i vrijedi $XA = B$, čemu je jednaka nepoznata matrica $X$?',
+            options: ['$X = A^{-1} B$', '$X = B A^{-1}$', '$X = B - A$', '$X = A B^{-1}$'],
+            correct: 1,
+            explanations: [
+              'Netočno! Množenje matrica nije komutativno — ako množiš $A^{-1}$ slijeva, dobiješ $A^{-1}XA$, a ne $X$.',
+              'Točno! Množimo obje strane s $A^{-1}$ ZDESNA: $X A A^{-1} = B A^{-1} \\implies X = B A^{-1}$.',
+              'Netočno: to bi vrijedilo za zbrajanje $X + A = B$.',
+              'Netočno: $B$ ne mora ni biti regularna!'
+            ],
+            hints: [
+              'S koje strane matrice $X$ stoji matrica $A$?',
+              'Da bi se $A$ poništila s $A^{-1}$, moraš pomnožiti s $A^{-1}$ s DESNE strane.',
+              'Što napraviš na lijevoj strani jednadžbe, moraš s iste (desne) strane napraviti i na desnoj strani!'
+            ]
+          },
+          {
+            stem: 'Koliki je inverz matrice $A = \\begin{pmatrix} 2 & 1 \\\\ 5 & 3 \\end{pmatrix}$?',
+            options: [
+              '$\\begin{pmatrix} 3 & -1 \\\\ -5 & 2 \\end{pmatrix}$',
+              '$\\begin{pmatrix} 3 & 1 \\\\ 5 & 2 \\end{pmatrix}$',
+              '$\\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}$',
+              'Matrica nema inverz'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! $\\det(A) = 6 - 5 = 1$, zamijenimo dijagonalu i promijenimo predznake izvan dijagonale.',
+              'Netočno: zaboravio si promijeniti predznake izvan glavne dijagonale.',
+              'Netočno: zaboravio si zamijeniti elemente na glavnoj dijagonali ($2$ i $3$).',
+              'Netočno: $\\det(A) = 1 \\neq 0$, pa je regularna.'
+            ],
+            hints: [
+              'Izračunaj $\\det(A) = 2\\cdot 3 - 1\\cdot 5$.',
+              'Formula za $2\\times 2$ inverz: $\\frac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.',
+              'Provjeri množenjem $A \\cdot A^{-1} = I_2$!'
+            ]
+          },
+          {
+            stem: 'Na slici je proširena matrica $[A \\mid b]$ sustava s $3$ nepoznanice nakon Gaussove eliminacije. Koliki je rang $r(A)$ i koliko sustav ima rješenja?',
+            svg: '<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="210" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">Stepenasti oblik (REF) proširene matrice [A | b]</text><rect x="95" y="34" width="230" height="98" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><line x1="255" y1="40" x2="255" y2="126" stroke="#64748b" stroke-width="1.5"/><circle cx="130" cy="54" r="11" fill="#4f46e5"/><text x="130" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">1</text><text x="175" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e293b">2</text><text x="220" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#d97706">-1</text><text x="288" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e293b">3</text><text x="130" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">0</text><circle cx="175" cy="84" r="11" fill="#4f46e5"/><text x="175" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">1</text><text x="220" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#d97706">4</text><text x="288" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1e293b">1</text><text x="130" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">0</text><text x="175" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">0</text><text x="220" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">0</text><text x="288" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#10b981">0</text></svg>',
+            options: [
+              '$r(A) = 2$, beskonačno mnogo rješenja ($1$ slobodna varijabla)',
+              '$r(A) = 3$, jedinstveno rješenje',
+              '$r(A) = 2$, sustav nema rješenja',
+              '$r(A) = 1$, beskonačno mnogo rješenja ($2$ slobodne varijable)'
+            ],
+            correct: 0,
+            explanations: [
+              'Točno! Matrica ima $2$ pivota (plavi krugovi), pa je $r(A) = r([A\\mid b]) = 2 < n = 3 \\implies$ beskonačno mnogo rješenja s $3 - 2 = 1$ slobodnom varijablom.',
+              'Netočno: zadnji redak su same nule, pa postoje samo $2$ pivota, ne $3$.',
+              'Netočno: zadnji redak je $[0\\ 0\\ 0 \\mid 0]$ (nije kontradikcija!), pa je $r(A) = r([A\\mid b]) = 2$.',
+              'Netočno: postoje $2$ nenul-retka (2 pivota), pa je $r(A) = 2$.'
+            ],
+            hints: [
+              'Prebroji koliko nenul-redaka (pivota) ima matrica $A$ lijevo od crte.',
+              'Provjeri je li u zadnjem retku desno od crte $0$ ili nenul-broj.',
+              'Primijeni Kronecker–Capellijev teorem: $r(A) = r([A\\mid b]) = 2 < 3$.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'q06', isTest: false, badge: 'Lekcija 06',
+        title: '06. Determinante i Cramer',
+        desc: 'Svojstva determinanti, Laplaceov razvoj i Cramerovo pravilo.',
+        questions: [
+          {
+            stem: 'Što se dogodi s determinantom kvadratne matrice ako u njoj zamijenimo 1. i 3. redak?',
+            options: [
+              'Ostaje ista.',
+              'Mijenja predznak ($\\det \\to -\\det$).',
+              'Postaje jednaka $0$.',
+              'Množi se s $3$.'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: determinanta ostaje ista samo kad retku dodamo višekratnik drugog retka.',
+              'Točno! Svaka zamjena dvaju redaka (ili stupaca) mijenja predznak determinante.',
+              'Netočno: postaje $0$ samo ako su dva retka jednaka ili proporcionalna.',
+              'Netočno: redni broj retka ne množi determinantu.'
+            ],
+            hints: [
+              'Zamjena dvaju redaka odgovara transpoziciji permutacije (neparna permutacija).',
+              'Predznak neparne permutacije je $-1$.',
+              'Dakle $\\det$ promijeni predznak!'
+            ]
+          },
+          {
+            stem: 'Kolika je determinanta gornje trokutaste matrice $\\begin{pmatrix} 2 & 5 & -7 \\\\ 0 & -3 & 4 \\\\ 0 & 0 & 5 \\end{pmatrix}$?',
+            options: ['$4$', '$-30$', '$30$', '$0$'],
+            correct: 1,
+            explanations: [
+              'Netočno: to je zbroj elemenata na dijagonali (trag), ne determinanta!',
+              'Točno! Determinanta trokutaste matrice je produkt dijagonalnih elemenata: $2 \\cdot (-3) \\cdot 5 = -30$.',
+              'Netočno: pazi na minus kod $-3$!',
+              'Netočno: nijedan element na glavnoj dijagonali nije $0$.'
+            ],
+            hints: [
+              'Za trokutastu matricu ne trebaš Sarrusovo pravilo.',
+              'Razvij po 1. stupcu: ostaje $2 \\cdot \\begin{vmatrix} -3 & 4 \\\\ 0 & 5 \\end{vmatrix}$.',
+              'Pomnoži elemente na glavnoj dijagonali!'
+            ]
+          },
+          {
+            stem: 'Ako je $\\det(A) = 5$ i $\\det(B) = -2$ (obje $3\\times 3$), koliko iznosi $\\det(A^{-1} B^T)$?',
+            options: ['$-10$', '$-\\frac{2}{5}$', '$\\frac{2}{5}$', '$-\\frac{5}{2}$'],
+            correct: 1,
+            explanations: [
+              'Netočno: to je $\\det(AB)$, a u zadatku imamo $A^{-1}$.',
+              'Točno! $\\det(A^{-1} B^T) = \\frac{1}{\\det(A)} \\cdot \\det(B) = \\frac{-2}{5}$.',
+              'Netočno: transponiranje ne mijenja predznak od $\\det(B) = -2$.',
+              'Netočno: zamijenio si brojnik i nazivnik.'
+            ],
+            hints: [
+              'Primijeni Binet–Cauchyjev teorem: $\\det(XY) = \\det(X)\\det(Y)$.',
+              'Koliko je $\\det(A^{-1})$ i koliko je $\\det(B^T)$?',
+              '$\\det(A^{-1}) = 1/5$, a $\\det(B^T) = \\det(B) = -2$.'
+            ]
+          },
+          {
+            stem: 'Matrica $A$ preslikava jedinični kvadrat u paralelogram razapet stupcima $(3, 1)^T$ i $(1, 2)^T$ (na slici). Kolika je površina paralelograma $|\\det(A)|$?',
+            svg: '<svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="170" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><line x1="65" y1="142" x2="365" y2="142" stroke="#94a3b8" stroke-width="1.2"/><line x1="90" y1="158" x2="90" y2="18" stroke="#94a3b8" stroke-width="1.2"/><polygon points="90,142 240,102 290,22 140,62" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/><text x="190" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#92400e">P = |det(A)| = ?</text><line x1="90" y1="142" x2="240" y2="102" stroke="#4f46e5" stroke-width="3"/><circle cx="240" cy="102" r="4" fill="#4f46e5"/><text x="250" y="114" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#4f46e5">(3, 1)ᵀ</text><line x1="90" y1="142" x2="140" y2="62" stroke="#10b981" stroke-width="3"/><circle cx="140" cy="62" r="4" fill="#10b981"/><text x="108" y="54" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#059669">(1, 2)ᵀ</text></svg>',
+            options: ['$5$', '$7$', '$6$', '$3$'],
+            correct: 0,
+            explanations: [
+              'Točno! $A = \\begin{pmatrix} 3 & 1 \\\\ 1 & 2 \\end{pmatrix}$, pa je $\\det(A) = 3\\cdot 2 - 1\\cdot 1 = 6 - 1 = 5$.',
+              'Netočno: zbrojio si $6 + 1$ umjesto oduzeo $ad - bc$.',
+              'Netočno: zaboravio si oduzeti sporednu dijagonalu $1\\cdot 1 = 1$.',
+              'Netočno: provjeri formulu $\\det = ad - bc$.'
+            ],
+            hints: [
+              'Složi zadane vektore u stupce matrice $A = \\begin{pmatrix} 3 & 1 \\\\ 1 & 2 \\end{pmatrix}$.',
+              'Primijeni formulu za $2\\times 2$ determinantu: $ad - bc$.',
+              'Izračunaj $3 \\cdot 2 - 1 \\cdot 1$.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'q07', isTest: false, badge: 'Lekcija 07',
+        title: '07. Operatori i promjena baze',
+        desc: 'Linearnost, matrični zapis operatora, matrica prijelaza $P$ i sličnost.',
+        questions: [
+          {
+            stem: 'Koje od sljedećih preslikavanja $A : \\mathbb{R}^2 \\to \\mathbb{R}^2$ NIJE linearan operator?',
+            options: [
+              '$A(x, y) = (2x - y, 3y)$',
+              '$A(x, y) = (y, x)$',
+              '$A(x, y) = (x + 1, y)$',
+              '$A(x, y) = (0, 0)$'
+            ],
+            correct: 2,
+            explanations: [
+              'Netočno: svaka komponenta je homogena linearna kombinacija od $x$ i $y$.',
+              'Netočno: zrcaljenje preko $y=x$ je linearan operator.',
+              'Točno! $A(0,0) = (1, 0) \\neq (0,0)$, a svaki linearni operator mora slati nulu u nulu!',
+              'Netočno: nul-operator jest linearan operator.'
+            ],
+            hints: [
+              'Najbrži test linearnosti: izračunaj $A(0, 0)$ za svaku opciju!',
+              'Za svaki linearni operator mora vrijediti $A(0) = 0$.',
+              'Koji operator dodaje konstantu $+1$?'
+            ]
+          },
+          {
+            stem: 'Ako je $P$ matrica prijelaza iz stare baze $B$ u novu bazu $B\'$, kako je povezana matrica operatora $[A]_{B\'}$ s $[A]_B$?',
+            svg: '<svg viewBox="0 0 440 150" xmlns="http://www.w3.org/2000/svg"><rect width="440" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="35" y="18" width="105" height="32" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/><text x="87" y="39" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#065f46">[v]_B\'</text><rect x="300" y="18" width="105" height="32" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/><text x="352" y="39" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#065f46">[A(v)]_B\'</text><rect x="35" y="102" width="105" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="87" y="123" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#312e81">[v]_B</text><rect x="300" y="102" width="105" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/><text x="352" y="123" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#312e81">[A(v)]_B</text><line x1="145" y1="34" x2="294" y2="34" stroke="#10b981" stroke-width="2.2" stroke-dasharray="5,3"/><text x="220" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#059669">[A]_B\' = ?</text><line x1="87" y1="52" x2="87" y2="98" stroke="#4f46e5" stroke-width="2.2"/><text x="72" y="80" text-anchor="end" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#4f46e5">1) P ↓</text><line x1="145" y1="118" x2="294" y2="118" stroke="#0ea5e9" stroke-width="2.2"/><text x="220" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#0284c7">2) [A]_B →</text><line x1="352" y1="98" x2="352" y2="52" stroke="#4f46e5" stroke-width="2.2"/><text x="364" y="80" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#4f46e5">↑ 3) P⁻¹</text></svg>',
+            options: [
+              '$[A]_{B\'} = P [A]_B P^{-1}$',
+              '$[A]_{B\'} = P^{-1} [A]_B P$',
+              '$[A]_{B\'} = P^T [A]_B P$',
+              '$[A]_{B\'} = P [A]_B$'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno (najčešća zamka!): zamijenio si mjesta $P$ i $P^{-1}$!',
+              'Točno! Uvijek zapamti: $P^{-1}$ ide SLIJEVA, $P$ ide ZDESNA: $[A]_{B\'} = P^{-1} [A]_B P$.',
+              'Netočno: $P^T = P^{-1}$ vrijedi samo za ortogonalne matrice prijelaza.',
+              'Netočno: nedostaje množenje s lijeve strane za prebacivanje slike u bazu $B\'$.'
+            ],
+            hints: [
+              'Veza koordinata je $[v]_B = P [v]_{B\'}$, tj. $[v]_{B\'} = P^{-1} [v]_B$.',
+              'Kreni od $[A(v)]_{B\'} = P^{-1} [A(v)]_B = P^{-1} [A]_B [v]_B$.',
+              'Zamijeni $[v]_B = P [v]_{B\'}$ i očitaj matricu ispred $[v]_{B\'}$!'
+            ]
+          },
+          {
+            stem: 'Zadan je operator $A : \\mathbb{R}^2 \\to \\mathbb{R}^2$, $A(x,y) = (x + 2y, 3x - y)$. Što je prvi STUPAC matrice $[A]$ u kanonskoj bazi?',
+            options: [
+              '$\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$',
+              '$\\begin{pmatrix} 1 \\\\ 3 \\end{pmatrix}$',
+              '$\\begin{pmatrix} 2 \\\\ -1 \\end{pmatrix}$',
+              '$\\begin{pmatrix} 3 \\\\ -1 \\end{pmatrix}$'
+            ],
+            correct: 1,
+            explanations: [
+              'Netočno: $(1, 2)$ je prvi REDAK matrice, ne stupac!',
+              'Točno! Prvi stupac je slika $A(e_1) = A(1, 0) = (1, 3)^T$.',
+              'Netočno: $(2, -1)^T$ je drugi stupac, tj. $A(0, 1)$.',
+              'Netočno: $(3, -1)$ je drugi redak matrice.'
+            ],
+            hints: [
+              'Stupci matrice $[A]$ su slike baznih vektora $A(e_1)$ i $A(e_2)$.',
+              'Izračunaj $A(1, 0)$.',
+              'Zapiši rezultat kao stupac!'
+            ]
+          }
+        ]
+      }
+    ];
+
+    const SCORES_KEY = 'la1_quiz_scores';
+    function getScores() {
+      try { return JSON.parse(window.__safeStore.getItem(SCORES_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveScore(id, score, total) {
+      const s = getScores();
+      if (!s[id] || score > s[id].best) {
+        s[id] = { best: score, total };
+        window.__safeStore.setItem(SCORES_KEY, JSON.stringify(s));
+      }
+    }
+
+    const menuView = document.getElementById('menuView');
+    const runnerView = document.getElementById('runnerView');
+    const testGrid = document.getElementById('testGrid');
+    const quizGrid = document.getElementById('quizGrid');
+    const questionArea = document.getElementById('questionArea');
+    const summaryArea = document.getElementById('summaryArea');
+    const timerBox = document.getElementById('timerBox');
+
+    let activeQuiz = null;
+    let qIdx = 0;
+    let score = 0;
+    let answered = false;
+    let hintLvl = 0;
+    let timerId = null;
+    let timeLeft = 0;
+
+    function renderMenu() {
+      const scores = getScores();
+      testGrid.innerHTML = '';
+      quizGrid.innerHTML = '';
+      QUIZZES.forEach((qz) => {
+        const sc = scores[qz.id];
+        const card = document.createElement('div');
+        card.className = 'q-card' + (qz.isTest ? ' test-card' : '');
+        card.innerHTML = `
+          <div class="top-row">
+            <span class="pill ${qz.isTest ? 'pill-warn' : ''}">${qz.badge}</span>
+            ${sc ? `<span class="score-tag">Najbolje: ${sc.best}/${sc.total}</span>` : ''}
+          </div>
+          <div class="q-title">${qz.title}</div>
+          <div class="q-desc">${qz.desc}</div>
+        `;
+        card.addEventListener('click', () => startQuiz(qz));
+        (qz.isTest ? testGrid : quizGrid).appendChild(card);
+      });
+      renderMath(menuView);
+    }
+
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      timerBox.textContent = `⏱️ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startQuiz(qz) {
+      activeQuiz = qz;
+      qIdx = 0;
+      score = 0;
+      stopTimer();
+      document.getElementById('runnerTitle').textContent = qz.title;
+      menuView.classList.add('hidden');
+      runnerView.classList.remove('hidden');
+      summaryArea.classList.add('hidden');
+      questionArea.classList.remove('hidden');
+
+      if (qz.isTest && qz.timeSec) {
+        timeLeft = qz.timeSec;
+        timerBox.classList.remove('hidden');
+        updateTimerUI();
+        timerId = setInterval(() => {
+          timeLeft--;
+          updateTimerUI();
+          if (timeLeft <= 0) {
+            stopTimer();
+            showSummary(true);
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add('hidden');
+      }
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      hintLvl = 0;
+      const q = activeQuiz.questions[qIdx];
+      const total = activeQuiz.questions.length;
+
+      questionArea.innerHTML = `
+        <div class="question-box">
+          <div class="q-meta">Pitanje ${qIdx + 1} / ${total} • Bodovi: ${score}</div>
+          <div class="q-stem">${q.stem}</div>
+          ${q.svg ? `<div class="q-visual">${q.svg}</div>` : ''}
+          <div class="opt-list" id="optList">
+            ${q.options.map((o, i) => `<button class="opt-btn" data-i="${i}"><strong>${String.fromCharCode(65 + i)}.</strong> ${o}</button>`).join('')}
+          </div>
+          <div id="explainSlot"></div>
+          <div class="hint-area">
+            <button id="hintBtn" class="btn btn-outline" style="font-size:0.82rem; padding:7px 11px;">💡 Pomoć (0/3)</button>
+            <div id="hintsSlot"></div>
+          </div>
+          <div class="actions">
+            <span></span>
+            <button id="nextBtn" class="btn hidden">${qIdx + 1 < total ? 'Sljedeće pitanje →' : 'Završi i vidi rezultat'}</button>
+          </div>
+        </div>
+      `;
+
+      let hadWrong = false;
+      const optBtns = [...questionArea.querySelectorAll('.opt-btn')];
+      optBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (answered || btn.disabled) return;
+          const picked = Number(btn.dataset.i);
+          const isRight = picked === q.correct;
+          const exp = document.getElementById('explainSlot');
+
+          if (!isRight) {
+            hadWrong = true;
+            btn.disabled = true;
+            btn.classList.add('wrong');
+            exp.innerHTML = `
+              <div class="explain-box err">
+                <strong>✗ Netočno (${String.fromCharCode(65 + picked)}):</strong> ${q.explanations[picked]}
+                <div style="margin-top:6px;font-size:0.84rem;color:var(--text-muted);">Pokušaj ponovno s preostalim opcijama ili klikni <strong>💡 Pomoć</strong>.</div>
+              </div>
+            `;
+            renderMath(exp);
+            return;
+          }
+
+          answered = true;
+          if (!hadWrong) score++;
+          optBtns.forEach((b) => { b.disabled = true; });
+          btn.classList.add('correct');
+          const metaEl = questionArea.querySelector('.q-meta');
+          if (metaEl) metaEl.textContent = `Pitanje ${qIdx + 1} / ${total} • Bodovi: ${score}`;
+
+          exp.innerHTML = `
+            <div class="explain-box ok">
+              <strong>✓ Točno!</strong> ${q.explanations[picked]}
+            </div>
+          `;
+          document.getElementById('nextBtn').classList.remove('hidden');
+          renderMath(exp);
+        });
+      });
+
+      const hintBtn = document.getElementById('hintBtn');
+      const hintsSlot = document.getElementById('hintsSlot');
+      hintBtn.addEventListener('click', () => {
+        if (hintLvl >= q.hints.length) return;
+        const div = document.createElement('div');
+        div.className = 'hint-box';
+        div.innerHTML = `<strong>Razina ${hintLvl + 1}:</strong> ${q.hints[hintLvl]}`;
+        hintsSlot.appendChild(div);
+        renderMath(div);
+        hintLvl++;
+        hintBtn.textContent = hintLvl >= q.hints.length ? '💡 Sve pomoći prikazane (3/3)' : `💡 Pomoć (${hintLvl}/3)`;
+        if (hintLvl >= q.hints.length) hintBtn.disabled = true;
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        qIdx++;
+        if (qIdx < total) renderQuestion();
+        else showSummary(false);
+      });
+
+      renderMath(questionArea);
+    }
+
+    function showSummary(timedOut) {
+      stopTimer();
+      const total = activeQuiz.questions.length;
+      saveScore(activeQuiz.id, score, total);
+      const pct = Math.round((score / total) * 100);
+      questionArea.classList.add('hidden');
+      summaryArea.classList.remove('hidden');
+      summaryArea.innerHTML = `
+        <div class="summary-card">
+          <div style="font-size:2rem;">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div>
+          <h2>${timedOut ? 'Vrijeme je isteklo!' : 'Završeno!'}</h2>
+          <div class="big-score">${score} / ${total} (${pct}%)</div>
+          <p style="color:var(--text-muted);">
+            ${activeQuiz.isTest
+              ? (score >= 3 ? 'Odličan rezultat za UNIRI teorijski test (5 bodova)!' : 'Ponovi definicije iz lekcija i pokušaj ponovno!')
+              : (pct >= 80 ? 'Sjajno razumijevanje ove cjeline!' : 'Pogledaj još jednom objašnjenja i lekciju pa ponovi kviz.')}
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+            <button id="retryBtn" class="btn">↻ Pokušaj ponovno</button>
+            <button id="backMenuBtn" class="btn btn-outline">← Svi kvizovi</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('retryBtn').addEventListener('click', () => startQuiz(activeQuiz));
+      document.getElementById('backMenuBtn').addEventListener('click', exitToMenu);
+    }
+
+    function exitToMenu() {
+      stopTimer();
+      runnerView.classList.add('hidden');
+      menuView.classList.remove('hidden');
+      renderMenu();
+    }
+
+    document.getElementById('exitBtn').addEventListener('click', exitToMenu);
+    window.addEventListener('load', renderMenu);
+    renderMenu();
+  </script>
+<script src="../hub_xp_bridge.js"></script>
+</body>
+</html>
