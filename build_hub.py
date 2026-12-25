@@ -111,6 +111,18 @@ def main():
     with open(os.path.join(SITE_DIR, "hub_xp_bridge.js"), "w", encoding="utf-8") as f:
         f.write(bridge_js)
 
+    # Copy local static assets (e.g. click-to-play video poster thumbnails for offline PWA cache)
+    assets_src = os.path.join(HUB_DIR, "assets")
+    assets_dst = os.path.join(SITE_DIR, "assets")
+    bundled_assets = []
+    if os.path.isdir(assets_src):
+        os.makedirs(assets_dst, exist_ok=True)
+        for fname in sorted(os.listdir(assets_src)):
+            src_f = os.path.join(assets_src, fname)
+            if os.path.isfile(src_f):
+                shutil.copy2(src_f, os.path.join(assets_dst, fname))
+                bundled_assets.append(f"./assets/{fname}")
+
     # Copy each subject's app/ into site/<slug>/ and inject hub_xp_bridge.js
     bridge_tag = '<script src="../hub_xp_bridge.js"></script>\n</body>'
     for slug, _, app_dir in SUBJECTS:
@@ -143,6 +155,7 @@ def main():
         (r"\./Fizika_1/[^/\"']+/app/", "./fiz1/"),
         (r"\./Osnove_Matematike/[^/\"']+/app/", "./om/"),
         (r"\./Programming/[^/\"']+/app/", "./cpp/"),
+        (r"\./Mikula_UNIRI_Hub/assets/", "./assets/"),
     ]
     for pattern, repl in rewrites:
         hub_html = re.sub(pattern, repl, hub_html)
@@ -203,8 +216,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     with open(os.path.join(SITE_DIR, "manifest.json"), "w", encoding="utf-8") as f:
         f.write(manifest)
 
+    core_list = ['./', './index.html', './manifest.json', './hub_xp_bridge.js', './icon-192.png', './icon-512.png'] + bundled_assets
+    core_js = "[" + ", ".join(f"'{p}'" for p in core_list) + "]"
     sw = """const CACHE_NAME = 'fizika-uniri-hub-__BUILD_SHA__';
-const CORE = ['./', './index.html', './manifest.json', './hub_xp_bridge.js', './icon-192.png', './icon-512.png'];
+const CORE = __CORE_LIST__;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -231,6 +246,8 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+  // Never intercept cross-origin embeds (e.g. youtube-nocookie.com on explicit Play click)
+  if (url.origin !== self.location.origin) return;
   // Network-first for app files so every GitHub Pages push auto-updates on student devices
   e.respondWith(
     fetch(e.request).then((res) => {
@@ -244,7 +261,7 @@ self.addEventListener('fetch', (e) => {
 });
 """
     with open(os.path.join(SITE_DIR, "sw.js"), "w", encoding="utf-8") as f:
-        f.write(sw.replace("__BUILD_SHA__", build_sha))
+        f.write(sw.replace("__BUILD_SHA__", build_sha).replace("__CORE_LIST__", core_js))
 
     write_png_badge(os.path.join(SITE_DIR, "icon-192.png"), 192)
     write_png_badge(os.path.join(SITE_DIR, "icon-512.png"), 512)

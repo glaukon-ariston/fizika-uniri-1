@@ -1,5 +1,5 @@
-const CACHE_NAME = 'fizika-uniri-hub-c379a3a';
-const CORE = ['./', './index.html', './manifest.json', './hub_xp_bridge.js', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'fizika-uniri-hub-ce2dbc7';
+const CORE = ['./', './index.html', './manifest.json', './hub_xp_bridge.js', './icon-192.png', './icon-512.png', './assets/poster_v2_cpp.jpg', './assets/poster_v3_jazz.jpg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -26,6 +26,8 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+  // Never intercept cross-origin embeds (e.g. youtube-nocookie.com on explicit Play click)
+  if (url.origin !== self.location.origin) return;
   // Network-first for app files so every GitHub Pages push auto-updates on student devices
   e.respondWith(
     fetch(e.request).then((res) => {
