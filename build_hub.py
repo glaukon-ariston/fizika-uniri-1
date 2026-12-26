@@ -100,10 +100,17 @@ def main():
             if os.path.exists(script):
                 subprocess.run([sys.executable, script], cwd=proj_root, check=True)
 
-    # 2. Rebuild site/ cleanly
-    if os.path.exists(SITE_DIR):
-        shutil.rmtree(SITE_DIR)
+    # 2. Prepare site/ cleanly without removing the root directory (avoids Google Drive rmtree race)
     os.makedirs(SITE_DIR, exist_ok=True)
+    for entry in os.listdir(SITE_DIR):
+        p = os.path.join(SITE_DIR, entry)
+        if os.path.isdir(p):
+            shutil.rmtree(p, ignore_errors=True)
+        else:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
 
     # Copy shared local XP bridge (with injected build version) — zero auth / zero tracking
     with open(os.path.join(HUB_DIR, "hub_xp_bridge.js"), "r", encoding="utf-8") as f:
