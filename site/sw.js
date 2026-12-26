@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fizika-uniri-hub-6fcec13';
+const CACHE_NAME = 'fizika-uniri-hub-feba952';
 const CORE = ['./', './index.html', './manifest.json', './hub_xp_bridge.js', './icon-192.png', './icon-512.png', './assets/poster_v2_cpp.jpg', './assets/poster_v3_jazz.jpg'];
 
 self.addEventListener('install', (e) => {

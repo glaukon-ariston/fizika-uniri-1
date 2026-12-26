@@ -1,4 +1,4 @@
-const CACHE_NAME = 'om-uniri-v1';
+const CACHE_NAME = 'om-uniri-v2';
 const APP_SHELL = [
   './',
   './index.html',

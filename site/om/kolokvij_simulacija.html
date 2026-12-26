@@ -73,7 +73,7 @@
     .container { max-width: 900px; margin: 0 auto; padding: 14px 16px; }
 
     .top-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
     }
     .top-tab {
       background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
@@ -81,6 +81,19 @@
       cursor: pointer; text-align: center;
     }
     .top-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .variant-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px;
+    }
+    .variant-lbl {
+      font-size: 0.78rem; font-weight: 800; color: var(--text-muted); margin-right: 2px;
+    }
+    .var-pill {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 99px; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .var-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .var-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .summary-bar {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -230,6 +243,7 @@ window.__safeStore = (function() {
     </div>
 
     <section id="examView">
+      <div id="variantBar" class="variant-bar hidden"></div>
       <div class="summary-bar">
         <div>
           <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;" id="examMeta">5 zadataka × 5 bodova · Prag prolaza: min. 10 / 25</div>
@@ -287,8 +301,209 @@ window.__safeStore = (function() {
       }
 
       const EXAMS = {
-        k1: {
-          meta: '1. Kolokvij (Tj. 1–9: Derivacije, Integrali, DJ, Vektori, Analitička geometrija) · Prag: min. 10 / 25',
+        k1_uniri26: {
+          parent: 'k1',
+          maxPts: 25,
+          minPts: 10,
+          meta: 'UNIRI Prvi kolokvij (27. 11. 2026., ak. god. 2026./2027.) · 5 zadataka × 5 bodova · Prag: min. 10 / 25',
+          problems: [
+            {
+              id: 'k1u26_1', tag: 'Zadatak 1 (5 b.) · Kinematika & Integriranje',
+              text: 'Automobil koji se giba po pravcu usporava deceleracijom $$a(t) = -kt,$$ gdje je $k$ poznata konstanta, $k > 0$. Pretpostavimo da je u trenutku $t = 0$ brzina automobila jednaka $v(t=0) = v_0$.<br>(a) Nađite brzinu kao funkciju vremena, $v = v(t)$.<br>(b) Koliki put prijeđe auto prije nego se zaustavi i za koje vrijeme?',
+              tiers: [
+                'Akceleracija NIJE konstantna — zato koristi izravnu integraciju $v(t) = v_0 + \\int_0^t a(\\tau)\\,d\\tau$, a za put $s(t) = \\int_0^t v(\\tau)\\,d\\tau$.',
+                '(a) Integriraj $\\frac{dv}{dt} = -kt$ uz $v(0) = v_0$. (b) Zaustavljanje znači $v(t_z) = 0 \\implies$ nađi $t_z > 0$, zatim izračunaj $s = \\int_0^{t_z} v(t)\\,dt$.',
+                'ZAMKA: Ne smiješ koristiti srednjoškolsku formulu $v = v_0 + at$ niti $s = v_0 t + \\frac{1}{2}at^2$ jer je $a(t) = -kt$ funkcija vremena! Provjeri jedinice: $[k] = \\text{m/s}^3$, pa $[\\sqrt{v_0/k}] = \\text{s}$ i $[v_0^{3/2}/\\sqrt{k}] = \\text{m}$.',
+                '(a) $$v(t) = v_0 + \\int_0^t (-k\\tau)\\,d\\tau = v_0 - \\frac{1}{2}kt^2.$$<br>(b) Auto staje kad je $v(t_z) = 0$: $$v_0 - \\frac{1}{2}kt_z^2 = 0 \\implies t_z = \\sqrt{\\frac{2v_0}{k}}.$$ Prijeđeni put do zaustavljanja: $$s = \\int_0^{t_z} \\left(v_0 - \\frac{1}{2}kt^2\\right)dt = \\left[v_0 t - \\frac{1}{6}kt^3\\right]_0^{t_z} = t_z\\left(v_0 - \\frac{1}{6}k\\cdot\\frac{2v_0}{k}\\right) = \\frac{2}{3}v_0 t_z = \\frac{2}{3}v_0\\sqrt{\\frac{2v_0}{k}} = \\frac{2\\sqrt{2}\\,v_0^{3/2}}{3\\sqrt{k}}.$$'
+              ]
+            },
+            {
+              id: 'k1u26_2', tag: 'Zadatak 2 (5 b.) · Diferencijalna jednadžba 2. reda',
+              text: 'Nađite opće rješenje diferencijalne jednadžbe drugog reda $$y\'\' + 2y\' + y = 0.$$',
+              tiers: [
+                'Linearna homogena DJ 2. reda s konstantnim koeficijentima — zapiši karakterističnu jednadžbu $\\lambda^2 + 2\\lambda + 1 = 0$ (ili $r^2 + 2r + 1 = 0$).',
+                'Prepoznaj kvadrat binoma: $(\\lambda + 1)^2 = 0$, pa jednadžba ima **dvostruki realni korijen** $\\lambda_1 = \\lambda_2 = -1$ (diskriminanta $D = 0$).',
+                'NAJČEŠĆA ZAMKA: Kad je $D = 0$, NE piši $C_1 e^{-x} + C_2 e^{-x}$ jer to daje samo jednu funkciju! Drugo linearno nezavisno rješenje dobiješ množenjem s $x$: $x e^{-x}$.',
+                'Karakteristična jednadžba: $$\\lambda^2 + 2\\lambda + 1 = (\\lambda + 1)^2 = 0 \\implies \\lambda_1 = \\lambda_2 = -1.$$ Budući da je korijen dvostruki ($D = 0$, kritično prigušenje), opće rješenje glasi: $$y(x) = (C_1 + C_2 x)e^{-x}, \\qquad C_1, C_2 \\in \\mathbb{R}.$$'
+              ]
+            },
+            {
+              id: 'k1u26_3', tag: 'Zadatak 3 (5 b.) · Vektorski dokaz u trokutu',
+              text: 'U trokutu $ABC$ točke $D$, $E$ i $F$ su redom polovišta stranica $BC$, $CA$ i $AB$. Dokažite da vrijedi $$\\overrightarrow{AB}\\cdot\\overrightarrow{CF} + \\overrightarrow{BC}\\cdot\\overrightarrow{AD} + \\overrightarrow{CA}\\cdot\\overrightarrow{BE} = 0.$$',
+              svg: `<svg viewBox="0 0 360 185" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="185" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><polygon points="56,154 294,154 148,30" fill="#0d9488" fill-opacity="0.06" stroke="#1e293b" stroke-width="2"/><line x1="56" y1="154" x2="221" y2="92" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3"/><line x1="294" y1="154" x2="102" y2="92" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5,3"/><line x1="148" y1="30" x2="175" y2="154" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3"/><circle cx="56" cy="154" r="4" fill="#1e293b"/><circle cx="294" cy="154" r="4" fill="#1e293b"/><circle cx="148" cy="30" r="4" fill="#1e293b"/><circle cx="221" cy="92" r="4" fill="#2563eb"/><circle cx="102" cy="92" r="4" fill="#d97706"/><circle cx="175" cy="154" r="4" fill="#dc2626"/><text x="40" y="160" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">A</text><text x="304" y="160" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">B</text><text x="148" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1e293b">C</text><text x="232" y="92" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">D (pol. BC)</text><text x="38" y="92" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#d97706">E (pol. CA)</text><text x="175" y="172" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">F (pol. AB)</text></svg>`,
+              tiers: [
+                'Sve stranice i težišnice izrazi preko **dva bazna vektora** iz istog vrha — npr. $\\vec{a} = \\overrightarrow{AB}$ i $\\vec{b} = \\overrightarrow{AC}$ — pa uvrsti u zbroj skalarnih produkata!',
+                'Tada je $\\overrightarrow{BC} = \\vec{b} - \\vec{a}$, $\\overrightarrow{CA} = -\\vec{b}$, a težišnice su: $\\overrightarrow{AD} = \\frac{1}{2}(\\vec{a}+\\vec{b})$, $\\overrightarrow{BE} = \\frac{1}{2}\\vec{b} - \\vec{a}$, $\\overrightarrow{CF} = \\frac{1}{2}\\vec{a} - \\vec{b}$.',
+                'Pazi na orijentaciju vektora! $\\overrightarrow{CF}$ ide od $C$ do $F$, tj. $\\overrightarrow{AF} - \\overrightarrow{AC} = \\frac{1}{2}\\vec{a} - \\vec{b}$ (ne obrnuto). Slično $\\overrightarrow{CA} = -\\vec{b}$.',
+                'Neka su $\\vec{a} = \\overrightarrow{AB}$ i $\\vec{b} = \\overrightarrow{AC}$. Tada:<br>• $\\overrightarrow{AB}\\cdot\\overrightarrow{CF} = \\vec{a}\\cdot\\left(\\frac{1}{2}\\vec{a} - \\vec{b}\\right) = \\frac{1}{2}|\\vec{a}|^2 - \\vec{a}\\cdot\\vec{b}$<br>• $\\overrightarrow{BC}\\cdot\\overrightarrow{AD} = (\\vec{b}-\\vec{a})\\cdot\\frac{1}{2}(\\vec{a}+\\vec{b}) = \\frac{1}{2}|\\vec{b}|^2 - \\frac{1}{2}|\\vec{a}|^2$<br>• $\\overrightarrow{CA}\\cdot\\overrightarrow{BE} = (-\\vec{b})\\cdot\\left(\\frac{1}{2}\\vec{b} - \\vec{a}\\right) = -\\frac{1}{2}|\\vec{b}|^2 + \\vec{a}\\cdot\\vec{b}$<br>Zbrajanjem sva tri člana sve se točno poništi: $$\\left(\\frac{1}{2}|\\vec{a}|^2 - \\frac{1}{2}|\\vec{a}|^2\\right) + \\left(\\frac{1}{2}|\\vec{b}|^2 - \\frac{1}{2}|\\vec{b}|^2\\right) + (-\\vec{a}\\cdot\\vec{b} + \\vec{a}\\cdot\\vec{b}) = 0.\\;\\square$$'
+              ]
+            },
+            {
+              id: 'k1u26_4', tag: 'Zadatak 4 (5 b.) · Uvjet tangente parabole',
+              text: 'Zadan je pravac $y = kx + l$ i parabola $y^2 = 2px$. Nađite uvjet kojeg moraju zadovoljavati konstante $k$, $l$ i $p$ pa da pravac bude tangenta parabole.',
+              tiers: [
+                'Pravac je tangenta parabole ako s njom ima točno **jednu** (dvostruku) zajedničku točku → uvrsti $y = kx + l$ u $y^2 = 2px$ i postavi diskriminantu $D = 0$!',
+                'Uvrštavanjem dobivaš kvadratnu jednadžbu po $x$: $k^2 x^2 + 2(kl - p)x + l^2 = 0$ (uz $k \\neq 0$, jer vodoravni pravac $k=0$ siječe parabolu u jednoj točki, ali nije tangenta!).',
+                'Pazi na slučaj $k = 0$: za $k = 0$ pravac $y = l$ je paralelan osi parabole i siječe je (nije tangenta!), pa MORA vrijediti $k \\neq 0$. (Alternativno: deriviraj implicitno $2yy\' = 2p \\implies y_0 = p/k$, pa uvrsti u obje jednadžbe.)',
+                'Uvrštavanjem $y = kx + l$ u $y^2 = 2px$: $$(kx + l)^2 = 2px \\iff k^2 x^2 + 2(kl - p)x + l^2 = 0.$$ Za $k \\neq 0$ pravac dodiruje parabolu ako i samo ako je diskriminanta jednaka nuli: $$D = 4(kl - p)^2 - 4k^2 l^2 = 4(k^2 l^2 - 2klp + p^2 - k^2 l^2) = 4p(p - 2kl) = 0.$$ Kako je za parabolu $p \\neq 0$, traženi uvjet dodira glasi: $$p = 2kl \\qquad (k \\neq 0).$$'
+              ]
+            },
+            {
+              id: 'k1u26_5', tag: 'Zadatak 5 (5 b.) · Polarna jednadžba konike',
+              text: 'Jednadžba konike zadana je u polarnom obliku $$r = \\frac{1}{4 - \\cos\\phi}.$$ O kojoj se krivulji radi? Napišite tu krivulju u kartezijevim koordinatama.',
+              svg: `<svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="180" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><line x1="36" y1="92" x2="326" y2="92" stroke="#64748b" stroke-width="1.2"/><line x1="162" y1="16" x2="162" y2="166" stroke="#64748b" stroke-width="1.2"/><ellipse cx="184" cy="92" rx="88" ry="85" fill="#0d9488" fill-opacity="0.10" stroke="#0d9488" stroke-width="2.4"/><circle cx="162" cy="92" r="4.2" fill="#dc2626"/><circle cx="184" cy="92" r="3.5" fill="#2563eb"/><line x1="162" y1="92" x2="246" y2="32" stroke="#d97706" stroke-width="2"/><text x="150" y="108" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">F₁(0,0)</text><text x="190" y="108" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">S(1/15, 0)</text><text x="208" y="54" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#d97706">r(φ)</text><text x="276" y="42" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#0f766e">ε = 1/4 &lt; 1</text><text x="276" y="57" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">→ Elipsa!</text><text x="320" y="86" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#475569">x</text><text x="168" y="26" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#475569">y</text></svg>`,
+              tiers: [
+                'Usporedi sa standardnim polarnim oblikom konike $r = \\frac{p_0}{1 - \\varepsilon\\cos\\phi}$ (podijeli brojnik i nazivnik s $4$!), a za kartezijeve koordinate koristi $x = r\\cos\\phi$ i $r = \\sqrt{x^2 + y^2}$.',
+                'Dijeljenjem sa $4$: $r = \\frac{1/4}{1 - \\frac{1}{4}\\cos\\phi} \\implies \\varepsilon = \\frac{1}{4} < 1$, dakle radi se o **elipsi**! Zatim pomnoži polaznu jednadžbu nazivnikom: $4r - r\\cos\\phi = 1 \\implies 4r = 1 + x$.',
+                'Pazi pri dopuni do potpunog kvadrata! Iz $15x^2 - 2x + 16y^2 = 1$ izluči $15$ ispred $(x^2 - \\frac{2}{15}x)$, pa je dopuna $\\left(x - \\frac{1}{15}\\right)^2 - \\frac{1}{225}$, a pomnoženo s $15$ daje $-\\frac{1}{15}$ (ne $-\\frac{1}{225}$)!',
+                '1) **Vrsta krivulje:** $$r = \\frac{1/4}{1 - \\frac{1}{4}\\cos\\phi} \\implies \\varepsilon = \\frac{1}{4} < 1 \\implies \\textbf{elipsa}.$$<br>2) **Kartezijeve koordinate:** $$4r - r\\cos\\phi = 1 \\implies 4\\sqrt{x^2 + y^2} = 1 + x.$$ Kvadriranjem ($1+x \\ge 0$): $$16(x^2 + y^2) = 1 + 2x + x^2 \\implies 15x^2 - 2x + 16y^2 = 1.$$ Dopuna do kvadrata: $$15\\left(x - \\frac{1}{15}\\right)^2 - \\frac{1}{15} + 16y^2 = 1 \\implies 15\\left(x - \\frac{1}{15}\\right)^2 + 16y^2 = \\frac{16}{15}.$$ Kanonski oblik: $$\\frac{\\left(x - \\frac{1}{15}\\right)^2}{\\left(\\frac{4}{15}\\right)^2} + \\frac{y^2}{\\left(\\frac{\\sqrt{15}}{15}\\right)^2} = 1, \\quad S\\left(\\frac{1}{15}, 0\\right),\\; a = \\frac{4}{15},\\; b = \\frac{\\sqrt{15}}{15}.$$'
+              ]
+            }
+          ]
+        },
+        k1_demo3: {
+          parent: 'k1',
+          maxPts: 65,
+          minPts: 26,
+          meta: 'Demonstrature 3 (Mila Grginčić, 24. 11. 2026.) · 13 zadataka za pripremu 1. kolokvija (5 b. po zadatku)',
+          problems: [
+            {
+              id: 'd3_1', tag: 'Zadatak 1 (5 b.) · Ekstremi (Optimizacija)',
+              text: 'Komad žice zadane duljine $l$ savinite u pravokutnik tako da njegova površina bude najveća.',
+              tiers: [
+                'Izrazi jednu stranicu preko druge iz opsega $2a + 2b = l$, zapiši površinu $P(a)$ i potraži maksimum rješavanjem $P\'(a) = 0$.',
+                '$b = \\frac{l}{2} - a$, pa je $P(a) = a\\left(\\frac{l}{2} - a\\right) = \\frac{l}{2}a - a^2$ za $a \\in (0, l/2)$.',
+                'Ne zaboravi provjeriti da je to zaista maksimum ($P\'\'(a) = -2 < 0$) i izračunati obje stranice $a$ i $b$!',
+                '$P\'(a) = \\frac{l}{2} - 2a = 0 \\implies a = \\frac{l}{4}$. Kako je $P\'\'(a) = -2 < 0$, riječ je o maksimumu. Druga stranica je $b = \\frac{l}{2} - \\frac{l}{4} = \\frac{l}{4}$. **Zaključak:** Najveću površinu $P_{\\max} = \\frac{l^2}{16}$ ima **kvadrat** stranice $\\frac{l}{4}$.'
+              ]
+            },
+            {
+              id: 'd3_2', tag: 'Zadatak 2 (5 b.) · Ekstremi (Pravokutni trokut)',
+              text: 'Koji od pravokutnih trokuta sa zadanim opsegom $2p$ ima najveću površinu?',
+              tiers: [
+                'Iz $a + b + \\sqrt{a^2 + b^2} = 2p$ izoliraj korijen i kvadriraj da izraziš katetu $b$ kao racionalnu funkciju od $a$, zatim maksimiziraj $P(a) = \\frac{1}{2}ab$.',
+                '$(2p - a - b)^2 = a^2 + b^2 \\implies 4p^2 - 4p(a+b) + 2ab = 0 \\implies b = \\frac{2p(p - a)}{2p - a}$, pa je $P(a) = p\\cdot\\frac{a(p - a)}{2p - a}$.',
+                'Kod rješavanja $a^2 - 4pa + 2p^2 = 0$ dobivaš dva korijena $p(2 \\pm \\sqrt{2})$ — OBAVEZNO odbaci $p(2 + \\sqrt{2}) > 2p$ jer kateta mora biti manja od opsega!',
+                'Deriviramo $P(a) = p\\frac{pa - a^2}{2p - a}$ pravilom kvocijenta: $$P\'(a) = p\\frac{(p - 2a)(2p - a) - (pa - a^2)(-1)}{(2p - a)^2} = p\\frac{a^2 - 4pa + 2p^2}{(2p - a)^2} = 0.$$ Rješenja su $a_{1,2} = p(2 \\pm \\sqrt{2})$. Kako je $0 < a < p$, jedino fizikalno rješenje je $a = p(2 - \\sqrt{2})$. Uvrštavanjem dobivamo $b = p(2 - \\sqrt{2}) = a$ i hipotenuzu $c = 2p(\\sqrt{2} - 1)$. **Zaključak:** **Jednakokračni pravokutni trokut** (s $P_{\\max} = p^2(3 - 2\\sqrt{2})$).'
+              ]
+            },
+            {
+              id: 'd3_3', tag: 'Zadatak 3 (5 b.) · Kut tangente s osi x',
+              text: 'Odredite kut $\\alpha$ koji tangenta na graf funkcije $f(x) = -x^2 + 3x$ u točki s apscisom $x_0 = 1$ zatvara s pozitivnim smjerom osi $x$.',
+              tiers: [
+                'Koeficijent smjera tangente u $x_0$ je $k = f\'(x_0)$, a za kut s pozitivnim smjerom osi $x$ vrijedi $\\tan\\alpha = k$.',
+                'Deriviraj $f\'(x) = -2x + 3$ i uvrsti $x_0 = 1$.',
+                'Ako dobiješ negativan nagib $k < 0$, kut je tup ($\\alpha = \\pi + \\arctan k$); ovdje je $k > 0$, pa je kut oštar!',
+                '$f\'(x) = -2x + 3 \\implies k = f\'(1) = -2(1) + 3 = 1$. Dakle: $$\\tan\\alpha = 1 \\implies \\alpha = \\frac{\\pi}{4} = 45^\\circ.$$'
+              ]
+            },
+            {
+              id: 'd3_4', tag: 'Zadatak 4 (5 b.) · Tangenta i normala',
+              text: 'Odredite jednadžbe tangente i normale na graf funkcije $f(x) = e^{2x}$ u točki s apscisom $x_0 = \\ln 2$.',
+              tiers: [
+                'Izračunaj $y_0 = f(x_0)$ i nagib tangente $k_t = f\'(x_0)$. Normala je okomita na tangentu, pa ima nagib $k_n = -\\frac{1}{k_t}$.',
+                'Koristi $e^{2\\ln 2} = e^{\\ln 4} = 4$ i pravilo ulančavanja $(e^{2x})\' = 2e^{2x}$.',
+                'Pazi na faktor $2$ kod derivacije $e^{2x}$ i na recipročni predznak za normalu: $k_n = -\\frac{1}{8}$ (NE $-8$)!',
+                'Točka dodira: $y_0 = e^{2\\ln 2} = 4 \\implies T(\\ln 2,\\; 4)$.<br>Nagib tangente: $f\'(x) = 2e^{2x} \\implies k_t = 2\\cdot 4 = 8$.<br>• **Tangenta:** $y - 4 = 8(x - \\ln 2) \\iff y = 8x + 4 - 8\\ln 2$.<br>• **Normala** ($k_n = -\\frac{1}{8}$): $y - 4 = -\\frac{1}{8}(x - \\ln 2) \\iff y = -\\frac{1}{8}x + 4 + \\frac{\\ln 2}{8}$.'
+              ]
+            },
+            {
+              id: 'd3_5', tag: 'Zadatak 5 (5 b.) · Integral u fizici (Rotacija diska)',
+              text: 'Izračunajte kinetičku energiju diska mase $M$ i polumjera $R$ koji se vrti kutnom brzinom $\\omega$ oko osi kroz centar diska koja je okomita na njegovu ravninu.',
+              tiers: [
+                'Podijeli homogeni disk na tanke koncentrične prstenove polumjera $r$ i širine $dr$: svaki djelić tog prstena ima istu brzinu $v(r) = \\omega r$!',
+                'Površinska gustoća mase je $\\sigma = \\frac{M}{\\pi R^2}$, površina prstena $dS = 2\\pi r\\,dr$, pa je $dm = \\sigma\\,dS = \\frac{2M}{R^2}r\\,dr$. Integriraj $dE_k = \\frac{1}{2}v(r)^2 dm$ od $0$ do $R$.',
+                'ZAMKA: Ne zaboravi faktor $r$ iz opsega prstena $2\\pi r\\,dr$ — pod integralom stoji $r^3\\,dr$ (a ne $r^2\\,dr$)! Zato je rezultat $\\frac{1}{4}MR^2\\omega^2 = \\frac{1}{2}I\\omega^2$ gdje je $I = \\frac{1}{2}MR^2$.',
+                '$$dm = \\frac{M}{\\pi R^2}\\cdot 2\\pi r\\,dr = \\frac{2M}{R^2}r\\,dr, \\qquad v(r) = \\omega r.$$ Kinetička energija prstena je $dE_k = \\frac{1}{2}(\\omega r)^2 dm$, pa integriranjem po cijelom disku dobivamo: $$E_k = \\int_0^R \\frac{1}{2}\\omega^2 r^2 \\cdot \\frac{2M}{R^2}r\\,dr = \\frac{M\\omega^2}{R^2}\\int_0^R r^3\\,dr = \\frac{M\\omega^2}{R^2}\\cdot\\frac{R^4}{4} = \\frac{1}{4}MR^2\\omega^2.$$'
+              ]
+            },
+            {
+              id: 'd3_6', tag: 'Zadatak 6 (5 b.) · Integral u fizici (Hagen–Poiseuille)',
+              text: 'Pri ustaljenom laminarnom (strujnom) toku tekućine kroz cijev kružnog presjeka polumjera $a$ brzina $v$ na udaljenosti $r$ od osi cijevi dana je formulom $$v(r) = \\frac{p}{4\\mu l}(a^2 - r^2),$$ gdje je $p$ razlika tlaka na krajevima cijevi, $\\mu$ koeficijent viskoznosti, a $l$ duljina cijevi. Odredite protok tekućine $Q$ kroz poprečni presjek cijevi u jedinici vremena.',
+              tiers: [
+                'Budući da brzina ovisi samo o udaljenosti $r$ od osi, podijeli kružni presjek na koncentrične prstenove površine $dS = 2\\pi r\\,dr$ i integriraj $Q = \\int_0^a v(r)\\,dS$.',
+                'Postavi integral $Q = \\int_0^a \\frac{p}{4\\mu l}(a^2 - r^2)\\cdot 2\\pi r\\,dr = \\frac{\\pi p}{2\\mu l}\\int_0^a (a^2 r - r^3)\\,dr$.',
+                'ZAMKA: Ne smiješ samo pomnožiti $v(0)$ s $\\pi a^2$ jer brzina pada parabolično prema stijenki! (Prosječna brzina je točno $\\frac{1}{2}v_{\\max}$.) Primijeti i da protok raste s **četvrtom potencijom** polumjera ($a^4$)!',
+                '$$Q = \\int_0^a v(r)\\cdot 2\\pi r\\,dr = \\frac{\\pi p}{2\\mu l}\\int_0^a (a^2 r - r^3)\\,dr = \\frac{\\pi p}{2\\mu l}\\left[\\frac{a^2 r^2}{2} - \\frac{r^4}{4}\\right]_0^a = \\frac{\\pi p}{2\\mu l}\\cdot\\frac{a^4}{4} = \\frac{\\pi p a^4}{8\\mu l}.$$ (Poznati **Hagen–Poiseuilleov zakon**!)'
+              ]
+            },
+            {
+              id: 'd3_7', tag: 'Zadatak 7 (5 b.) · Linearna kombinacija vektora',
+              text: 'Zadani su vektori $\\vec{a} = 2\\vec{p} - 3\\vec{q}$ i $\\vec{b} = -4\\vec{p} - \\vec{q}$, gdje su $\\vec{p}$ i $\\vec{q}$ nekolinearni vektori.<br>a) Odredite vektore $\\vec{x} = 3\\vec{a}$, $\\vec{y} = \\frac{1}{2}(\\vec{a} - \\vec{b})$ i $\\vec{z} = \\vec{a} + \\vec{b}$.<br>b) Prikažite vektor $\\vec{x}$ kao linearnu kombinaciju vektora $\\vec{y}$ i $\\vec{z}$.',
+              tiers: [
+                'Za (a) samo uvrsti $\\vec{a}$ i $\\vec{b}$ i zbroji koeficijente uz $\\vec{p}$ i $\\vec{q}$. Za (b) postavi $\\vec{x} = \\alpha\\vec{y} + \\beta\\vec{z}$ i izjednači koeficijente uz nekolinearne vektore $\\vec{p}$ i $\\vec{q}$ (ili direktno izrazi $\\vec{a}$ preko $\\vec{y}$ i $\\vec{z}$!).',
+                'Brzi trik za (b): iz $\\vec{y} = \\frac{1}{2}(\\vec{a}-\\vec{b})$ i $\\vec{z} = \\vec{a}+\\vec{b}$ odmah vidi da je $2\\vec{y} + \\vec{z} = (\\vec{a}-\\vec{b}) + (\\vec{a}+\\vec{b}) = 2\\vec{a} \\implies \\vec{a} = \\vec{y} + \\frac{1}{2}\\vec{z}$!',
+                'Pazi na predznak kod $\\vec{a} - \\vec{b} = (2 - (-4))\\vec{p} + (-3 - (-1))\\vec{q} = 6\\vec{p} - 2\\vec{q}$!',
+                'a) $\\vec{x} = 3(2\\vec{p} - 3\\vec{q}) = 6\\vec{p} - 9\\vec{q}$; $\\vec{y} = \\frac{1}{2}(6\\vec{p} - 2\\vec{q}) = 3\\vec{p} - \\vec{q}$; $\\vec{z} = -2\\vec{p} - 4\\vec{q}$.<br>b) Iz $\\vec{x} = \\alpha\\vec{y} + \\beta\\vec{z}$ dobivamo sustav $3\\alpha - 2\\beta = 6$ i $-\\alpha - 4\\beta = -9$. Rješenje: $\\alpha = 3,\\; \\beta = \\frac{3}{2}$, tj. $$\\vec{x} = 3\\vec{y} + \\frac{3}{2}\\vec{z}.$$ (Provjera: $3(3\\vec{p}-\\vec{q}) + \\frac{3}{2}(-2\\vec{p}-4\\vec{q}) = 6\\vec{p} - 9\\vec{q} = \\vec{x}$ ✓.)'
+              ]
+            },
+            {
+              id: 'd3_8', tag: 'Zadatak 8 (5 b.) · Kut između vektora',
+              text: 'Zadani su vektori $\\vec{a} = 2\\vec{i} - 3\\vec{j}$ i $\\vec{b} = -\\vec{i} - 7\\vec{j}$. Kolika je mjera kuta između vektora $\\vec{c}$ i $\\vec{d}$, gdje je $\\vec{c} = \\vec{a} + \\vec{b}$ i $\\vec{d} = \\vec{a} - \\vec{b}$?',
+              tiers: [
+                'Prvo izračunaj komponente vektora $\\vec{c}$ i $\\vec{d}$, a zatim primijeni skalarni produkt $\\cos\\theta = \\frac{\\vec{c}\\cdot\\vec{d}}{|\\vec{c}||\\vec{d}|}$.',
+                '$\\vec{c} = (1, -10)$, $\\vec{d} = (3, 4)$. Duljine su $|\\vec{c}| = \\sqrt{1 + 100} = \\sqrt{101}$ i $|\\vec{d}| = \\sqrt{9 + 16} = 5$.',
+                'Pazi na minus u $\\vec{d} = \\vec{a} - \\vec{b}$: $-3 - (-7) = +4$! Budući da je skalarni produkt negativan ($-37 < 0$), kut je **tup** ($> 90^\\circ$).',
+                '$\\vec{c} = (1, -10)$, $\\vec{d} = (3, 4)$. Skalarni produkt: $\\vec{c}\\cdot\\vec{d} = 1\\cdot 3 + (-10)\\cdot 4 = -37$. $$\\cos\\theta = \\frac{-37}{5\\sqrt{101}} \\approx -0{,}7363 \\implies \\theta = \\arccos\\left(-\\frac{37}{5\\sqrt{101}}\\right) \\approx 137{,}42^\\circ\\;(2{,}398\\text{ rad}).$$'
+              ]
+            },
+            {
+              id: 'd3_9', tag: 'Zadatak 9 (5 b.) · Dioba dužine u zadanom omjeru',
+              text: 'Dužina $\\overline{MN}$ podijeljena je točkom $T(1, 0)$ u omjeru $2 : 3$. Ako je $M(-3, -2)$, odredite koordinate točke $N$.',
+              tiers: [
+                'Dioba dužine $\\overline{MN}$ u omjeru $2:3$ znači $|MT| : |TN| = 2 : 3$, odnosno vektorski $3\\overrightarrow{MT} = 2\\overrightarrow{TN}$.',
+                'Ili koristi formulu za diobu u omjeru $\\lambda = \\frac{m}{n} = \\frac{2}{3}$: $x_T = \\frac{3x_M + 2x_N}{5}$, $y_T = \\frac{3y_M + 2y_N}{5}$.',
+                'ZAMKA: Pazi na „unakrsne“ težine! Točka $T$ je **bliža** točki $M$ (omjer $2:3$), pa $M$ dobiva veću težinu ($3$), a $N$ manju ($2$). Još sigurnije je pisati izravno $\\overrightarrow{MT} = \\frac{2}{3}\\overrightarrow{TN}$!',
+                'Iz $3\\overrightarrow{MT} = 2\\overrightarrow{TN}$ imamo $3(T - M) = 2(N - T) \\implies 2N = 5T - 3M$.<br>• $2x_N = 5(1) - 3(-3) = 14 \\implies x_N = 7$<br>• $2y_N = 5(0) - 3(-2) = 6 \\implies y_N = 3$<br>Dakle, $N(7, 3)$. *(Provjera: $\\overrightarrow{MT} = (4, 2)$, $\\overrightarrow{TN} = (6, 3) = \\frac{3}{2}\\overrightarrow{MT}$ ✓.)*'
+              ]
+            },
+            {
+              id: 'd3_10', tag: 'Zadatak 10 (5 b.) · Polarna jednadžba elipse',
+              text: 'Pokažite da je $$r = \\frac{144}{13 - 5\\cos\\phi}$$ polarna jednadžba elipse. Nađite njene poluosi.',
+              tiers: [
+                'Podijeli brojnik i nazivnik s $13$ da prepoznaš $\\varepsilon = \\frac{5}{13} < 1$, a zatim prevedi u kartezijeve koordinate pomoću $r\\cos\\phi = x$ i $r^2 = x^2 + y^2$.',
+                '$13r - 5x = 144 \\implies 169(x^2 + y^2) = (144 + 5x)^2$. Prebaci sve na lijevu stranu i napravi dopunu do potpunog kvadrata za $x$.',
+                'Brza prečica za provjeru poluosi: u polarnoj jednadžbi najveća i najmanja udaljenost od fokusa su $r_{\\max} = \\frac{144}{13-5} = 18$ i $r_{\\min} = \\frac{144}{13+5} = 8$, pa je $2a = r_{\\max} + r_{\\min} = 26 \\implies a = 13$!',
+                'Dijeljenjem sa $13$: $r = \\frac{144/13}{1 - \\frac{5}{13}\\cos\\phi} \\implies \\varepsilon = \\frac{5}{13} < 1$, dakle krivulja je **elipsa**.<br>U kartezijevim koordinatama: $13r = 144 + 5x \\implies 169(x^2+y^2) = 20736 + 1440x + 25x^2 \\implies 144x^2 - 1440x + 169y^2 = 20736$.<br>Dopuna do kvadrata: $$144(x - 5)^2 - 3600 + 169y^2 = 20736 \\implies 144(x - 5)^2 + 169y^2 = 24336 = 144\\cdot 169.$$ Podijelimo s $144\\cdot 169$: $$\\frac{(x - 5)^2}{13^2} + \\frac{y^2}{12^2} = 1 \\implies a = 13,\\; b = 12\\;(\\text{središte } S(5, 0)).$$'
+              ]
+            },
+            {
+              id: 'd3_11', tag: 'Zadatak 11 (5 b.) · Kružnica i tetiva na osi y',
+              text: 'Kružnica na osi $y$ odsijeca tetivu duljine $4$. Odredite njenu jednadžbu ako joj je središte u sjecištu pravaca $y = -3x + 1$ i $y = 2x + 6$.',
+              tiers: [
+                'Prvo nađi središte $S(p, q)$ kao sjecište dvaju pravaca, a zatim nacrtaj pravokutni trokut između središta $S$, polovišta tetive na osi $y$ i jednog kraja tetive!',
+                'Iz $-3x + 1 = 2x + 6$ slijedi $x = -1, y = 4$, pa je $S(-1, 4)$. Udaljenost središta od osi $y$ iznosi $d = |p| = 1$, a pola tetive je $\\frac{4}{2} = 2$.',
+                'Pazi: Pitagorin poučak koristi **polovicu** tetive ($2$), a ne cijelu tetivu ($4$)! $r^2 = d^2 + (t/2)^2$.',
+                '1) Sjecište pravaca: $-3x + 1 = 2x + 6 \\implies 5x = -5 \\implies x = -1,\\; y = 4 \\implies S(-1, 4)$.<br>2) Udaljenost središta $S(-1, 4)$ od osi $y$ ($x = 0$) je $d = |-1| = 1$. Polovica tetive iznosi $2$, pa po Pitagori vrijedi: $$r^2 = d^2 + 2^2 = 1^2 + 2^2 = 5.$$<br>3) Jednadžba kružnice: $$(x + 1)^2 + (y - 4)^2 = 5.$$'
+              ]
+            },
+            {
+              id: 'd3_12', tag: 'Zadatak 12 (5 b.) · Opisana kružnica trokuta',
+              text: 'Odredite jednadžbu kružnice opisane trokutu kojem stranice leže na pravcima $7x + y - 25 = 0$, $x - 2y + 5 = 0$ i $x + 3y + 5 = 0$.',
+              tiers: [
+                'Prvo pronađi sva tri vrha trokuta $A, B, C$ rješavanjem parova jednadžbi pravaca, a zatim uvrsti vrhove u $(x - p)^2 + (y - q)^2 = r^2$ (ili u opći oblik $x^2 + y^2 + Dx + Ey + F = 0$).',
+                'Vrhovi su: $A(3, 4)$, $B(-5, 0)$ i $C(4, -3)$. Prije teškog računa — pogledaj udaljenosti svih triju vrhova od ishodišta $(0, 0)$!',
+                'Genijalna provjera za brze bodove: $3^2 + 4^2 = 25$, $(-5)^2 + 0^2 = 25$, $4^2 + (-3)^2 = 25$ — sve tri točke leže na kružnici sa središtem u ishodištu!',
+                'Rješavanjem triju sustava $2\\times 2$ dobivamo vrhove:<br>• $(7x+y=25,\\; x-2y=-5) \\implies A(3, 4)$<br>• $(x-2y=-5,\\; x+3y=-5) \\implies B(-5, 0)$<br>• $(x+3y=-5,\\; 7x+y=25) \\implies C(4, -3)$<br>Uvrštavanjem u $x^2 + y^2 + Dx + Ey + F = 0$ (ili odmah opažanjem da je $OA^2 = OB^2 = OC^2 = 25$) dobivamo $D = 0, E = 0, F = -25$, tj. $$x^2 + y^2 = 25.$$'
+              ]
+            },
+            {
+              id: 'd3_13', tag: 'Zadatak 13 (5 b.) · Tangente na kružnicu iz vanjske točke',
+              text: 'Odredite jednadžbe tangenti iz točke $T(2, 6)$ na kružnicu $x^2 + y^2 = 20$. Odredite i kut između njih.',
+              tiers: [
+                'Zapiši pramen pravaca kroz $T(2, 6)$: $y - 6 = k(x - 2)$, pa postavi uvjet dodira — udaljenost središta $S(0, 0)$ od pravca mora biti jednaka polumjeru $r = \\sqrt{20}$!',
+                'Pravac je $kx - y + (6 - 2k) = 0$. Uvjet $d(S, p) = r$ daje $\\frac{|6 - 2k|}{\\sqrt{k^2 + 1}} = \\sqrt{20} \\implies (6 - 2k)^2 = 20(k^2 + 1)$.',
+                'Kad dobiješ dva nagiba $k_1$ i $k_2$, prvo provjeri umnožak $k_1 \\cdot k_2$! Ako je $-1$, tangente su okomite ($90^\\circ$) — ne trebaš ni uvrštavati u $\\tan\\varphi = \\left|\\frac{k_2 - k_1}{1 + k_1 k_2}\\right|$!',
+                'Uvjet dodira: $$(6 - 2k)^2 = 20(k^2 + 1) \\implies 36 - 24k + 4k^2 = 20k^2 + 20 \\implies 16k^2 + 24k - 16 = 0 \\implies 2k^2 + 3k - 2 = 0.$$ Rješenja su $k_1 = -2$ i $k_2 = \\frac{1}{2}$.<br>• **Tangente:** $y = -2x + 10$ i $y = \\frac{1}{2}x + 5$.<br>• **Kut između tangenti:** Kako je $k_1 \\cdot k_2 = (-2)\\cdot\\frac{1}{2} = -1$, tangente su **okomite**: $\\varphi = 90^\\circ = \\frac{\\pi}{2}$.'
+              ]
+            }
+          ]
+        },
+        k1_mock: {
+          parent: 'k1',
+          maxPts: 25,
+          minPts: 10,
+          meta: 'Simulacija 1. kolokvija (Tj. 1–9: Derivacije, Integrali, DJ, Vektori, Analitička geometrija) · Prag: min. 10 / 25',
           problems: [
             {
               id: 'k1_1', tag: 'Zadatak 1 (5 b.) · Derivacije & Ekstremi',
@@ -345,6 +560,9 @@ window.__safeStore = (function() {
           ]
         },
         k2: {
+          parent: 'k2',
+          maxPts: 25,
+          minPts: 10,
           meta: '2. Kolokvij (Tj. 10–15: Logika & Indukcija, Funkcije, Trigonometrija, Kompleksni, Taylor) · Prag: min. 10 / 25',
           problems: [
             {
@@ -435,13 +653,25 @@ window.__safeStore = (function() {
           ]
         },
         {
-          title: '🏹 Vektori & Konike',
+          title: '🏹 Vektori, Konike & Polarni oblik',
           items: [
             '$\\vec{a}\\cdot\\vec{b} = a_xb_x + a_yb_y + a_zb_z = |\\vec{a}||\\vec{b}|\\cos\\theta$',
             '$|\\vec{a}\\times\\vec{b}| = |\\vec{a}||\\vec{b}|\\sin\\theta$ (površina paralelograma)',
+            'Dioba dužine $\\overline{MN}$ u omjeru $m:n$: $T = \\frac{nM + mN}{m + n}$',
             'Ravnina: $A(x-x_0)+B(y-y_0)+C(z-z_0)=0$',
-            'Elipsa: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1,\\; e^2 = a^2-b^2$',
-            'Hiperbola: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1,\\; e^2 = a^2+b^2,\\; y=\\pm\\frac{b}{a}x$'
+            'Elipsa: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1,\\; e^2 = a^2-b^2$; Hiperbola: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1,\\; y=\\pm\\frac{b}{a}x$',
+            'Polarna jednadžba konike: $r = \\frac{p_0}{1 \\pm \\varepsilon\\cos\\phi}$ ($\\varepsilon<1$ elipsa, $\\varepsilon=1$ parabola, $\\varepsilon>1$ hiperbola; $x=r\\cos\\phi$)',
+            'Uvjet tangente ($y=kx+l$): na parabolu $y^2=2px$ je $p = 2kl$ ($k\\neq 0$); na kružnicu $(x-p)^2+(y-q)^2=r^2$ je $d(S, \\text{pravac}) = r$'
+          ]
+        },
+        {
+          title: '⚙️ Fizikalni integrali (Prstenasti element)',
+          items: [
+            'Kružni prsten širine $dr$: $dS = 2\\pi r\\,dr$, za homogeni disk $dm = \\frac{M}{\\pi R^2}\\cdot 2\\pi r\\,dr$',
+            'Kinetička energija diska: $E_k = \\int_0^R \\frac{1}{2}(\\omega r)^2 dm = \\frac{1}{4}MR^2\\omega^2$',
+            'Hagen–Poiseuilleov protok: $Q = \\int_0^a v(r)\\cdot 2\\pi r\\,dr = \\frac{\\pi p a^4}{8\\mu l}$',
+            'Promjenjiva akceleracija: $v(t) = v_0 + \\int_0^t a(\\tau)\\,d\\tau$, $s(t) = \\int_0^t v(\\tau)\\,d\\tau$',
+            'Tangenta i normala u $x_0$: $k_t = f\'(x_0) = \\tan\\alpha$, $k_n = -\\frac{1}{f\'(x_0)}$'
           ]
         },
         {
@@ -478,28 +708,60 @@ window.__safeStore = (function() {
         { q: '7. Iskazati princip matematičke indukcije.', a: 'Ako tvrdnja $T(n)$ vrijedi za $n = n_0$ (baza) i ako iz pretpostavke da vrijedi $T(k)$ slijedi da vrijedi $T(k+1)$ (korak indukcije), tada tvrdnja $T(n)$ vrijedi za sve prirodne brojeve $n \\ge n_0$.' },
         { q: '8. Što su ciklometrijske funkcije i koje su im domene i kodomene?', a: 'Inverzne trigonometrijske funkcije na suženim intervalima injektivnosti: $\\arcsin: [-1,1]\\to[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$, $\\arccos: [-1,1]\\to[0,\\pi]$, $\\arctan: \\mathbb{R}\\to(-\\frac{\\pi}{2},\\frac{\\pi}{2})$.' },
         { q: '9. Kako se kompleksni broj zapisuje u trigonometrijskom i Eulerovom obliku i kako se potencira?', a: '$z = x+iy = r(\\cos\\varphi+i\\sin\\varphi) = re^{i\\varphi}$, gdje je $r=\\sqrt{x^2+y^2}$ i $\\varphi$ argument (pazi na kvadrant!). De Moivre: $z^n = r^n(\\cos n\\varphi + i\\sin n\\varphi) = r^n e^{in\\varphi}$.' },
-        { q: '10. Kako glase Taylorove aproksimacije za $\\sin x$, $\\cos x$ i $(1+x)^\\alpha$ za mali $|x|\\ll 1$?', a: '$\\sin x \\approx x$ (samo u radijanima!), $\\cos x \\approx 1 - \\frac{x^2}{2}$, $(1+x)^\\alpha \\approx 1 + \\alpha x$.' }
+        { q: '10. Kako glase Taylorove aproksimacije za $\\sin x$, $\\cos x$ i $(1+x)^\\alpha$ za mali $|x|\\ll 1$?', a: '$\\sin x \\approx x$ (samo u radijanima!), $\\cos x \\approx 1 - \\frac{x^2}{2}$, $(1+x)^\\alpha \\approx 1 + \\alpha x$.' },
+        { q: '11. Kako iz polarne jednadžbe konike $r = \\frac{A}{B - C\\cos\\phi}$ prepoznajemo vrstu krivulje i prevodimo je u kartezijeve koordinate?', a: 'Podijelimo brojnik i nazivnik s $B$ da dobijemo $r = \\frac{p_0}{1 - \\varepsilon\\cos\\phi}$ gdje je ekscentricitet $\\varepsilon = |C/B|$ ($\\varepsilon < 1$ elipsa, $\\varepsilon = 1$ parabola, $\\varepsilon > 1$ hiperbola). Za kartezijev oblik množimo s nazivnikom i uvrstimo $r\\cos\\phi = x$ te $r = \\sqrt{x^2+y^2}$, kvadriramo i dopunimo do potpunog kvadrata.' },
+        { q: '12. Kako glasi uvjet da je pravac $y = kx + l$ tangenta parabole $y^2 = 2px$, odnosno kružnice $x^2 + y^2 = r^2$?', a: 'Za parabolu $y^2 = 2px$: uvrštavanjem i uvjetom $D = 0$ dobiva se $p = 2kl$ (uz $k \\neq 0$). Za kružnicu $x^2 + y^2 = r^2$: udaljenost ishodišta od pravca $kx - y + l = 0$ jednaka je polumjeru, tj. $l^2 = r^2(k^2 + 1)$.' }
       ];
 
-      let currentExam = 'k1';
+      const K1_VARIANTS = [
+        { key: 'k1_uniri26', label: '🔥 UNIRI 1. kolokvij (27. 11. 2026.)' },
+        { key: 'k1_demo3', label: '📘 Demonstrature 3 (13 zad.)' },
+        { key: 'k1_mock', label: 'Simulacija (Osnovna)' }
+      ];
+
+      let currentTab = 'k1';
+      let activeK1Variant = 'k1_uniri26';
+      let currentExam = 'k1_uniri26';
       let grades = JSON.parse(window.__safeStore.getItem(GRADES_KEY) || '{}');
       let timerSec = 75 * 60, timerId = null;
 
       function updateScoreBadge() {
         const exam = EXAMS[currentExam];
         const total = exam.problems.reduce((s, p) => s + (Number(grades[p.id]) || 0), 0);
+        const maxPts = exam.maxPts || (exam.problems.length * 5);
+        const minPts = exam.minPts || Math.round(maxPts * 0.4);
         const badge = document.getElementById('scoreBadge');
-        if (total >= 10) {
+        if (total >= minPts) {
           badge.className = 'score-pill pass';
-          badge.textContent = `${total} / 25 bodova — POLOŽENO (prag ≥ 10) ✓`;
+          badge.textContent = `${total} / ${maxPts} bodova — POLOŽENO (prag ≥ ${minPts}) ✓`;
         } else {
           badge.className = 'score-pill fail';
-          badge.textContent = `${total} / 25 bodova — ISPOD PRAGA (< 10, popravni)`;
+          badge.textContent = `${total} / ${maxPts} bodova — ISPOD PRAGA (< ${minPts})`;
         }
+      }
+
+      function renderVariantBar() {
+        const bar = document.getElementById('variantBar');
+        if (currentTab !== 'k1') {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        bar.innerHTML = '<span class="variant-lbl">📂 Izvor ispita:</span>' +
+          K1_VARIANTS.map(v =>
+            `<button type="button" class="var-pill ${activeK1Variant === v.key ? 'active' : ''}" data-vk="${v.key}">${v.label}</button>`
+          ).join('');
+        bar.querySelectorAll('.var-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeK1Variant = btn.dataset.vk;
+            renderExam(activeK1Variant);
+          });
+        });
       }
 
       function renderExam(key) {
         currentExam = key;
+        renderVariantBar();
         const exam = EXAMS[key];
         document.getElementById('examMeta').textContent = exam.meta;
         const box = document.getElementById('examProblems');
@@ -613,6 +875,7 @@ window.__safeStore = (function() {
           document.querySelectorAll('.top-tab').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
           const v = tab.dataset.view;
+          currentTab = v;
           if (v === 'ref') {
             document.getElementById('examView').classList.add('hidden');
             document.getElementById('refView').classList.remove('hidden');
@@ -620,14 +883,14 @@ window.__safeStore = (function() {
           } else {
             document.getElementById('refView').classList.add('hidden');
             document.getElementById('examView').classList.remove('hidden');
-            renderExam(v);
+            renderExam(v === 'k1' ? activeK1Variant : v);
           }
         });
       });
 
       document.getElementById('refSearch').addEventListener('input', (e) => renderRef(e.target.value));
 
-      renderExam('k1');
+      renderExam(activeK1Variant);
       renderRef();
       window.addEventListener('load', () => renderMath(document.body));
     })();
