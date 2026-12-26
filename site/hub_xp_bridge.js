@@ -3,7 +3,7 @@
 (function () {
   const STATE_KEY = 'fizika_hub_state_v1';
   const DAILY_GOAL = 30;
-  const BUILD_VERSION = 'v1 (ce2dbc7)';
+  const BUILD_VERSION = 'v3 (6fcec13)';
   const SUPABASE_URL = 'https://uxbclscnucbxqdvhxali.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_fC7Dcvwc2RO5-ieBQebB6A_VIOhf0Ap';
   window.FIZIKA_BUILD = BUILD_VERSION;
