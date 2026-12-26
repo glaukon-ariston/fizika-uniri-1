@@ -580,7 +580,7 @@ window.__safeStore = (function() {
   <div class="merlin-box" id="merlinBox"><strong>📥 Imaš stare kolokvije, zadatke s vježbi ili prijedlog?</strong> <button type="button" onclick="window.openFizikaFeedback && window.openFizikaFeedback('exam_material')" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;">Javi nam ovdje u 1 klik</button> pa ćemo ih ubaciti u kvizove i simulacije za cijelu generaciju!</div>
 
   <footer style="margin-top:26px;padding-top:14px;border-top:1px solid var(--border);text-align:center;font-size:0.78rem;color:var(--muted);line-height:1.7;">
-    <div>© 2026 glaukon-ariston · <a href="https://github.com/glaukon-ariston/fizika-uniri-1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Otvoreni kod (MIT)</a> · Sadržaj: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">CC BY-NC-SA 4.0</a> · Neslužbeni priručnik (nije povezano s UNIRI) · <span id="buildVer" style="font-family:monospace;opacity:0.85;">v3 (6fcec13)</span></div>
+    <div>© 2026 glaukon-ariston · <a href="https://github.com/glaukon-ariston/fizika-uniri-1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Otvoreni kod (MIT)</a> · Sadržaj: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">CC BY-NC-SA 4.0</a> · Neslužbeni priručnik (nije povezano s UNIRI) · <span id="buildVer" style="font-family:monospace;opacity:0.85;">v5 (feba952)</span></div>
     <div>
       <button type="button" onclick="window.openFizikaFeedback && window.openFizikaFeedback()" style="border:none;background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:0;">🐛 Prijavi grešku, prijedlog ili pošalji materijale</button>
     </div>
@@ -882,7 +882,10 @@ const DAILY_BANK = [
   { subj: 'Matematička analiza I', q: 'Kako se najlakše derivira funkcija oblika f(x) = (sin x)^(cos x) (UNIRI 3. kolokvij 2025/26)?', opts: ['Samo pravilom potencije n·u^(n−1)', 'Logaritamskim deriviranjem: ln f(x) = cos(x)·ln(sin x), pa derivirati obje strane', 'Samo pravilom eksponencijale a^x·ln a', 'L’Hôpitalovim pravilom'], ans: 1, exp: 'Kad su i baza i eksponent funkcije od x, zapiši f(x) = e^(v·ln u) ili logaritmiraj obje strane: f′/f = (v·ln u)′!' },
   { subj: 'Fizika I: mehanika', q: 'Kod stožastog njihala mase m na visini H ispod točke pričvršćenja (UNIRI Demonstrature), o čemu ovisi period T?', opts: ['O masi m i duljini niti L', 'Samo o visini H i gravitaciji g: T = 2π√(H/g)', 'O polumjeru kružnice R', 'O početnoj brzini v₀'], ans: 1, exp: 'Iz T_nit·cosθ = mg i T_nit·sinθ = mω²(H·tanθ) pokrati se i masa m i kut θ: ω = √(g/H), tj. T = 2π√(H/g)!' },
   { subj: 'Linearna algebra I', q: 'Čemu je jednak umnožak matrica prijelaza T_(B₁→B₂) · T_(B₂→B₁) (UNIRI 2. kolokvij 2025/26)?', opts: ['Nul-matrica 0', 'Jedinična matrica I', 'T_(B₁→B₂)²', 'Ovisi o vektoru x'], ans: 1, exp: 'Matrice prijelaza su međusobno inverzne: T_(B₂→B₁) = (T_(B₁→B₂))⁻¹, pa je njihov produkt uvijek I!' },
-  { subj: 'Osnove programiranja (C++)', q: 'Koliko je maksimalno bodova moguće skupiti kontinuirano iz Osnova programiranja i koji je prag za pristup ispitu?', opts: ['60 bodova, prag 30', '70 bodova, prag 35 (50%), a na ispitu min 15/30', '100 bodova, nema praga', '50 bodova, prag 25'], ans: 1, exp: 'DINP 2026/27: Aktivnost 6 + 2×Lab 12 + Kvizovi (10+14) + Kolokvij 28 = 70 kontinuirano (prag 35) + Ispit 30 (prag 15).' }
+  { subj: 'Osnove programiranja (C++)', q: 'Koliko je maksimalno bodova moguće skupiti kontinuirano iz Osnova programiranja i koji je prag za pristup ispitu?', opts: ['60 bodova, prag 30', '70 bodova, prag 35 (50%), a na ispitu min 15/30', '100 bodova, nema praga', '50 bodova, prag 25'], ans: 1, exp: 'DINP 2026/27: Aktivnost 6 + 2×Lab 12 + Kvizovi (10+14) + Kolokvij 28 = 70 kontinuirano (prag 35) + Ispit 30 (prag 15).' },
+  { subj: 'Osnove matematike', q: 'Koju koniku opisuje polarna jednadžba r = 1 / (4 − cos φ) (UNIRI 1. kolokvij 27.11.2026.)?', opts: ['Elipsu (ε = 1/4 < 1)', 'Hiperbolu (ε = 4 > 1)', 'Parabolu (ε = 1)', 'Kružnicu (ε = 0)'], ans: 0, exp: 'Podjelom brojnika i nazivnika sa 4 dobivamo r = (1/4)/(1 − (1/4)cos φ), pa je ekscentricitet ε = 1/4 < 1 ⇒ elipsa!' },
+  { subj: 'Osnove matematike', q: 'Koji je uvjet da pravac y = kx + l (k ≠ 0) bude tangenta parabole y² = 2px (UNIRI 1. kolokvij 27.11.2026.)?', opts: ['p = kl', 'p = 2kl', 'p = −2kl', 'l² = 2pk'], ans: 1, exp: 'Uvrštavanjem y = kx + l u y² = 2px dobiva se k²x² + 2(kl − p)x + l² = 0, a uvjet dodira D = 4p(p − 2kl) = 0 daje p = 2kl!' },
+  { subj: 'Osnove matematike', q: 'U Hagen–Poiseuilleovu protoku Q = ∫₀ᵃ v(r)·2πr dr za v(r) ∝ (a² − r²) (UNIRI Demonstrature 3), kako protok Q ovisi o polumjeru cijevi a?', opts: ['Proporcionalno a²', 'Proporcionalno a³', 'Proporcionalno a⁴', 'Linearno s a'], ans: 2, exp: '∫₀ᵃ (a²r − r³) dr = a⁴/4 ⇒ Q = πpa⁴/(8μl)! Zato dvostruko šira cijev propušta 16 puta više tekućine.' }
 ];
 
 function renderDailyQ() {
@@ -1054,7 +1057,9 @@ const SUBJECTS = [
     ects: '3 ECTS · Izborni (pomaže Fizici i Analizi)',
     color: '#0d9488',
     milestones: [
-      { date: '2027-01-29', label: '2. kolokvij (~29. 1.) + Usmeni' }
+      { date: '2027-01-29', label: '2. kolokvij (~29. 1., 25 b, prag 10) + Popravni' },
+      { date: '2027-02-05', label: '1. zimski ispitni rok (usmeni 6×5 b = 30 b)' },
+      { date: '2027-02-19', label: '2. zimski ispitni rok (usmeni)' }
     ],
     app: './om/index.html',
     lab: './om/interaktivno.html',
@@ -1142,16 +1147,16 @@ function playHubVideo(btn) {
 }
 (function syncBuildVer() {
   const el = document.getElementById('buildVer');
-  if (el && el.textContent.trim() === 'v3 (6fcec13)') {
+  if (el && el.textContent.trim() === 'v5 (feba952)') {
     el.textContent = window.FIZIKA_BUILD || 'local';
   }
 })();
 </script>
-<script src="./hub_xp_bridge.js?v=5d6cadee"></script>
+<script src="./hub_xp_bridge.js?v=a94de33b"></script>
 <script>
 (function () {
   const el = document.getElementById('buildVer');
-  if (el && (el.textContent.trim() === 'v3 (6fcec13)' || el.textContent.trim() === 'local') && window.FIZIKA_BUILD) {
+  if (el && (el.textContent.trim() === 'v5 (feba952)' || el.textContent.trim() === 'local') && window.FIZIKA_BUILD) {
     el.textContent = window.FIZIKA_BUILD;
   }
 })();

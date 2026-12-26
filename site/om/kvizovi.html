@@ -202,7 +202,7 @@ window.__safeStore = (function() {
       <div class="brand-badge">OM</div>
       <div>
         <h1>Kvizovi &amp; Brzi trening</h1>
-        <p>6 tematskih kvizova + tablica derivacija i integrala</p>
+        <p>7 tematskih kvizova (uklj. UNIRI arhiv) + tablica derivacija i integrala</p>
       </div>
     </div>
     <button id="themeToggle" class="icon-btn" type="button">🌙</button>
@@ -210,7 +210,7 @@ window.__safeStore = (function() {
 
   <main class="container">
     <div class="mode-switch">
-      <button id="btnTopics" class="mode-btn active" type="button">📝 6 tematskih kvizova</button>
+      <button id="btnTopics" class="mode-btn active" type="button">📝 7 tematskih kvizova</button>
       <button id="btnRapid" class="mode-btn" type="button">⚡ Brzi trening tablice</button>
     </div>
 
@@ -495,6 +495,59 @@ window.__safeStore = (function() {
               opts: ['$1 - x^2$', '$1 - 2x$', '$1 + x^2$', '$x - x^3$'], ans: 0,
               hints: ['Kreni od $e^u = 1 + u + \\frac{u^2}{2!} + \\dots$', 'Uvrsti $u = -x^2$.', 'Prva dva člana su $1 + (-x^2) = 1 - x^2$.'],
               exp: '$e^{-x^2} = 1 - x^2 + \\frac{x^4}{2} - \\dots$.'
+            }
+          ]
+        },
+        {
+          id: 'q7_uniri', badge: '🔥 UNIRI Arhiv', title: 'Pravi 1. kolokvij (2026.) & Demonstrature 3',
+          questions: [
+            {
+              q: '(UNIRI 1. kolokvij 27.11.2026.) Automobil usporava deceleracijom $a(t) = -kt$ ($k > 0$) uz početnu brzinu $v(0) = v_0$. Za koje vrijeme $t_z$ se automobil zaustavi?',
+              opts: ['$t_z = \\sqrt{\\dfrac{2v_0}{k}}$', '$t_z = \\dfrac{v_0}{k}$', '$t_z = \\dfrac{2v_0}{k}$', '$t_z = \\sqrt{\\dfrac{v_0}{k}}$'], ans: 0,
+              hints: ['Akceleracija nije konstantna: integriraj $v(t) = v_0 + \\int_0^t (-k\\tau)\\,d\\tau$.', 'Dobivaš $v(t) = v_0 - \\frac{1}{2}kt^2$.', 'Postavi $v(t_z) = 0 \\implies t_z^2 = \\frac{2v_0}{k}$.'],
+              exp: 'Integriranjem $a(t) = -kt$ dobiva se $v(t) = v_0 - \\frac{1}{2}kt^2$, pa iz $v(t_z) = 0$ slijedi $t_z = \\sqrt{\\frac{2v_0}{k}}$ (a put je $s = \\frac{2}{3}v_0 t_z$).'
+            },
+            {
+              q: '(UNIRI 1. kolokvij 27.11.2026.) Koje je opće rješenje diferencijalne jednadžbe $y\'\' + 2y\' + y = 0$?',
+              opts: ['$y(x) = (C_1 + C_2 x)e^{-x}$', '$y(x) = C_1 e^{-x} + C_2 e^{x}$', '$y(x) = e^{-x}(C_1\\cos x + C_2\\sin x)$', '$y(x) = C_1 e^{-x}$'], ans: 0,
+              hints: ['Zapiši karakterističnu jednadžbu $\\lambda^2 + 2\\lambda + 1 = 0$.', 'To je $(\\lambda + 1)^2 = 0$, dvostruki realni korijen $\\lambda = -1$ ($D = 0$).', 'Kod dvostrukog korijena drugo rješenje množi se s $x$!'],
+              exp: 'Dvostruki korijen $\\lambda_1 = \\lambda_2 = -1$ daje opće rješenje $(C_1 + C_2 x)e^{-x}$.'
+            },
+            {
+              q: '(UNIRI 1. kolokvij 27.11.2026.) Koji uvjet moraju zadovoljavati $k, l, p$ ($k \\neq 0$) da pravac $y = kx + l$ bude tangenta parabole $y^2 = 2px$?',
+              opts: ['$p = 2kl$', '$p = kl$', '$p = -2kl$', '$l^2 = 2pk$'], ans: 0,
+              hints: ['Uvrsti $y = kx + l$ u $y^2 = 2px$ i složi kvadratnu jednadžbu po $x$.', '$k^2 x^2 + 2(kl - p)x + l^2 = 0$ ima dvostruko rješenje kad je $D = 0$.', '$D = 4(kl - p)^2 - 4k^2 l^2 = 4p(p - 2kl) = 0$.'],
+              exp: 'Iz $D = 4p(p - 2kl) = 0$ (uz $p \\neq 0, k \\neq 0$) odmah slijedi uvjet tangente parabole: $p = 2kl$.'
+            },
+            {
+              q: '(UNIRI 1. kolokvij 27.11.2026.) Koju koniku opisuje polarna jednadžba $r = \\dfrac{1}{4 - \\cos\\phi}$?',
+              opts: ['Elipsu ($\\varepsilon = \\frac{1}{4} < 1$)', 'Hiperbolu ($\\varepsilon = 4 > 1$)', 'Parabolu ($\\varepsilon = 1$)', 'Kružnicu ($\\varepsilon = 0$)'], ans: 0,
+              hints: ['Svedi na standardni oblik $r = \\frac{p_0}{1 - \\varepsilon\\cos\\phi}$ dijeljenjem brojnika i nazivnika s $4$.', 'Dobivaš $r = \\frac{1/4}{1 - \\frac{1}{4}\\cos\\phi}$, pa je $\\varepsilon = \\frac{1}{4}$.', 'Za $0 < \\varepsilon < 1$ konika je elipsa!'],
+              exp: 'Podjelom sa $4$ očitavamo $\\varepsilon = \\frac{1}{4} < 1$, dakle elipsa (u kartezijevim koordinatama $15x^2 - 2x + 16y^2 = 1$).'
+            },
+            {
+              q: '(Demonstrature 3) Koji kut $\\alpha$ zatvara tangenta na graf $f(x) = -x^2 + 3x$ u točki $x_0 = 1$ s pozitivnim smjerom osi $x$?',
+              opts: ['$45^\\circ$ ($\\frac{\\pi}{4}$)', '$60^\\circ$ ($\\frac{\\pi}{3}$)', '$135^\\circ$ ($\\frac{3\\pi}{4}$)', '$30^\\circ$ ($\\frac{\\pi}{6}$)' ], ans: 0,
+              hints: ['Kut tangente određen je relacijom $\\tan\\alpha = f\'(x_0)$.', 'Izračunaj $f\'(x) = -2x + 3$.', 'Uvrsti $x_0 = 1$: $f\'(1) = 1$, pa je $\\tan\\alpha = 1$.'],
+              exp: '$f\'(1) = -2(1) + 3 = 1 = \\tan\\alpha \\implies \\alpha = 45^\\circ = \\frac{\\pi}{4}$.'
+            },
+            {
+              q: '(Demonstrature 3) Koliki je nagib **normale** na graf funkcije $f(x) = e^{2x}$ u točki $x_0 = \\ln 2$?',
+              opts: ['$-\\dfrac{1}{8}$', '$-8$', '$8$', '$-\\dfrac{1}{4}$'], ans: 0,
+              hints: ['Prvo nađi nagib tangente $k_t = f\'(\\ln 2)$ uz pravilo ulančavanja $(e^{2x})\' = 2e^{2x}$.', '$e^{2\\ln 2} = e^{\\ln 4} = 4$, pa je $k_t = 2\\cdot 4 = 8$.', 'Normala je okomita na tangentu: $k_n = -\\frac{1}{k_t}$.'],
+              exp: '$k_t = f\'(\\ln 2) = 2e^{2\\ln 2} = 8$, pa je nagib normale $k_n = -\\frac{1}{k_t} = -\\frac{1}{8}$.'
+            },
+            {
+              q: '(Demonstrature 3) Homogeni disk mase $M$ i polumjera $R$ rotira kutnom brzinom $\\omega$ oko osi kroz centar okomite na disk. Integriranjem prstenova $dS = 2\\pi r\\,dr$, kolika je kinetička energija $E_k$?',
+              opts: ['$\\dfrac{1}{4}MR^2\\omega^2$', '$\\dfrac{1}{2}MR^2\\omega^2$', '$\\dfrac{1}{3}MR^2\\omega^2$', '$\\dfrac{1}{8}MR^2\\omega^2$'], ans: 0,
+              hints: ['Masa tankog prstena je $dm = \\frac{M}{\\pi R^2}\\cdot 2\\pi r\\,dr = \\frac{2M}{R^2}r\\,dr$.', 'Brzina točaka prstena je $v = \\omega r$, pa je $dE_k = \\frac{1}{2}(\\omega r)^2 dm = \\frac{M\\omega^2}{R^2}r^3\\,dr$.', 'Integriraj $\\int_0^R r^3\\,dr = \\frac{R^4}{4}$.'],
+              exp: '$E_k = \\frac{M\\omega^2}{R^2}\\int_0^R r^3\\,dr = \\frac{1}{4}MR^2\\omega^2$ (što odgovara $\\frac{1}{2}I\\omega^2$ za $I = \\frac{1}{2}MR^2$).'
+            },
+            {
+              q: '(Demonstrature 3) Iz točke $T(2, 6)$ povučene su dvije tangente na kružnicu $x^2 + y^2 = 20$. Koliki je kut između tih tangenti?',
+              opts: ['$90^\\circ$ (okomite su)', '$60^\\circ$', '$45^\\circ$', '$30^\\circ$'], ans: 0,
+              hints: ['Postavi pramen $y - 6 = k(x - 2)$ i uvjet dodira $d(S, p) = \\sqrt{20}$.', 'Rješenjem $(6 - 2k)^2 = 20(k^2 + 1)$ dobivaš $2k^2 + 3k - 2 = 0 \\implies k_1 = -2, k_2 = \\frac{1}{2}$.', 'Provjeri $k_1 \\cdot k_2$ (ili udaljenost $|OT| = \\sqrt{40} = r\\sqrt{2}$)!'],
+              exp: 'Nagibi tangenti su $k_1 = -2$ i $k_2 = \\frac{1}{2}$, pa vrijedi $k_1 \\cdot k_2 = -1$ — tangente su okomite ($90^\\circ$)!'
             }
           ]
         }
